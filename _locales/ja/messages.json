@@ -1401,6 +1401,14 @@
     "message": "表示しない",
     "description": "レビュー依頼を二度と表示しないボタン"
   },
+  "reviewAgainTitle": {
+    "message": "使い続けてくださってありがとうございます",
+    "description": "「レビューを書く」を押した人への2回目のレビュー依頼のタイトル"
+  },
+  "reviewAgainMessage": {
+    "message": "最近のアップデートを踏まえて、レビューを書いたり更新したりしませんか？\nストアのレビューは後から書き直せます。",
+    "description": "2回目のレビュー依頼のメッセージ"
+  },
   "memoSectionTitle": {
     "message": "メモ",
     "description": "サイドパネル下部のメモセクションのタイトル"

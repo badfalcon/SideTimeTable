@@ -15,6 +15,7 @@ export class OnboardingService {
      * @param {Object} tutorialComponent - TutorialComponent instance
      * @param {Object} initialSetupComponent - InitialSetupComponent instance
      * @param {Object} whatsNewModal - WhatsNewModal instance
+     * @returns {Promise<boolean>} true when it started the tutorial or setup, or showed What's New
      */
     async startOnboardingFlow(tutorialComponent, initialSetupComponent, whatsNewModal) {
         try {
@@ -23,14 +24,14 @@ export class OnboardingService {
                 setTimeout(() => {
                     tutorialComponent.start();
                 }, 500);
-                return;
+                return true;
             }
 
             // Tutorial already done, check initial setup
-            await this._checkInitialSetup(initialSetupComponent, whatsNewModal);
+            return await this._checkInitialSetup(initialSetupComponent, whatsNewModal);
         } catch (error) {
             console.warn('Failed to check tutorial state:', error);
-            await this._checkInitialSetup(initialSetupComponent, whatsNewModal);
+            return await this._checkInitialSetup(initialSetupComponent, whatsNewModal);
         }
     }
 
@@ -38,15 +39,17 @@ export class OnboardingService {
      * Called when tutorial is completed; check initial setup next.
      * @param {Object} initialSetupComponent
      * @param {Object} whatsNewModal
+     * @returns {Promise<boolean>} whether it showed something
      */
     async onTutorialComplete(initialSetupComponent, whatsNewModal) {
-        await this._checkInitialSetup(initialSetupComponent, whatsNewModal);
+        return await this._checkInitialSetup(initialSetupComponent, whatsNewModal);
     }
 
     /**
      * Check if initial setup should be shown and start it if needed.
      * @param {Object} initialSetupComponent
      * @param {Object} whatsNewModal
+     * @returns {Promise<boolean>} whether it showed something
      * @private
      */
     async _checkInitialSetup(initialSetupComponent, whatsNewModal) {
@@ -57,19 +60,21 @@ export class OnboardingService {
                     initialSetupComponent.start();
                 }, 300);
                 // Don't show changelog yet - it will show after page reload
-                return;
+                return true;
             }
 
             // Setup not needed, show changelog if applicable
-            await this.checkForUpdateNotification(whatsNewModal);
+            return await this.checkForUpdateNotification(whatsNewModal);
         } catch (error) {
             console.warn('Failed to check initial setup state:', error);
+            return false;
         }
     }
 
     /**
      * Check if there are unseen updates and show What's New modal.
      * @param {Object} whatsNewModal
+     * @returns {Promise<boolean>} whether What's New was shown
      */
     async checkForUpdateNotification(whatsNewModal) {
         try {
@@ -85,17 +90,17 @@ export class OnboardingService {
                 if (!data.lastSeenVersion) {
                     await StorageHelper.set({ lastSeenVersion: currentVersion });
                 }
-                return;
+                return false;
             }
 
             if (data.lastSeenVersion === currentVersion) {
-                return;
+                return false;
             }
 
             if (data.whatsNewAutoShow === false) {
                 // User opted out of auto-popup; advance the version pointer silently
                 await StorageHelper.set({ lastSeenVersion: currentVersion });
-                return;
+                return false;
             }
 
             // Established user. If lastSeenVersion is missing (e.g., cleared via
@@ -104,12 +109,14 @@ export class OnboardingService {
             const lastSeenVersion = data.lastSeenVersion || findPreviousReleaseVersion(currentVersion);
             if (!lastSeenVersion) {
                 await StorageHelper.set({ lastSeenVersion: currentVersion });
-                return;
+                return false;
             }
 
             whatsNewModal.showForVersion(lastSeenVersion);
+            return true;
         } catch (error) {
             console.warn('Failed to check for update notification:', error);
+            return false;
         }
     }
 }

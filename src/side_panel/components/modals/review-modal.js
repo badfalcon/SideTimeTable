@@ -1,14 +1,13 @@
 /**
- * ReviewModal - Modal to request a Chrome Web Store review after sufficient usage
- *
- * Show conditions (initial):
- *   - User has opened the panel on 10 or more total days
- *   - User has opened the panel on 2 or more consecutive days
- *   - Google Calendar integration is enabled
- *
- * Show conditions (after "Later"):
- *   - 7 days have passed since "Later" was clicked
- *   - Google Calendar integration is still enabled
+ * ReviewModal - Asks for a Chrome Web Store review. When to ask is decided by
+ * review-schedule.js:
+ *   - first ask: the panel was opened on 5 or more days, 2 of them in a row
+ *     (with or without Google Calendar)
+ *   - "Later": ask again 7 days later
+ *   - "Write a review": ask once more, with the "again" wording, 60 days later
+ *     once the panel was opened on 20 days since
+ *   - "Don't ask again": never ask again
+ * Not shown on a panel open that already showed the tutorial, setup or What's New.
  */
 import {ModalComponent} from './modal-component.js';
 import {StorageHelper} from '../../../lib/storage/storage-helper.js';
@@ -19,18 +18,24 @@ import {
     createIcon,
     setLocalizedText
 } from './event-dialog-dom.js';
+import {applyAnswer, decideReviewPrompt, recordOpen} from './review-schedule.js';
 
 // Storage key for review tracking data
 const REVIEW_STATS_KEY = 'reviewStats';
 
-// Number of total days required before showing the popup
-const MIN_TOTAL_DAYS = 10;
-
-// Number of consecutive days required before showing the popup
-const MIN_CONSECUTIVE_DAYS = 2;
-
-// After clicking "Later", wait this many days before showing again
-const LATER_WAIT_DAYS = 7;
+// Title and message per prompt
+const PROMPT_TEXT = {
+    first: {
+        title: ['reviewTitle', 'How are you finding SideTimeTable?'],
+        message: ['reviewMessage', "Thank you for using SideTimeTable!\nWe'd love to hear about your experience."],
+        utmSource: 'review_prompt'
+    },
+    again: {
+        title: ['reviewAgainTitle', 'Thanks for sticking with SideTimeTable'],
+        message: ['reviewAgainMessage', 'With the recent updates, would you write or update your review?\nStore reviews can be edited anytime.'],
+        utmSource: 'review_again'
+    }
+};
 
 export class ReviewModal extends ModalComponent {
     constructor(options = {}) {
@@ -44,6 +49,9 @@ export class ReviewModal extends ModalComponent {
         this.rateButton = null;
         this.laterButton = null;
         this.neverButton = null;
+        this.titleElement = null;
+        this.messageElement = null;
+        this._mode = 'first';
     }
 
     createContent() {
@@ -56,7 +64,8 @@ export class ReviewModal extends ModalComponent {
         const title = document.createElement('h2');
         title.className = 'event-form-title';
         title.id = 'reviewTitle';
-        setLocalizedText(title, 'reviewTitle', 'How are you finding SideTimeTable?');
+        setLocalizedText(title, ...PROMPT_TEXT.first.title);
+        this.titleElement = title;
         header.appendChild(title);
         // Closing only puts the request away for now, like the old ×
         header.appendChild(createCloseButton(this, () => this.hide()));
@@ -76,7 +85,8 @@ export class ReviewModal extends ModalComponent {
         const message = document.createElement('p');
         message.className = 'review-message';
         message.id = 'reviewMessage';
-        setLocalizedText(message, 'reviewMessage', "Thank you for using SideTimeTable!\nWe'd love to hear about your experience.");
+        setLocalizedText(message, ...PROMPT_TEXT.first.message);
+        this.messageElement = message;
         body.appendChild(message);
 
         // A quiet way out, apart from the two answers in the footer
@@ -134,32 +144,38 @@ export class ReviewModal extends ModalComponent {
     }
 
     /**
-     * Open Chrome Web Store review page and mark as reviewed
+     * Show the given prompt's wording.
+     * @param {'first'|'again'} mode
+     * @private
+     */
+    _setMode(mode) {
+        this._mode = mode;
+        const text = PROMPT_TEXT[mode];
+        if (this.titleElement) setLocalizedText(this.titleElement, ...text.title);
+        if (this.messageElement) setLocalizedText(this.messageElement, ...text.message);
+    }
+
+    /**
+     * Open the store page and record the answer
      * @private
      */
     async _handleRate() {
         try {
-            const storeUrl = `https://chromewebstore.google.com/detail/sidetimetable/${(chrome.runtime.id)}`;
+            const utmSource = PROMPT_TEXT[this._mode].utmSource;
+            const storeUrl = `https://chromewebstore.google.com/detail/sidetimetable/${chrome.runtime.id}?utm_source=${utmSource}`;
             await chrome.tabs.create({ url: storeUrl });
         } catch (_e) {
             // Ignore errors opening the tab (e.g. in side panel context)
         }
-        await this._updateState('reviewed');
-        this.hide();
+        await this._answer('rate');
     }
 
     /**
-     * Dismiss for now – show again after LATER_WAIT_DAYS days
+     * Put it away for now - asked again after a week
      * @private
      */
     async _handleLater() {
-        const stats = await this._loadStats();
-        await this._saveStats({
-            ...stats,
-            state: 'later',
-            lastLaterDate: Date.now()
-        });
-        this.hide();
+        await this._answer('later');
     }
 
     /**
@@ -167,18 +183,22 @@ export class ReviewModal extends ModalComponent {
      * @private
      */
     async _handleNever() {
-        await this._updateState('never');
-        this.hide();
+        await this._answer('never');
     }
 
     /**
-     * Update the review state
-     * @param {string} state
+     * Save the answer to the prompt that is showing, then close.
+     * @param {'rate'|'later'|'never'} answer
      * @private
      */
-    async _updateState(state) {
-        const stats = await this._loadStats();
-        await this._saveStats({ ...stats, state });
+    async _answer(answer) {
+        try {
+            const stats = await this._loadStats();
+            await this._saveStats(applyAnswer(stats, this._mode, answer, Date.now()));
+        } catch (_error) {
+            // Storage errors only mean we may ask again
+        }
+        this.hide();
     }
 
     /**
@@ -203,12 +223,12 @@ export class ReviewModal extends ModalComponent {
     }
 
     /**
-     * Returns today's date as a YYYY-MM-DD string (local time)
+     * A local date as YYYY-MM-DD
+     * @param {Date} d
      * @returns {string}
      * @private
      */
-    _todayStr() {
-        const d = new Date();
+    _dateStr(d) {
         const yyyy = d.getFullYear();
         const mm = String(d.getMonth() + 1).padStart(2, '0');
         const dd = String(d.getDate()).padStart(2, '0');
@@ -216,97 +236,26 @@ export class ReviewModal extends ModalComponent {
     }
 
     /**
-     * Returns the date string for N days before today
-     * @param {number} n
-     * @returns {string}
-     * @private
-     */
-    _dateStrDaysAgo(n) {
-        const d = new Date();
-        d.setDate(d.getDate() - n);
-        const yyyy = d.getFullYear();
-        const mm = String(d.getMonth() + 1).padStart(2, '0');
-        const dd = String(d.getDate()).padStart(2, '0');
-        return `${yyyy}-${mm}-${dd}`;
-    }
-
-    /**
-     * Update consecutive day counter based on today's date.
-     * - Same day as last open: no change (already counted today)
-     * - Next calendar day: increment
-     * - Gap of 2+ days: reset to 1
-     * @param {object} stats
-     * @returns {object} Updated stats
-     * @private
-     */
-    _updateConsecutiveDays(stats) {
-        const today = this._todayStr();
-
-        if (stats.lastOpenDateStr === today) {
-            // Already counted today
-            return stats;
-        }
-
-        const yesterday = this._dateStrDaysAgo(1);
-        if (stats.lastOpenDateStr === yesterday) {
-            stats.consecutiveDays = (stats.consecutiveDays || 1) + 1;
-        } else {
-            // Streak broken (or first open)
-            stats.consecutiveDays = 1;
-        }
-
-        stats.totalDays = (stats.totalDays || 0) + 1;
-        stats.lastOpenDateStr = today;
-        return stats;
-    }
-
-    /**
-     * Check if Google Calendar integration is currently enabled.
-     * @returns {Promise<boolean>}
-     * @private
-     */
-    async _isGoogleIntegrated() {
-        try {
-            const data = await StorageHelper.get(['googleIntegrated'], { googleIntegrated: false });
-            return data.googleIntegrated === true;
-        } catch {
-            return false;
-        }
-    }
-
-    /**
-     * Record a panel open and check whether the review popup should be shown.
+     * Record a panel open and show the review prompt when it is due.
      * Call this once each time the side panel is opened.
+     * @param {{allowPrompt?: boolean}} [options] - false counts the day but
+     *     shows nothing (another dialog already opened on this panel open)
      */
-    async trackOpenAndMaybeShow() {
+    async trackOpenAndMaybeShow({ allowPrompt = true } = {}) {
         try {
-            let stats = await this._loadStats();
-
-            // Update consecutive day streak
-            stats = this._updateConsecutiveDays(stats);
-            if (!stats.state) stats.state = 'none';
+            const today = new Date();
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            const stats = recordOpen(await this._loadStats(), this._dateStr(today), this._dateStr(yesterday));
             await this._saveStats(stats);
 
-            // Don't show if already reviewed or set to never
-            if (stats.state === 'reviewed' || stats.state === 'never') {
+            if (!allowPrompt) {
                 return;
             }
-
-            // Both conditions must be met: streak + Google Calendar connected
-            const gcalEnabled = await this._isGoogleIntegrated();
-            if (!gcalEnabled) {
-                return;
-            }
-
-            if (stats.state === 'none') {
-                if (stats.totalDays >= MIN_TOTAL_DAYS && stats.consecutiveDays >= MIN_CONSECUTIVE_DAYS) {
-                    this.show();
-                }
-            } else if (stats.state === 'later') {
-                const daysSinceLater = (Date.now() - (stats.lastLaterDate || 0)) / (1000 * 60 * 60 * 24);
-                if (daysSinceLater >= LATER_WAIT_DAYS) {
-                    this.show();
-                }
+            const mode = decideReviewPrompt(stats, Date.now());
+            if (mode) {
+                this._setMode(mode);
+                this.show();
             }
         } catch (_error) {
             // Silently ignore errors to avoid disrupting main UI

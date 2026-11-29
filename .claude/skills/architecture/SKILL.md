@@ -28,6 +28,7 @@ Main UI displayed in Chrome's side panel:
   - `header/header-component.js`: Date navigation (the date label opens a month calendar from `lib/ui/date-field.js`), add/sync/settings buttons, and the slot the calendar filter mounts into
   - `modals/`: Modal dialog components (Google events, local events, alerts, What's New, review)
     - `event-dialog-dom.js`: Shared DOM builders for the event dialogs (sticky header/footer, icon-led rows, segmented controls, buttons, inline delete confirmation, status line, time row with duration picker)
+    - `review-schedule.js`: When to ask for a store review (first ask after 5 days, "Later" after 7, one more ask 60 days after "Write a review"), as pure functions over the stored stats; `review-modal.js` shows it, never on a panel open that already showed onboarding or What's New
     - `delete-recurring-dialog.js`: "This event / All events" choice before deleting a recurring local event
     - `guest-field.js`: Guests on the Google create form — address box with suggestions, chips (invalid ones in red, each person's initial in a colour from their address — `guestTone()`), and the "email invitations" choice (`sendUpdates`)
   - `memo/memo-component.js`: Collapsible memo panel with persistent storage and resizable height; collapsed, it is a full-width bar showing the memo's first line (`memo-summary.js`)

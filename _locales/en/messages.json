@@ -1401,6 +1401,14 @@
     "message": "Don't ask again",
     "description": "Button to permanently dismiss the review popup"
   },
+  "reviewAgainTitle": {
+    "message": "Thanks for sticking with SideTimeTable",
+    "description": "Title of the second review request, for people who already pressed Write a review"
+  },
+  "reviewAgainMessage": {
+    "message": "With the recent updates, would you write or update your review?\nStore reviews can be edited anytime.",
+    "description": "Message of the second review request"
+  },
   "memoSectionTitle": {
     "message": "Notes",
     "description": "Title for the memo section at the bottom of the side panel"

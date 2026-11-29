@@ -476,14 +476,14 @@ class SidePanelUIController {
         await this.focusPendingEvent();
 
         // Show tutorial on first launch, then initial setup, then changelog
-        await this.onboardingService.startOnboardingFlow(
+        const onboardingShown = await this.onboardingService.startOnboardingFlow(
             this.tutorialComponent,
             this.initialSetupComponent,
             this.whatsNewModal
         );
 
-        // Track panel open and show review popup when conditions are met
-        await this.reviewModal.trackOpenAndMaybeShow();
+        // Track the panel open; ask for a review only when no other dialog opened
+        await this.reviewModal.trackOpenAndMaybeShow({ allowPrompt: !onboardingShown });
     }
 
     // ── Event loading ────────────────────────────────────────────────
