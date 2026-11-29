@@ -77,9 +77,9 @@ jobs:
 
           # 単一言語の投稿にはロケール付きのリンクを、日英を含む投稿には
           # ロケール指定なし（ストア側が閲覧者の言語で出し分ける）を使う。
-          printf '%s\n'        "$STORE_URL" > link.txt
-          printf '%s?hl=ja\n'  "$STORE_URL" > link_ja.txt
-          printf '%s?hl=en\n'  "$STORE_URL" > link_en.txt
+          printf '%s?utm_source=release_announce\n'        "$STORE_URL" > link.txt
+          printf '%s?hl=ja&utm_source=release_announce\n'  "$STORE_URL" > link_ja.txt
+          printf '%s?hl=en&utm_source=release_announce\n'  "$STORE_URL" > link_en.txt
 
           echo "対象リリース: $(cat release_name.txt) / $(cat release_url.txt)"
 

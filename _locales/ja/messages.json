@@ -1,4 +1,8 @@
 {
+  "appName": {
+    "message": "SideTimeTable - サイドパネルでGoogleカレンダー",
+    "description": "ストアと Chrome に出る拡張機能の名前（75文字以内）"
+  },
   "appDesc": {
     "message": "今日の予定をサイドパネルにタイムライン表示。Googleカレンダーの予定の確認・作成・編集とリマインダー通知に対応。",
     "description": "アプリケーションの説明"

@@ -1,4 +1,8 @@
 {
+  "appName": {
+    "message": "SideTimeTable - Google Calendar in Side Panel",
+    "description": "The extension's name in the Web Store and in Chrome (75 characters max)"
+  },
   "appDesc": {
     "message": "See your day as a timeline in Chrome's side panel. View, create, and edit Google Calendar events and get reminders.",
     "description": "The description of the application"
