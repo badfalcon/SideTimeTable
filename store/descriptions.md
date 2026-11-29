@@ -9,18 +9,21 @@
 
 ### 詳細説明 (Detailed Description) - プレーンテキスト版
 
-SideTimeTable は、その日の予定を Chrome のサイドパネルにタイムラインで表示する拡張機能です。作業中の画面の横で予定を確認し、そのまま予定の作成や編集もできます。Googleカレンダーと連携でき、アカウントなしでも使えます。
+SideTimeTable は、今日の予定を Chrome のサイドパネルにタイムラインで表示する拡張機能です。Googleカレンダーの予定を作業中の画面の横で確認し、そのまま作成・編集・削除までできます。
+
+会議の多い日も、タブを切り替えずに次の予定と空き時間がひと目で分かります。Googleアカウントがなくても、ローカルの予定だけで使えます。
 
 【主な機能】
 
-• Googleカレンダー連携：複数のカレンダーをまとめて表示し、グループで切り替え。予定の作成・編集・削除、ゲスト招待、Google Meetリンク、不在予定、出欠の回答もサイドパネルから
+• 予定の作成・編集：パネルから予定を作成・編集・削除。ゲスト招待、Google Meetリンクの追加、不在予定の作成、出欠の回答にも対応
+• 複数のカレンダー：仕事用と個人用などをまとめて表示し、グループで切り替え
 • ローカル予定：単発・繰り返し（毎日・毎週・毎月・平日）の予定を追加。タイムラインをドラッグしてすぐ作成
 • リマインダー：予定の前にデスクトップ通知。クリックでその予定へ移動、会議リンクも直接開ける
 • 自分好みに：メモ欄、カラーテーマ（色覚対応プリセット付き）、ダークモード、作業時間、12/24時間表記、日本語・英語
 
 【プライバシー】
 
-データは外部サーバーに送信されません。カレンダーへの書き込みは、ご自身で操作した予定の作成・編集・削除と出欠回答にのみ使用されます。
+予定などのデータは外部サーバーに送信されません。書き込みは、ご自身で操作した予定の作成・編集・削除と出欠回答にのみ使用されます。アンインストール時に任意のアンケートが開くことがあり、その際に渡すのは拡張機能のバージョンと表示言語だけです。
 
 ---
 
@@ -33,18 +36,21 @@ See your day as a timeline in Chrome's side panel. View, create, and edit Google
 
 ### Detailed Description - Plain Text Version
 
-SideTimeTable shows your day as a timeline in Chrome's side panel, so your schedule stays next to whatever you're working on — and you can create and edit events right there. It works with Google Calendar, or on its own without an account.
+SideTimeTable shows your day as a timeline in Chrome's side panel. See your Google Calendar events next to whatever you're working on, and create, edit, or delete them right there.
+
+On busy meeting days, your next event and your free time stay in view without switching tabs. No Google account? It works on its own with local events too.
 
 [Key Features]
 
-• Google Calendar: Show several calendars at once and switch between groups. Create, edit, and delete events, invite guests, add Google Meet links, create out-of-office events, and RSVP — all from the side panel
+• Create and edit events: Create, edit, and delete events from the panel. Invite guests, add Google Meet links, create out-of-office events, and RSVP
+• Multiple calendars: Show work and personal ones together and switch between groups
 • Local events: Add one-off or recurring events (daily, weekly, monthly, weekdays), or drag on the timeline to create one
 • Reminders: Desktop notifications before events. Click one to jump to the event or open its meeting link
 • Make it yours: Memo panel, color themes (with color-vision presets), dark mode, work hours, 12/24-hour time, English and Japanese
 
 [Privacy]
 
-Your data is never sent to external servers. Calendar write access is used only for events you create, edit, or delete yourself and for RSVP responses.
+Your data is never sent to external servers. Write access is used only for events you create, edit, or delete yourself and for RSVP responses. When you uninstall, an optional survey may open; it receives only the extension's version and display language.
 
 ---
 
