@@ -81,6 +81,7 @@ Shared functions and framework components. General helpers sit at the top level;
 - `color-themes.js`: Color theme definitions and dark mode support
 - `release-notes.js`: Version history and update highlights for What's New modal
 - `demo-data.js`: Mock data system for development and screenshots
+- `uninstall-survey.js`: Optional survey opened on uninstall (`chrome.runtime.setUninstallURL`), registered by the service worker; passes only the version and display language, and is off while `UNINSTALL_SURVEY.formUrl` is empty
 
 **`storage/` — Chrome storage**
 - `storage-helper.js`: Chrome storage API wrapper with async/await support
