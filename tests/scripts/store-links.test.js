@@ -27,8 +27,8 @@ describe('store listing name', () => {
     test('appName per language', () => {
         const ja = readJson('_locales/ja/messages.json').appName.message;
         const en = readJson('_locales/en/messages.json').appName.message;
-        expect(ja).toBe('SideTimeTable - サイドパネルでGoogleカレンダー');
-        expect(en).toBe('SideTimeTable - Google Calendar in Side Panel');
+        expect(ja).toBe('SideTimeTable - サイドパネルの予定表（Googleカレンダー対応）');
+        expect(en).toBe('SideTimeTable - Side Panel Timeline for Google Calendar');
         expect(ja.length).toBeLessThanOrEqual(75);
         expect(en.length).toBeLessThanOrEqual(75);
     });
@@ -61,10 +61,18 @@ describe('store links', () => {
         storeLinks('README.md').forEach((link) => expect(link).toContain('utm_source=github'));
     });
 
-    test('release announcement links say where they come from', () => {
+    test('release announcement links say which site they were posted on', () => {
         const workflow = read('.github/workflows/release-announce.yml');
-        const lines = workflow.split('\n').filter((l) => /> link(_ja|_en)?\.txt/.test(l));
-        expect(lines).toHaveLength(3);
-        lines.forEach((l) => expect(l).toContain('utm_source=release_announce'));
+        const written = (file) => workflow.split('\n').find((l) => l.includes(`> ${file}`));
+        const expected = {
+            'link_x_ja.txt': 'utm_source=x', 'link_x_en.txt': 'utm_source=x',
+            'link_linkedin.txt': 'utm_source=linkedin',
+            'link_reddit_ja.txt': 'utm_source=reddit', 'link_reddit_en.txt': 'utm_source=reddit'
+        };
+        Object.entries(expected).forEach(([file, utm]) => {
+            expect(written(file)).toContain(utm);
+            expect(workflow).toContain(`$(cat ${file})`);
+        });
+        expect(workflow).not.toMatch(/link(_ja|_en)?\.txt/);
     });
 });

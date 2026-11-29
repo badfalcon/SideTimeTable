@@ -15,8 +15,8 @@
 
 ## 変更内容
 1. **拡張名を言語別に**: `manifest.*.json` の `name` を `__MSG_appName__` にし、`short_name` は `SideTimeTable` のまま。
-   - ja: `SideTimeTable - サイドパネルでGoogleカレンダー`
-   - en / en_US: `SideTimeTable - Google Calendar in Side Panel`
+   - ja: `SideTimeTable - サイドパネルの予定表（Googleカレンダー対応）`
+   - en / en_US: `SideTimeTable - Side Panel Timeline for Google Calendar`（Google の商標は「〜用 / 〜対応 / for」の形で使い、Google の製品そのものに見えないようにする）
    - （名前の案は Claude の判断。75文字以内、詰め込みにならない一言の説明に留める）
 2. **ストアへのリンクにUTM**: `utm_source` で流入元を分ける。
    - ランディングページ（ja: `landing_ja`、en: `landing_en`。旧URL `chrome.google.com/webstore/...` は新URL `chromewebstore.google.com/...` にそろえる）

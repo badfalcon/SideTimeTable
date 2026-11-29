@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "SideTimeTable - サイドパネルでGoogleカレンダー",
+    "message": "SideTimeTable - サイドパネルの予定表（Googleカレンダー対応）",
     "description": "ストアと Chrome に出る拡張機能の名前（75文字以内）"
   },
   "appDesc": {

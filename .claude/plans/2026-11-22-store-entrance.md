@@ -13,9 +13,9 @@
 ## Global Constraints
 
 - 拡張内で利用状況を計測しない。アンケートに渡すのはバージョンと表示言語だけ
-- 拡張名: ja `SideTimeTable - サイドパネルでGoogleカレンダー` / en `SideTimeTable - Google Calendar in Side Panel`（75文字以内）。`short_name` は `SideTimeTable`。`manifest.dev.json` の名前は変えない
+- 拡張名: ja `SideTimeTable - サイドパネルの予定表（Googleカレンダー対応）` / en `SideTimeTable - Side Panel Timeline for Google Calendar`（75文字以内）。`short_name` は `SideTimeTable`。`manifest.dev.json` の名前は変えない
 - ストアの URL は `https://chromewebstore.google.com/detail/sidetimetable/pnknjjpncnciijkpdfgfiikmhlmamaid`（旧 `chrome.google.com/webstore/...` は使わない）
-- `utm_source` の値: `landing_ja` / `landing_en` / `github` / `release_announce` / `review_prompt` / `review_again`
+- `utm_source` の値: `landing_ja` / `landing_en` / `github` / `x` / `linkedin` / `reddit`（告知は投稿先ごと）/ `review_prompt` / `review_again`
 - レビュー依頼: 初回は合計5日以上かつ2日連続、「あとで」から7日、再依頼は「レビューを書く」から60日以上かつその後20日以上開いた人に1回。Google カレンダー連携は条件にしない
 - 説明文は検索語を自然に含めるが詰め込まない（ストア審査の keyword spam に当たらないこと）
 - `src/` を触ったら `npm test` / `npm run lint` / `npm run build` を通す。デバッグログを残さない
