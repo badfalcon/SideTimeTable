@@ -57,7 +57,8 @@
     <link rel="stylesheet" href="style.css">
     <link rel="icon" href="img/icon128.png" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -87,110 +88,104 @@
 
 <!-- ========== HERO ========== -->
 <section class="hero">
-    <div class="hero-bg">
-        <div class="glow glow-1"></div>
-        <div class="glow glow-2"></div>
-        <div class="grid-lines"></div>
-    </div>
-
     <div class="hero-body">
         <div class="hero-content">
-            <span class="hero-badge" data-i18n="hero.badge">Chrome拡張機能 · 完全無料</span>
-            <h1 class="hero-title" data-i18n="hero.title">
-                今日の流れを<br>
-                <span class="text-gradient">サイドパネルで</span><br>
-                ひと目で把握
-            </h1>
-            <p class="hero-desc" data-i18n="hero.desc">
-                Googleカレンダーと連携し、作業しながら<br>
-                今日のスケジュールをタイムライン表示。<br>
-                大事な予定を見逃さない、新しい働き方へ。
-            </p>
+            <p class="hero-eyebrow" data-i18n="hero.badge">Chrome 拡張機能・無料</p>
+            <h1 class="hero-title" data-i18n="hero.title">今日の流れを<br>サイドパネルで<br>ひと目で把握</h1>
+            <p class="hero-desc" data-i18n="hero.desc">Google カレンダーの予定と自分で入れた予定を、作業中のタブの横にタイムラインで表示します。今の時刻は赤い線でわかります。</p>
             <div class="hero-actions">
                 <a href="https://chromewebstore.google.com/detail/sidetimetable/pnknjjpncnciijkpdfgfiikmhlmamaid?utm_source=landing_ja"
-                   target="_blank" rel="noopener" class="btn-primary">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                   target="_blank" rel="noopener" class="btn btn-primary">
                     <span data-i18n="hero.btnPrimary">Chrome ウェブストアから追加</span>
                 </a>
-                <a href="#features" class="btn-ghost" data-i18n="hero.btnGhost">機能を見る →</a>
-            </div>
-            <div class="hero-meta">
-                <div class="meta-item">
-                    <span class="meta-val" data-i18n="hero.meta1Val">無料</span>
-                    <span class="meta-lbl" data-i18n="hero.meta1Lbl">で利用可能</span>
-                </div>
-                <div class="meta-sep"></div>
-                <div class="meta-item">
-                    <span class="meta-val" data-i18n="hero.meta2Val">Google</span>
-                    <span class="meta-lbl" data-i18n="hero.meta2Lbl">カレンダー連携</span>
-                </div>
-                <div class="meta-sep"></div>
-                <div class="meta-item">
-                    <span class="meta-val" data-i18n="hero.meta3Val">MV3</span>
-                    <span class="meta-lbl" data-i18n="hero.meta3Lbl">最新仕様対応</span>
-                </div>
+                <a href="#features" class="btn btn-secondary" data-i18n="hero.btnGhost">機能を見る</a>
             </div>
         </div>
 
-        <div class="hero-visual">
-            <div class="panel-wrap">
-                <!-- Floating side panel mockup -->
-                <div class="panel-mockup">
-                    <!-- Header as in the extension: add and sync, the date, filter and settings -->
-                    <div class="pm-header">
-                        <div class="pm-tools">
-                            <span class="pm-add" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
-                            <span class="pm-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg></span>
-                        </div>
-                        <div class="pm-datenav">
-                            <span class="pm-btn" aria-hidden="true">‹</span>
-                            <span class="pm-date" data-i18n="mock.date">1月15日(水)</span>
-                            <span class="pm-btn" aria-hidden="true">›</span>
-                        </div>
-                        <div class="pm-tools pm-tools--end">
-                            <span class="pm-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="currentColor"/><circle cx="15" cy="17" r="2.5" fill="currentColor"/></svg></span>
-                            <span class="pm-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
-                        </div>
+        <!-- The product beside a page you are working in: a browser window
+             with the side panel as the extension draws it -->
+        <div class="hero-visual" aria-hidden="true">
+            <div class="window">
+                <div class="win-bar">
+                    <span class="win-dots"><i></i><i></i><i></i></span>
+                    <span class="win-url"></span>
+                </div>
+                <div class="win-body">
+                    <div class="win-page">
+                        <span class="wp-title"></span>
+                        <span class="wp-line"></span>
+                        <span class="wp-line"></span>
+                        <span class="wp-line wp-line--short"></span>
+                        <span class="wp-block"></span>
+                        <span class="wp-line"></span>
+                        <span class="wp-line wp-line--short"></span>
                     </div>
-                    <div class="pm-body">
+                    <div class="panel">
+                        <!-- Header as in the extension: add and sync, the date, filter and settings -->
+                        <div class="pm-header">
+                            <div class="pm-tools">
+                                <span class="pm-add"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+                                <span class="pm-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg></span>
+                            </div>
+                            <div class="pm-datenav">
+                                <span class="pm-btn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></span>
+                                <span class="pm-date" data-i18n="mock.date">1月15日(水)</span>
+                                <span class="pm-btn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
+                            </div>
+                            <div class="pm-tools pm-tools--end">
+                                <span class="pm-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="currentColor"/><circle cx="15" cy="17" r="2.5" fill="currentColor"/></svg></span>
+                                <span class="pm-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+                            </div>
+                        </div>
+
+                        <!-- 9:00–17:00; --s / --e are minutes after 9:00, --l / --n the lane -->
                         <div class="pm-timeline">
-                            <div class="tl-row">
-                                <span class="tl-time" data-i18n="mock.t1">9:00</span>
-                                <div class="tl-event ev-indigo">
-                                    <span class="ev-name" data-i18n="mock.ev1Name">チームミーティング</span>
-                                    <span class="ev-dur" data-i18n="mock.ev1Dur">09:00–10:00</span>
-                                </div>
+                            <span class="tl-hour" style="--h:0" data-i18n="mock.h9">9:00</span>
+                            <span class="tl-hour" style="--h:1" data-i18n="mock.h10">10:00</span>
+                            <span class="tl-hour" style="--h:2" data-i18n="mock.h11">11:00</span>
+                            <span class="tl-hour" style="--h:3" data-i18n="mock.h12">12:00</span>
+                            <span class="tl-hour" style="--h:4" data-i18n="mock.h13">13:00</span>
+                            <span class="tl-hour" style="--h:5" data-i18n="mock.h14">14:00</span>
+                            <span class="tl-hour" style="--h:6" data-i18n="mock.h15">15:00</span>
+                            <span class="tl-hour" style="--h:7" data-i18n="mock.h16">16:00</span>
+
+                            <div class="tl-event ev-blue" style="--s:0;--e:60">
+                                <span class="ev-name" data-i18n="mock.ev1Name">チームミーティング</span>
+                                <span class="ev-dur" data-i18n="mock.ev1Dur">09:00–10:00 · 第1会議室</span>
                             </div>
-                            <div class="tl-row tl-row--sm">
-                                <span class="tl-time" data-i18n="mock.t2">10:00</span>
-                                <div class="tl-event ev-emerald">
-                                    <span class="ev-name" data-i18n="mock.ev2Name">コードレビュー</span>
-                                    <span class="ev-dur" data-i18n="mock.ev2Dur">10:30–11:00</span>
-                                </div>
+                            <div class="tl-event tl-event--short ev-green" style="--s:90;--e:120">
+                                <span class="ev-name" data-i18n="mock.ev2Name">コードレビュー</span>
+                                <span class="ev-dur" data-i18n="mock.ev2Dur">10:30</span>
                             </div>
-                            <!-- The current time: a pill with the time, and the line -->
-                            <div class="tl-row tl-row--now">
-                                <span class="tl-time tl-time--now" data-i18n="mock.t3">13:20</span>
-                                <div class="now-line"></div>
+                            <div class="tl-event ev-amber" style="--s:120;--e:210;--l:0;--n:2">
+                                <span class="ev-name" data-i18n="mock.ev3Name">設計メモの整理</span>
+                                <span class="ev-dur" data-i18n="mock.ev3Dur">11:00–12:30</span>
                             </div>
-                            <div class="tl-row">
-                                <span class="tl-time" data-i18n="mock.t4">14:00</span>
-                                <div class="tl-event ev-violet">
-                                    <span class="ev-name" data-i18n="mock.ev3Name">1on1ミーティング</span>
-                                    <span class="ev-dur" data-i18n="mock.ev3Dur">14:00–14:45</span>
-                                </div>
+                            <div class="tl-event tl-event--short ev-rose" style="--s:150;--e:195;--l:1;--n:2">
+                                <span class="ev-name" data-i18n="mock.ev4Name">採用面接</span>
+                                <span class="ev-dur" data-i18n="mock.ev4Dur">11:30 · オンライン</span>
                             </div>
-                            <div class="tl-row tl-row--sm">
-                                <span class="tl-time" data-i18n="mock.t5">16:00</span>
-                                <div class="tl-event ev-amber">
-                                    <span class="ev-name" data-i18n="mock.ev4Name">週次振り返り</span>
-                                    <span class="ev-dur" data-i18n="mock.ev4Dur">16:00–17:00</span>
-                                </div>
+                            <div class="tl-event tl-event--short ev-teal" style="--s:300;--e:345">
+                                <span class="ev-name" data-i18n="mock.ev5Name">1on1ミーティング</span>
+                                <span class="ev-dur" data-i18n="mock.ev5Dur">14:00–14:45</span>
                             </div>
+                            <div class="tl-event ev-blue" style="--s:420;--e:480">
+                                <span class="ev-name" data-i18n="mock.ev6Name">週次振り返り</span>
+                                <span class="ev-dur" data-i18n="mock.ev6Dur">16:00–17:00</span>
+                            </div>
+
+                            <!-- The current time: a pill with the time, and the line over the events -->
+                            <div class="tl-now" style="--s:260">
+                                <span class="tl-now-pill" data-i18n="mock.now">13:20</span>
+                            </div>
+                        </div>
+
+                        <div class="pm-memo">
+                            <span data-i18n="mock.memo">メモ</span>
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
                         </div>
                     </div>
                 </div>
-                <div class="panel-glow-ring"></div>
             </div>
         </div>
     </div>
@@ -200,61 +195,60 @@
 <section class="section features" id="features">
     <div class="container">
         <div class="section-head">
-            <span class="section-tag" data-i18n="features.tag">機能</span>
-            <h2 class="section-title" data-i18n="features.title">シンプルに、でも強力に</h2>
-            <p class="section-sub" data-i18n="features.sub">必要なものをすべて、サイドパネルひとつに</p>
+            <h2 class="section-title" data-i18n="features.title">サイドパネルでできること</h2>
+            <p class="section-sub" data-i18n="features.sub">作業中のタブを離れずに、今日の予定を確かめて、足して、メモする</p>
         </div>
-        <div class="features-grid">
-            <div class="feat-card anim-up">
-                <div class="feat-icon fi-indigo">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <ul class="feature-list">
+            <li class="feature">
+                <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <div>
+                    <h3 data-i18n="features.calendarTitle">Google カレンダー連携</h3>
+                    <p data-i18n="features.calendarDesc">複数のカレンダーを同期します。カレンダーをグループにまとめて、「仕事」「プライベート」をワンクリックで切り替えられます。</p>
                 </div>
-                <h3 data-i18n="features.calendarTitle">Google カレンダー連携</h3>
-                <p data-i18n="features.calendarDesc">複数のカレンダーをシームレスに同期。カレンダーをグループにまとめて、ワンクリックで「仕事」「プライベート」を切り替えられます。</p>
-            </div>
-            <div class="feat-card anim-up" style="animation-delay:.08s">
-                <div class="feat-icon fi-cyan">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/></svg>
+            </li>
+            <li class="feature">
+                <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/><path d="M8 4v4M14 10v4M10 16v4"/></svg>
+                <div>
+                    <h3 data-i18n="features.timelineTitle">タイムライン表示</h3>
+                    <p data-i18n="features.timelineDesc">時刻軸に沿って予定を並べます。重なる予定は自動で横に並べるので、ひと目で把握できます。</p>
                 </div>
-                <h3 data-i18n="features.timelineTitle">タイムライン表示</h3>
-                <p data-i18n="features.timelineDesc">時刻軸に沿って予定を視覚化。重複するイベントも自動で整列し、ひと目で把握できます。</p>
-            </div>
-            <div class="feat-card anim-up" style="animation-delay:.16s">
-                <div class="feat-icon fi-red">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </li>
+            <li class="feature">
+                <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                <div>
+                    <h3 data-i18n="features.nowLineTitle">現在時刻ライン</h3>
+                    <p data-i18n="features.nowLineDesc">今の時刻を赤い線で常に表示します。今日の残りの予定がすぐにわかります。</p>
                 </div>
-                <h3 data-i18n="features.nowLineTitle">現在時刻ライン</h3>
-                <p data-i18n="features.nowLineDesc">今の時刻が赤いラインで常時表示。スケジュールの進捗を直感的に把握できます。</p>
-            </div>
-            <div class="feat-card anim-up" style="animation-delay:.24s">
-                <div class="feat-icon fi-emerald">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </li>
+            <li class="feature">
+                <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                <div>
+                    <h3 data-i18n="features.localTitle">ローカルイベント</h3>
+                    <p data-i18n="features.localDesc">Google カレンダーなしでも予定を入れられます。毎日・毎週・毎月・平日の繰り返しにも対応しています。</p>
                 </div>
-                <h3 data-i18n="features.localTitle">ローカルイベント</h3>
-                <p data-i18n="features.localDesc">Googleカレンダー不要で使える独自のイベント管理。繰り返しイベントにも対応しています。</p>
-            </div>
-            <div class="feat-card anim-up" style="animation-delay:.32s">
-                <div class="feat-icon fi-amber">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </li>
+            <li class="feature">
+                <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <div>
+                    <h3 data-i18n="features.reminderTitle">リマインダー通知</h3>
+                    <p data-i18n="features.reminderDesc">予定の前に通知します。通知をクリックすると、サイドパネルがその予定の位置で開きます。</p>
                 </div>
-                <h3 data-i18n="features.reminderTitle">リマインダー通知</h3>
-                <p data-i18n="features.reminderDesc">大事な予定の前に通知。設定した時間に確実にお知らせするので、うっかり忘れを防ぎます。</p>
-            </div>
-            <div class="feat-card anim-up" style="animation-delay:.40s">
-                <div class="feat-icon fi-violet">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93A10 10 0 0 0 4.93 19.07M4.93 4.93a10 10 0 0 1 14.14 14.14"/></svg>
+            </li>
+            <li class="feature">
+                <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+                <div>
+                    <h3 data-i18n="features.customTitle">カスタマイズ対応</h3>
+                    <p data-i18n="features.customDesc">表示設定、カラースキーム、業務時間などを自分好みに設定できます。色覚に配慮したプリセットと、日本語・英語の2言語に対応しています。</p>
                 </div>
-                <h3 data-i18n="features.customTitle">カスタマイズ対応</h3>
-                <p data-i18n="features.customDesc">表示設定、カラースキーム、業務時間など自分好みに設定可能。色覚対応プリセットや日英2言語にも対応しています。</p>
-            </div>
-            <div class="feat-card anim-up" style="animation-delay:.48s">
-                <div class="feat-icon fi-emerald">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </li>
+            <li class="feature">
+                <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                <div>
+                    <h3 data-i18n="features.memoTitle">メモパネル</h3>
+                    <p data-i18n="features.memoDesc">サイドパネルの下に折りたためるメモ欄があります。高さは自由に変えられ、メモは自動で保存されます。</p>
                 </div>
-                <h3 data-i18n="features.memoTitle">メモパネル</h3>
-                <p data-i18n="features.memoDesc">サイドパネル下部に折りたたみ可能なメモ欄を常備。高さを自由に調整でき、メモは自動で保存されます。</p>
-            </div>
-        </div>
+            </li>
+        </ul>
     </div>
 </section>
 
@@ -262,19 +256,12 @@
 <section class="section screenshots" id="screenshots">
     <div class="container">
         <div class="section-head">
-            <span class="section-tag" data-i18n="shots.tag">スクリーンショット</span>
-            <h2 class="section-title" data-i18n="shots.title">実際の画面を見てみる</h2>
+            <h2 class="section-title" data-i18n="shots.title">実際の画面</h2>
         </div>
         <div class="shots-grid">
-            <div class="shot-wrap anim-up">
-                <img src="img/image_1.png" alt="SideTimeTableの画面1" class="shot-img" loading="lazy" data-i18n-src data-i18n-alt="shots.alt1">
-            </div>
-            <div class="shot-wrap anim-up" style="animation-delay:.1s">
-                <img src="img/image_2.png" alt="SideTimeTableの画面2" class="shot-img" loading="lazy" data-i18n-src data-i18n-alt="shots.alt2">
-            </div>
-            <div class="shot-wrap anim-up" style="animation-delay:.2s">
-                <img src="img/image_3.png" alt="SideTimeTableの画面3" class="shot-img" loading="lazy" data-i18n-src data-i18n-alt="shots.alt3">
-            </div>
+            <img src="img/image_1.png" alt="SideTimeTableの画面1" class="shot-img" loading="lazy" data-i18n-src data-i18n-alt="shots.alt1">
+            <img src="img/image_2.png" alt="SideTimeTableの画面2" class="shot-img" loading="lazy" data-i18n-src data-i18n-alt="shots.alt2">
+            <img src="img/image_3.png" alt="SideTimeTableの画面3" class="shot-img" loading="lazy" data-i18n-src data-i18n-alt="shots.alt3">
         </div>
     </div>
 </section>
@@ -283,33 +270,30 @@
 <section class="section install" id="install">
     <div class="container">
         <div class="section-head">
-            <span class="section-tag" data-i18n="install.tag">インストール</span>
             <h2 class="section-title" data-i18n="install.title">1分で始められる</h2>
             <p class="section-sub" data-i18n="install.sub">3ステップでサイドパネルが使えるようになります</p>
         </div>
-        <div class="steps">
-            <div class="step anim-up">
-                <div class="step-num">1</div>
+        <!-- The steps sit on a rail like the timeline; the first carries the now dot -->
+        <ol class="steps">
+            <li class="step step--now">
+                <span class="step-num">1</span>
                 <h3 data-i18n="install.step1Title">ウェブストアを開く</h3>
-                <p data-i18n="install.step1Desc">下のボタンからChrome ウェブストアのページへアクセスします。</p>
-            </div>
-            <div class="step-arrow">→</div>
-            <div class="step anim-up" style="animation-delay:.1s">
-                <div class="step-num">2</div>
+                <p data-i18n="install.step1Desc">下のボタンから Chrome ウェブストアのページを開きます</p>
+            </li>
+            <li class="step">
+                <span class="step-num">2</span>
                 <h3 data-i18n="install.step2Title">「Chromeに追加」</h3>
-                <p data-i18n="install.step2Desc">ページ右上の「Chromeに追加」ボタンをクリックします。</p>
-            </div>
-            <div class="step-arrow">→</div>
-            <div class="step anim-up" style="animation-delay:.2s">
-                <div class="step-num">3</div>
+                <p data-i18n="install.step2Desc">ページ右上の「Chromeに追加」ボタンをクリックします</p>
+            </li>
+            <li class="step">
+                <span class="step-num">3</span>
                 <h3 data-i18n="install.step3Title">サイドパネルを開く</h3>
-                <p data-i18n="install.step3Desc">ツールバーのアイコンをクリックしてすぐに使い始めることができます。</p>
-            </div>
-        </div>
+                <p data-i18n="install.step3Desc">ツールバーのアイコンをクリックすると、すぐに使い始められます</p>
+            </li>
+        </ol>
         <div class="install-cta">
             <a href="https://chromewebstore.google.com/detail/sidetimetable/pnknjjpncnciijkpdfgfiikmhlmamaid?utm_source=landing_ja"
-               target="_blank" rel="noopener" class="btn-primary btn-lg">
-                <img src="img/web_store.png" alt="" class="webstore-badge">
+               target="_blank" rel="noopener" class="btn btn-primary">
                 <span data-i18n="install.cta">Chrome ウェブストアからインストール</span>
             </a>
         </div>
@@ -319,7 +303,7 @@
 <!-- ========== DEVELOPER ========== -->
 <section class="section developer" id="developer">
     <div class="container">
-        <div class="dev-card anim-up">
+        <div class="dev-card">
             <img src="https://www.gravatar.com/avatar/85c6c9ef820f3f06c63abc65d109d06a?s=128&d=identicon"
                  alt="badfalcon avatar" class="dev-avatar-img">
             <div class="dev-info">
@@ -356,20 +340,8 @@
 // Scroll-based navbar effect
 const navbar = document.getElementById('navbar');
 window.addEventListener('scroll', () => {
-    navbar.classList.toggle('scrolled', window.scrollY > 60);
+    navbar.classList.toggle('scrolled', window.scrollY > 8);
 }, { passive: true });
-
-// Animate on scroll
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-        if (e.isIntersecting) {
-            e.target.classList.add('in-view');
-            observer.unobserve(e.target);
-        }
-    });
-}, { threshold: 0.12 });
-
-document.querySelectorAll('.anim-up').forEach(el => observer.observe(el));
 
 // アンカーリンクのスクロール：lazy画像のロード完了を待ってから移動
 document.querySelectorAll('a[href^="#"]').forEach(link => {
