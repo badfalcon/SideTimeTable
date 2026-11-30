@@ -121,6 +121,8 @@ const EN = {
     'privacy.useDesc': 'Collected information is used solely to provide and improve the extension. Information is anonymized and cannot be used to identify individuals.',
     'privacy.shareTitle': 'Information Sharing',
     'privacy.shareDesc': 'SideTimeTable never shares your information with third parties, nor does it sell or lease it.',
+    'privacy.uninstallTitle': 'Uninstall Survey',
+    'privacy.uninstallDesc': 'When you uninstall the extension, an optional survey (Google Forms) opens to help us improve it. Only the extension\'s version and display language are filled in on the form; nothing else is sent. Answering is up to you.',
     'privacy.protectTitle': 'Data Protection',
     'privacy.protectDesc': 'Strict security measures are in place to protect your privacy. The extension stores your data locally and does not transfer it to external servers.',
     'privacy.contactTitle': 'Contact',

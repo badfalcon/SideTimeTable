@@ -13,6 +13,7 @@ import { GoogleCalendarClient, AuthenticationError, SEND_UPDATES_VALUES } from '
 import { ReminderSyncService } from './services/reminder-sync-service.js';
 import { logError, logWarn } from './lib/utils.js';
 import { runDeduped } from './lib/google/request-dedupe.js';
+import { registerUninstallSurvey } from './lib/uninstall-survey.js';
 
 // Instantiate services
 const calendarClient = new GoogleCalendarClient();
@@ -22,6 +23,16 @@ const reminderSync = new ReminderSyncService(calendarClient);
 chrome.sidePanel
     .setPanelBehavior({openPanelOnActionClick: true})
     .catch((error) => logError('Side panel setup', error));
+
+// Optional survey on uninstall (off until the form exists). Registered on every
+// service worker start, and again when the display language changes, so the
+// form opens with the current version and language filled in.
+registerUninstallSurvey();
+chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName === 'sync' && changes.language) {
+        registerUninstallSurvey();
+    }
+});
 
 // Handler for when the extension is installed
 chrome.runtime.onInstalled.addListener(async () => {

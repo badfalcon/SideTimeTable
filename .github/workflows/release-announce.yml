@@ -77,9 +77,12 @@ jobs:
 
           # 単一言語の投稿にはロケール付きのリンクを、日英を含む投稿には
           # ロケール指定なし（ストア側が閲覧者の言語で出し分ける）を使う。
-          printf '%s\n'        "$STORE_URL" > link.txt
-          printf '%s?hl=ja\n'  "$STORE_URL" > link_ja.txt
-          printf '%s?hl=en\n'  "$STORE_URL" > link_en.txt
+          # utm_source は投稿先ごとに分け、ストアのダッシュボードで流入元を見分ける。
+          printf '%s?hl=ja&utm_source=x\n'       "$STORE_URL" > link_x_ja.txt
+          printf '%s?hl=en&utm_source=x\n'       "$STORE_URL" > link_x_en.txt
+          printf '%s?utm_source=linkedin\n'      "$STORE_URL" > link_linkedin.txt
+          printf '%s?hl=ja&utm_source=reddit\n'  "$STORE_URL" > link_reddit_ja.txt
+          printf '%s?hl=en&utm_source=reddit\n'  "$STORE_URL" > link_reddit_en.txt
 
           echo "対象リリース: $(cat release_name.txt) / $(cat release_url.txt)"
 
@@ -227,26 +230,26 @@ jobs:
             echo ""
             block      "日本語 — 本文"     x.txt
             text_block "日本語 — リプライ" "ダウンロードはこちらから 👇
-          $(cat link_ja.txt)"
+          $(cat link_x_ja.txt)"
             block      "English — 本文"     x_en.txt
             text_block "English — リプライ" "Get it on the Chrome Web Store 👇
-          $(cat link_en.txt)"
+          $(cat link_x_en.txt)"
 
             echo "## LinkedIn"
             echo "日英を1つの投稿にまとめています。末尾のURLごと貼り付ければ、LinkedIn がリンクのプレビューを自動で付けます。"
             echo ""
             text_block "本文（日英）" "$(cat linkedin.txt)
 
-          $(cat link.txt)"
+          $(cat link_linkedin.txt)"
 
             echo "## Reddit"
             echo "自分のプロフィールへのリンク投稿。日英で別々に投稿します。"
             echo ""
             block "日本語 — タイトル" reddit_title.txt
-            echo "リンク: $(cat link_ja.txt)"
+            echo "リンク: $(cat link_reddit_ja.txt)"
             echo ""
             block "English — タイトル" reddit_title_en.txt
-            echo "リンク: $(cat link_en.txt)"
+            echo "リンク: $(cat link_reddit_en.txt)"
             echo ""
 
             echo "## 🖼 添付画像"
@@ -292,7 +295,9 @@ jobs:
             card_image.txt
             announce_card_ja.png
             announce_card_en.png
-            link.txt
-            link_ja.txt
-            link_en.txt
+            link_x_ja.txt
+            link_x_en.txt
+            link_linkedin.txt
+            link_reddit_ja.txt
+            link_reddit_en.txt
             release_name.txt

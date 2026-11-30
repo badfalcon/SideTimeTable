@@ -1,4 +1,8 @@
 {
+  "appName": {
+    "message": "SideTimeTable - Side Panel Timeline for Google Calendar",
+    "description": "The extension's name in the Web Store and in Chrome (75 characters max)"
+  },
   "appDesc": {
     "message": "See your day as a timeline in Chrome's side panel. View, create, and edit Google Calendar events and get reminders.",
     "description": "The description of the application"
@@ -1424,6 +1428,14 @@
   "reviewNever": {
     "message": "Don't ask again",
     "description": "Button to permanently dismiss the review popup"
+  },
+  "reviewAgainTitle": {
+    "message": "Thanks for sticking with SideTimeTable",
+    "description": "Title of the second review request, for people who already pressed Write a review"
+  },
+  "reviewAgainMessage": {
+    "message": "With the recent updates, would you write or update your review?\nStore reviews can be edited anytime.",
+    "description": "Message of the second review request"
   },
   "memoSectionTitle": {
     "message": "Notes",

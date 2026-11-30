@@ -84,6 +84,11 @@ function applyEnglish(cfg) {
         a.setAttribute('href', a.getAttribute('href').replace(/^index\.html/, './'));
     });
 
+    // 5c. Store links say which landing page sent the visitor (utm_source).
+    document.querySelectorAll('a[href*="utm_source=landing_ja"]').forEach(function (a) {
+        a.setAttribute('href', a.getAttribute('href').replace('utm_source=landing_ja', 'utm_source=landing_en'));
+    });
+
     // 6. Fix relative asset paths for the /en/ subdirectory.
     document.querySelectorAll('link[rel="stylesheet"], link[rel="icon"]').forEach(function (l) {
         var href = l.getAttribute('href');
