@@ -260,13 +260,21 @@
         </div>
         <div class="shots-grid">
             <!-- A button per shot: clicking opens it full size in the dialog below -->
-            <button type="button" class="shot"><img src="img/image_1.png" alt="SideTimeTableの画面1" class="shot-img" loading="lazy" data-i18n-src data-i18n-alt="shots.alt1"></button>
-            <button type="button" class="shot"><img src="img/image_2.png" alt="SideTimeTableの画面2" class="shot-img" loading="lazy" data-i18n-src data-i18n-alt="shots.alt2"></button>
-            <button type="button" class="shot"><img src="img/image_3.png" alt="SideTimeTableの画面3" class="shot-img" loading="lazy" data-i18n-src data-i18n-alt="shots.alt3"></button>
+            <button type="button" class="shot"><img src="img/image_1.png" alt="サイドパネルのタイムラインとメモ" class="shot-img" loading="lazy" data-i18n-src data-i18n-alt="shots.alt1"></button>
+            <button type="button" class="shot"><img src="img/image_2.png" alt="ゲストを招待して Google カレンダーの予定を作成" class="shot-img" loading="lazy" data-i18n-src data-i18n-alt="shots.alt2"></button>
+            <button type="button" class="shot"><img src="img/image_3.png" alt="会議の詳細（Google Meet への参加と出欠）" class="shot-img" loading="lazy" data-i18n-src data-i18n-alt="shots.alt3"></button>
+            <button type="button" class="shot"><img src="img/image_4.png" alt="設定ページとダークテーマのサイドパネル" class="shot-img" loading="lazy" data-i18n-src data-i18n-alt="shots.alt4"></button>
+            <button type="button" class="shot"><img src="img/image_5.png" alt="設定ページの Google 連携とカレンダー管理" class="shot-img" loading="lazy" data-i18n-src data-i18n-alt="shots.alt5"></button>
         </div>
     </div>
-    <!-- Closes on a click anywhere or Escape -->
-    <dialog class="shot-dialog" id="shot-dialog"><img alt=""></dialog>
+    <!-- Lightbox: previous / next with the buttons or ← →; closes with the
+         button, Escape, or a click outside the buttons -->
+    <dialog class="shot-dialog" id="shot-dialog">
+        <img alt="">
+        <button type="button" class="shot-btn shot-close"><span class="sr-only" data-i18n="shots.close">閉じる</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+        <button type="button" class="shot-btn shot-prev"><span class="sr-only" data-i18n="shots.prev">前の画像</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <button type="button" class="shot-btn shot-next"><span class="sr-only" data-i18n="shots.next">次の画像</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+    </dialog>
 </section>
 
 <!-- ========== INSTALL ========== -->
@@ -346,18 +354,32 @@ window.addEventListener('scroll', () => {
     navbar.classList.toggle('scrolled', window.scrollY > 8);
 }, { passive: true });
 
-// Screenshots: open the clicked one full size
+// Screenshots: a lightbox over the five shots
+const shots = [...document.querySelectorAll('.shot img')];
 const shotDialog = document.getElementById('shot-dialog');
 const shotDialogImg = shotDialog.querySelector('img');
-document.querySelectorAll('.shot').forEach(btn => {
-    btn.addEventListener('click', () => {
-        const img = btn.querySelector('img');
-        shotDialogImg.src = img.currentSrc || img.src;
-        shotDialogImg.alt = img.alt;
+let shotIndex = 0;
+const showShot = (i) => {
+    shotIndex = (i + shots.length) % shots.length;
+    shotDialogImg.src = shots[shotIndex].currentSrc || shots[shotIndex].src;
+    shotDialogImg.alt = shots[shotIndex].alt;
+};
+shots.forEach((img, i) => {
+    img.closest('.shot').addEventListener('click', () => {
+        showShot(i);
         shotDialog.showModal();
     });
 });
-shotDialog.addEventListener('click', () => shotDialog.close());
+shotDialog.querySelector('.shot-prev').addEventListener('click', () => showShot(shotIndex - 1));
+shotDialog.querySelector('.shot-next').addEventListener('click', () => showShot(shotIndex + 1));
+shotDialog.querySelector('.shot-close').addEventListener('click', () => shotDialog.close());
+shotDialog.addEventListener('click', (e) => {
+    if (!e.target.closest('button')) shotDialog.close();
+});
+shotDialog.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') showShot(shotIndex - 1);
+    if (e.key === 'ArrowRight') showShot(shotIndex + 1);
+});
 
 // アンカーリンクのスクロール：lazy画像のロード完了を待ってから移動
 document.querySelectorAll('a[href^="#"]').forEach(link => {

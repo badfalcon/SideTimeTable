@@ -80,9 +80,14 @@ const EN = {
     'features.memoDesc': 'A memo that folds away at the bottom of the panel. Resize it freely; your notes save automatically.',
 
     'shots.title': 'The real panel',
-    'shots.alt1': 'SideTimeTable screenshot 1',
-    'shots.alt2': 'SideTimeTable screenshot 2',
-    'shots.alt3': 'SideTimeTable screenshot 3',
+    'shots.alt1': 'The side panel timeline and memo',
+    'shots.alt2': 'Creating a Google Calendar event with guests',
+    'shots.alt3': 'Meeting details with Google Meet and RSVPs',
+    'shots.alt4': 'The settings page and the side panel in the dark theme',
+    'shots.alt5': 'Google connection and calendar settings',
+    'shots.close': 'Close',
+    'shots.prev': 'Previous image',
+    'shots.next': 'Next image',
 
     'install.title': 'Get started in a minute',
     'install.sub': 'Three steps to get the side panel up and running',

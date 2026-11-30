@@ -235,13 +235,21 @@
         </div>
         <div class="shots-grid">
             <!-- A button per shot: clicking opens it full size in the dialog below -->
-            <button type="button" class="shot"><img src="../img/image_1_en.png" alt="SideTimeTable screenshot 1" class="shot-img" loading="lazy"></button>
-            <button type="button" class="shot"><img src="../img/image_2_en.png" alt="SideTimeTable screenshot 2" class="shot-img" loading="lazy"></button>
-            <button type="button" class="shot"><img src="../img/image_3_en.png" alt="SideTimeTable screenshot 3" class="shot-img" loading="lazy"></button>
+            <button type="button" class="shot"><img src="../img/image_1_en.png" alt="The side panel timeline and memo" class="shot-img" loading="lazy"></button>
+            <button type="button" class="shot"><img src="../img/image_2_en.png" alt="Creating a Google Calendar event with guests" class="shot-img" loading="lazy"></button>
+            <button type="button" class="shot"><img src="../img/image_3_en.png" alt="Meeting details with Google Meet and RSVPs" class="shot-img" loading="lazy"></button>
+            <button type="button" class="shot"><img src="../img/image_4_en.png" alt="The settings page and the side panel in the dark theme" class="shot-img" loading="lazy"></button>
+            <button type="button" class="shot"><img src="../img/image_5_en.png" alt="Google connection and calendar settings" class="shot-img" loading="lazy"></button>
         </div>
     </div>
-    <!-- Closes on a click anywhere or Escape -->
-    <dialog class="shot-dialog" id="shot-dialog"><img alt=""></dialog>
+    <!-- Lightbox: previous / next with the buttons or ← →; closes with the
+         button, Escape, or a click outside the buttons -->
+    <dialog class="shot-dialog" id="shot-dialog">
+        <img alt="">
+        <button type="button" class="shot-btn shot-close"><span class="sr-only">Close</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"></path></svg></button>
+        <button type="button" class="shot-btn shot-prev"><span class="sr-only">Previous image</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg></button>
+        <button type="button" class="shot-btn shot-next"><span class="sr-only">Next image</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg></button>
+    </dialog>
 </section>
 
 <!-- ========== INSTALL ========== -->
@@ -319,18 +327,32 @@ window.addEventListener('scroll', () => {
     navbar.classList.toggle('scrolled', window.scrollY > 8);
 }, { passive: true });
 
-// Screenshots: open the clicked one full size
+// Screenshots: a lightbox over the five shots
+const shots = [...document.querySelectorAll('.shot img')];
 const shotDialog = document.getElementById('shot-dialog');
 const shotDialogImg = shotDialog.querySelector('img');
-document.querySelectorAll('.shot').forEach(btn => {
-    btn.addEventListener('click', () => {
-        const img = btn.querySelector('img');
-        shotDialogImg.src = img.currentSrc || img.src;
-        shotDialogImg.alt = img.alt;
+let shotIndex = 0;
+const showShot = (i) => {
+    shotIndex = (i + shots.length) % shots.length;
+    shotDialogImg.src = shots[shotIndex].currentSrc || shots[shotIndex].src;
+    shotDialogImg.alt = shots[shotIndex].alt;
+};
+shots.forEach((img, i) => {
+    img.closest('.shot').addEventListener('click', () => {
+        showShot(i);
         shotDialog.showModal();
     });
 });
-shotDialog.addEventListener('click', () => shotDialog.close());
+shotDialog.querySelector('.shot-prev').addEventListener('click', () => showShot(shotIndex - 1));
+shotDialog.querySelector('.shot-next').addEventListener('click', () => showShot(shotIndex + 1));
+shotDialog.querySelector('.shot-close').addEventListener('click', () => shotDialog.close());
+shotDialog.addEventListener('click', (e) => {
+    if (!e.target.closest('button')) shotDialog.close();
+});
+shotDialog.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') showShot(shotIndex - 1);
+    if (e.key === 'ArrowRight') showShot(shotIndex + 1);
+});
 
 // アンカーリンクのスクロール：lazy画像のロード完了を待ってから移動
 document.querySelectorAll('a[href^="#"]').forEach(link => {
