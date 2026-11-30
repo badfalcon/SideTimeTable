@@ -6,6 +6,22 @@
  */
 export const RELEASE_NOTES = [
     {
+        version: '2.0.1',
+        date: '2026-11-30',
+        highlights: {
+            en: [
+                'Reset your Google connection from the settings page when signing in gets stuck on an error',
+                'Icons now show even when you are offline',
+                'Bug fixes and stability improvements'
+            ],
+            ja: [
+                'ログインがエラーで進まないときに、設定ページから Google 連携をリセットできるように',
+                'オフラインでもアイコンが表示されるように',
+                'バグ修正と安定性の向上'
+            ]
+        }
+    },
+    {
         version: '2.0.0',
         date: '2026-10-28',
         highlights: {
