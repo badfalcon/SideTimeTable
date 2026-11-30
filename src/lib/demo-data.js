@@ -387,8 +387,8 @@ function _devTeamLocalEvents(locale) {
 
 function _devTeamMemo(locale) {
     return L(locale,
-        '📋 Today\'s TODO\n· Finish customer discovery notes\n· Update roadmap doc before design review\n· Follow up with Acme Corp after lunch\n\n💡 Notes\n· Figma comments need response by EOD\n· Check sprint capacity with Jordan',
-        '📋 本日のTODO\n・UI仕様レビューの資料を準備\n・A社との契約書を確認してから商談へ\n・コードレビューのフィードバックをまとめる\n\n💡 メモ\n・504エラーの再発防止策をwikiにまとめる\n・来週の採用面接スケジュールを確認'
+        'Today\'s TODO\n· Finish customer discovery notes\n· Update roadmap doc before design review\n· Follow up with Acme Corp after lunch\n\nNotes\n· Figma comments need response by EOD\n· Check sprint capacity with Jordan',
+        '本日のTODO\n・UI仕様レビューの資料を準備\n・A社との契約書を確認してから商談へ\n・コードレビューのフィードバックをまとめる\n\nメモ\n・504エラーの再発防止策をwikiにまとめる\n・来週の採用面接スケジュールを確認'
     );
 }
 
@@ -643,8 +643,8 @@ function _salesTeamLocalEvents(locale) {
 
 function _salesTeamMemo(locale) {
     return L(locale,
-        '📋 Today\'s TODO\n· Send ProCo proposal before demo\n· Follow up on Acme Corp renewal\n· Update CRM after all calls\n\n💡 Notes\n· Mike wants Q3 pipeline report by Friday\n· Get competitor pricing data from Tom',
-        '📋 本日のTODO\n・B社向け提案書を商談前に送付\n・A社の更新確認フォローアップ\n・商談後にCRMを更新\n\n💡 メモ\n・木村部長がQ3パイプラインレポートを金曜までに要求\n・前田さんから競合価格情報を確認'
+        'Today\'s TODO\n· Send ProCo proposal before demo\n· Follow up on Acme Corp renewal\n· Update CRM after all calls\n\nNotes\n· Mike wants Q3 pipeline report by Friday\n· Get competitor pricing data from Tom',
+        '本日のTODO\n・B社向け提案書を商談前に送付\n・A社の更新確認フォローアップ\n・商談後にCRMを更新\n\nメモ\n・木村部長がQ3パイプラインレポートを金曜までに要求\n・前田さんから競合価格情報を確認'
     );
 }
 
@@ -896,8 +896,8 @@ function _managerLocalEvents(locale) {
 
 function _managerMemo(locale) {
     return L(locale,
-        '📋 Today\'s TODO\n· Write midyear feedback for Riley & Morgan\n· Prep questions for hiring panel\n· Review sprint capacity before planning\n\n💡 Notes\n· Share architecture review notes with team\n· Ask CTO about Q4 headcount',
-        '📋 本日のTODO\n・林・中村の中期評価フィードバックを記入\n・採用パネル面接の質問を準備\n・スプリント計画前にキャパシティを確認\n\n💡 メモ\n・アーキテクチャレビューのメモをチームに共有\n・Q4の採用枠をCTOに確認'
+        'Today\'s TODO\n· Write midyear feedback for Riley & Morgan\n· Prep questions for hiring panel\n· Review sprint capacity before planning\n\nNotes\n· Share architecture review notes with team\n· Ask CTO about Q4 headcount',
+        '本日のTODO\n・林・中村の中期評価フィードバックを記入\n・採用パネル面接の質問を準備\n・スプリント計画前にキャパシティを確認\n\nメモ\n・アーキテクチャレビューのメモをチームに共有\n・Q4の採用枠をCTOに確認'
     );
 }
 
