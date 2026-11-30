@@ -2,7 +2,8 @@ import {
     REVIEW_RULES,
     recordOpen,
     decideReviewPrompt,
-    applyAnswer
+    applyAnswer,
+    reviewStoreUrl
 } from '../../src/side_panel/components/modals/review-schedule.js';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -131,5 +132,16 @@ describe('applyAnswer', () => {
         const start = {state: 'none', totalDays: 5};
         applyAnswer(start, 'first', 'rate', now);
         expect(start).toEqual({state: 'none', totalDays: 5});
+    });
+});
+
+describe('reviewStoreUrl', () => {
+    test('opens the store reviews list, tagged with where the visitor came from', () => {
+        expect(reviewStoreUrl('abc123', 'first')).toBe(
+            'https://chromewebstore.google.com/detail/sidetimetable/abc123/reviews?utm_source=review_prompt'
+        );
+        expect(reviewStoreUrl('abc123', 'again')).toBe(
+            'https://chromewebstore.google.com/detail/sidetimetable/abc123/reviews?utm_source=review_again'
+        );
     });
 });

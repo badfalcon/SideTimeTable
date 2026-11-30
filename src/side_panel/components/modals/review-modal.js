@@ -18,7 +18,7 @@ import {
     createIcon,
     setLocalizedText
 } from './event-dialog-dom.js';
-import {applyAnswer, decideReviewPrompt, recordOpen} from './review-schedule.js';
+import {applyAnswer, decideReviewPrompt, recordOpen, reviewStoreUrl} from './review-schedule.js';
 
 // Storage key for review tracking data
 const REVIEW_STATS_KEY = 'reviewStats';
@@ -27,13 +27,11 @@ const REVIEW_STATS_KEY = 'reviewStats';
 const PROMPT_TEXT = {
     first: {
         title: ['reviewTitle', 'How are you finding SideTimeTable?'],
-        message: ['reviewMessage', "Thank you for using SideTimeTable!\nWe'd love to hear about your experience."],
-        utmSource: 'review_prompt'
+        message: ['reviewMessage', "Thank you for using SideTimeTable!\nWe'd love to hear about your experience."]
     },
     again: {
         title: ['reviewAgainTitle', 'Thanks for sticking with SideTimeTable'],
-        message: ['reviewAgainMessage', 'With the recent updates, would you write or update your review?\nStore reviews can be edited anytime.'],
-        utmSource: 'review_again'
+        message: ['reviewAgainMessage', 'With the recent updates, would you write or update your review?\nStore reviews can be edited anytime.']
     }
 };
 
@@ -156,14 +154,12 @@ export class ReviewModal extends ModalComponent {
     }
 
     /**
-     * Open the store page and record the answer
+     * Open the store's reviews and record the answer
      * @private
      */
     async _handleRate() {
         try {
-            const utmSource = PROMPT_TEXT[this._mode].utmSource;
-            const storeUrl = `https://chromewebstore.google.com/detail/sidetimetable/${chrome.runtime.id}?utm_source=${utmSource}`;
-            await chrome.tabs.create({ url: storeUrl });
+            await chrome.tabs.create({ url: reviewStoreUrl(chrome.runtime.id, this._mode) });
         } catch (_e) {
             // Ignore errors opening the tab (e.g. in side panel context)
         }

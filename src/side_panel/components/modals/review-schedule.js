@@ -101,3 +101,14 @@ export function applyAnswer(stats, mode, answer, now) {
     }
     return {...stats, state: 'reviewed', reviewedAt: now, openDaysSinceReviewed: 0};
 }
+
+/**
+ * The store's reviews list, tagged with which prompt sent the visitor.
+ * @param {string} extensionId
+ * @param {'first'|'again'} mode
+ * @returns {string}
+ */
+export function reviewStoreUrl(extensionId, mode) {
+    const utmSource = mode === 'again' ? 'review_again' : 'review_prompt';
+    return `https://chromewebstore.google.com/detail/sidetimetable/${extensionId}/reviews?utm_source=${utmSource}`;
+}
