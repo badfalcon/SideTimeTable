@@ -888,6 +888,10 @@ html[lang="en"] .hero-title {
     font-size: 13px;
 }
 
+.footer-bottom .footer-trademark {
+    margin-top: 4px;
+}
+
 /* =====================================================
    PAGE HERO (サブページ共通)
    ===================================================== */

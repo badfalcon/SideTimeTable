@@ -25,6 +25,8 @@ SideTimeTable は、今日の予定を Chrome のサイドパネルにタイム�
 
 予定などのデータは外部サーバーに送信されません。書き込みは、ご自身で操作した予定の作成・編集・削除と出欠回答にのみ使用されます。アンインストール時に任意のアンケートが開くことがあり、その際に渡すのは拡張機能のバージョンと表示言語だけです。
 
+Google カレンダー、Google Meet、Chrome は Google LLC の商標です。
+
 ---
 
 ## English Version
@@ -51,6 +53,8 @@ On busy meeting days, your next event and your free time stay in view without sw
 [Privacy]
 
 Your data is never sent to external servers. Write access is used only for events you create, edit, or delete yourself and for RSVP responses. When you uninstall, an optional survey may open; it receives only the extension's version and display language.
+
+Google Calendar, Google Meet and Chrome are trademarks of Google LLC.
 
 ---
 

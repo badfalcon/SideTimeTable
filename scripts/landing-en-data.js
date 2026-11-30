@@ -103,6 +103,7 @@ const EN = {
     'footer.screenshots': 'Screenshots',
     'footer.install': 'Install',
     'footer.privacy': 'Privacy Policy',
+    'footer.trademark': 'Google Calendar, Google Meet and Chrome are trademarks of Google LLC.',
 
     'privacy.title': 'Privacy Policy - SideTimeTable',
     'privacy.description': 'SideTimeTable Privacy Policy',
