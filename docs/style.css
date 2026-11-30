@@ -786,6 +786,16 @@ html[lang="en"] .hero-title {
     line-height: 1.8;
 }
 
+/* The official store badge: shown as is, only sized */
+.store-badge {
+    display: inline-block;
+    border-radius: var(--radius-sm);
+}
+
+.store-badge img {
+    display: block;
+}
+
 /* ---------- Developer ---------- */
 .section.developer { padding: 48px 0; }
 
