@@ -60,7 +60,6 @@
 
 ## 将来対応（機能）
 
-- [ ] アンインストール時のアンケート: Google フォーム（日英併記、やめた理由の複数選択＋自由記述＋バージョン・言語の隠し項目）を作り、`src/lib/uninstall-survey.js` の `UNINSTALL_SURVEY` にフォームの URL と事前入力の entry ID を入れる。空のあいだはアンケートは開かない。
 - [ ] Outlook カレンダー統合（PKCE OAuth2）: 実装済みの作業を `archive/pkce-outlook-support` タグに保存してブランチはクローズ（旧ブランチ `claude/pkce-outlook-support-83qZL`、最終コミット `7e35449`）。実装内容: `src/lib/pkce.js`（PKCE ヘルパー）、`src/services/outlook-calendar-client.js`（Microsoft Graph クライアント約670行）、設定画面の Outlook 連携カード2種、`OutlookEventManager`、i18n 英日約40キー、テスト320行。main 追従済み（テスト637件・lint・ビルド確認済み）。**再開時の残作業**: (1) Outlook イベント描画が旧方式（`EventElementFactory` 直呼び）のままなので `GoogleEventRenderer` と同様の renderer パターンへ揃える、(2) Azure アプリ登録と実機での OAuth フロー確認、(3) 終日イベント対応（現状スキップ）。
 
 ## 仕様検討（Q7）

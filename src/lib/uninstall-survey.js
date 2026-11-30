@@ -13,9 +13,10 @@ import { logError } from './utils.js';
  * the prefill field ids ("entry.123456") from the form's "Get pre-filled link".
  */
 export const UNINSTALL_SURVEY = {
-    formUrl: '',
-    versionEntry: '',
-    languageEntry: ''
+    formUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSeeOVRA_qWxXTJZhIVejJ5CyX4id2VYdP2o5pWSV9N0L7R4Wg/viewform',
+    versionEntry: 'entry.1080739192',
+    // A choice question: the value must match its options exactly ("ja" / "en")
+    languageEntry: 'entry.1372862843'
 };
 
 /**

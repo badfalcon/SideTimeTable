@@ -22,8 +22,19 @@ describe('uninstall survey', () => {
         chrome.i18n.getUILanguage.mockReturnValue('en');
     });
 
-    test('ships without a form', () => {
-        expect(UNINSTALL_SURVEY.formUrl).toBe('');
+    test('ships with the survey form and its prefill fields', () => {
+        expect(UNINSTALL_SURVEY).toEqual({
+            formUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSeeOVRA_qWxXTJZhIVejJ5CyX4id2VYdP2o5pWSV9N0L7R4Wg/viewform',
+            versionEntry: 'entry.1080739192',
+            languageEntry: 'entry.1372862843'
+        });
+    });
+
+    test('the real form opens with the version and language filled in', () => {
+        expect(buildUninstallSurveyUrl(UNINSTALL_SURVEY, { version: '2.0.1', language: 'ja' })).toBe(
+            'https://docs.google.com/forms/d/e/1FAIpQLSeeOVRA_qWxXTJZhIVejJ5CyX4id2VYdP2o5pWSV9N0L7R4Wg/viewform'
+            + '?usp=pp_url&entry.1080739192=2.0.1&entry.1372862843=ja'
+        );
     });
 
     test('does nothing while the form URL is empty', async () => {
