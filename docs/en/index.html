@@ -234,11 +234,14 @@
             <h2 class="section-title">The real panel</h2>
         </div>
         <div class="shots-grid">
-            <img src="../img/image_1_en.png" alt="SideTimeTable screenshot 1" class="shot-img" loading="lazy">
-            <img src="../img/image_2_en.png" alt="SideTimeTable screenshot 2" class="shot-img" loading="lazy">
-            <img src="../img/image_3_en.png" alt="SideTimeTable screenshot 3" class="shot-img" loading="lazy">
+            <!-- A button per shot: clicking opens it full size in the dialog below -->
+            <button type="button" class="shot"><img src="../img/image_1_en.png" alt="SideTimeTable screenshot 1" class="shot-img" loading="lazy"></button>
+            <button type="button" class="shot"><img src="../img/image_2_en.png" alt="SideTimeTable screenshot 2" class="shot-img" loading="lazy"></button>
+            <button type="button" class="shot"><img src="../img/image_3_en.png" alt="SideTimeTable screenshot 3" class="shot-img" loading="lazy"></button>
         </div>
     </div>
+    <!-- Closes on a click anywhere or Escape -->
+    <dialog class="shot-dialog" id="shot-dialog"><img alt=""></dialog>
 </section>
 
 <!-- ========== INSTALL ========== -->
@@ -315,6 +318,19 @@ const navbar = document.getElementById('navbar');
 window.addEventListener('scroll', () => {
     navbar.classList.toggle('scrolled', window.scrollY > 8);
 }, { passive: true });
+
+// Screenshots: open the clicked one full size
+const shotDialog = document.getElementById('shot-dialog');
+const shotDialogImg = shotDialog.querySelector('img');
+document.querySelectorAll('.shot').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const img = btn.querySelector('img');
+        shotDialogImg.src = img.currentSrc || img.src;
+        shotDialogImg.alt = img.alt;
+        shotDialog.showModal();
+    });
+});
+shotDialog.addEventListener('click', () => shotDialog.close());
 
 // アンカーリンクのスクロール：lazy画像のロード完了を待ってから移動
 document.querySelectorAll('a[href^="#"]').forEach(link => {

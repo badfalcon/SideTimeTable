@@ -649,6 +649,47 @@ html[lang="en"] .hero-title {
     box-shadow: var(--shadow-sm);
 }
 
+.shot {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    border-radius: var(--radius-lg);
+    cursor: zoom-in;
+}
+
+.shot .shot-img {
+    transition: border-color var(--fast) var(--ease);
+}
+
+.shot:hover .shot-img {
+    border-color: rgba(31, 27, 22, 0.2);
+}
+
+/* Full-size view */
+.shot-dialog {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: transparent;
+    overflow: hidden;
+    box-shadow: var(--shadow-float);
+    cursor: zoom-out;
+}
+
+.shot-dialog img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 32px);
+}
+
+.shot-dialog::backdrop {
+    background: rgba(31, 27, 22, 0.64);
+}
+
 /* ---------- Install: three steps on a rail ---------- */
 .steps {
     display: grid;
