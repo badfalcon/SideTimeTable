@@ -1210,7 +1210,7 @@
     "description": "Context menu item for Changelog"
   },
   "tutorialWelcomeTitle": {
-    "message": "Welcome to SideTimeTable!",
+    "message": "Welcome to SideTimeTable",
     "description": "Tutorial: welcome step title"
   },
   "tutorialWelcomeDesc": {
@@ -1266,11 +1266,11 @@
     "description": "Tutorial: memo step description"
   },
   "tutorialFinishTitle": {
-    "message": "You're all set!",
+    "message": "You're all set",
     "description": "Tutorial: finish step title"
   },
   "tutorialFinishDesc": {
-    "message": "That covers the basics. Enjoy using SideTimeTable!",
+    "message": "That covers the basics. Enjoy using SideTimeTable.",
     "description": "Tutorial: finish step description"
   },
   "tutorialNext": {
@@ -1354,7 +1354,7 @@
     "description": "Initial setup: Google disconnect button"
   },
   "setupGoogleConnected": {
-    "message": "✓ Connected",
+    "message": "Connected",
     "description": "Initial setup: Google integration status (connected)"
   },
   "setupGoogleNotConnected": {
@@ -1414,7 +1414,7 @@
     "description": "Title of the review request modal"
   },
   "reviewMessage": {
-    "message": "Thank you for using SideTimeTable!\nWe'd love to hear about your experience.",
+    "message": "Thank you for using SideTimeTable.\nWe'd love to hear about your experience.",
     "description": "Message body of the review request modal"
   },
   "reviewRateNow": {
@@ -1618,7 +1618,7 @@
     "description": "Button to show debug info"
   },
   "testNotificationSent": {
-    "message": "Test notification sent! Check your notifications.",
+    "message": "Test notification sent. Check your notifications.",
     "description": "Alert after test notification is sent"
   },
   "testNotificationFailed": {
@@ -1626,7 +1626,7 @@
     "description": "Alert when test notification fails"
   },
   "syncCompleted": {
-    "message": "Reminder sync completed! Check background console for logs.",
+    "message": "Reminders synced. The logs are in the background console.",
     "description": "Alert after reminder sync completes"
   },
   "syncFailed": {

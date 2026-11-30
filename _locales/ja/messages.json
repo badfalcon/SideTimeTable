@@ -1210,7 +1210,7 @@
     "description": "右クリックメニューの変更履歴項目"
   },
   "tutorialWelcomeTitle": {
-    "message": "SideTimeTableへようこそ！",
+    "message": "SideTimeTableへようこそ",
     "description": "チュートリアル：ウェルカムステップのタイトル"
   },
   "tutorialWelcomeDesc": {
@@ -1266,11 +1266,11 @@
     "description": "チュートリアル：メモステップの説明"
   },
   "tutorialFinishTitle": {
-    "message": "準備完了！",
+    "message": "準備ができました",
     "description": "チュートリアル：完了ステップのタイトル"
   },
   "tutorialFinishDesc": {
-    "message": "基本的な使い方は以上です。さっそく使ってみましょう！",
+    "message": "基本的な使い方は以上です。さっそく使ってみましょう。",
     "description": "チュートリアル：完了ステップの説明"
   },
   "tutorialNext": {
@@ -1354,7 +1354,7 @@
     "description": "初期設定：Google切断ボタン"
   },
   "setupGoogleConnected": {
-    "message": "✓ 連携済み",
+    "message": "連携済み",
     "description": "初期設定：Google連携状態（接続済み）"
   },
   "setupGoogleNotConnected": {
@@ -1414,7 +1414,7 @@
     "description": "レビュー依頼モーダルのタイトル"
   },
   "reviewMessage": {
-    "message": "SideTimeTableをご利用いただきありがとうございます！\nご使用感をレビューでお聞かせいただけると嬉しいです。",
+    "message": "SideTimeTableをご利用いただきありがとうございます。\nご使用感をレビューでお聞かせいただけると嬉しいです。",
     "description": "レビュー依頼モーダルのメッセージ"
   },
   "reviewRateNow": {
@@ -1618,7 +1618,7 @@
     "description": "デバッグ情報表示ボタン"
   },
   "testNotificationSent": {
-    "message": "テスト通知を送信しました！通知を確認してください。",
+    "message": "テスト通知を送信しました。通知を確認してください。",
     "description": "テスト通知送信後のアラート"
   },
   "testNotificationFailed": {
@@ -1626,7 +1626,7 @@
     "description": "テスト通知失敗時のアラート"
   },
   "syncCompleted": {
-    "message": "リマインダーの同期が完了しました！バックグラウンドコンソールでログを確認してください。",
+    "message": "リマインダーを同期しました。ログはバックグラウンドのコンソールで確認できます。",
     "description": "リマインダー同期完了時のアラート"
   },
   "syncFailed": {

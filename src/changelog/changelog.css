@@ -99,7 +99,7 @@ body {
     background: var(--settings-accent-tint);
     color: var(--settings-accent-text);
     font-size: var(--side-calendar-font-small);
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.5;
     font-variant-numeric: tabular-nums;
 }

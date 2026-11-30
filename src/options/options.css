@@ -1389,7 +1389,6 @@ summary.storage-entry {
 .storage-note {
     padding: 4px 0;
     color: var(--settings-text-secondary);
-    font-style: italic;
 }
 
 /* ---------- Narrow window ---------- */
