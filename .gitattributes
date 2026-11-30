@@ -1,0 +1,4 @@
+# Keep text files LF in the working tree on every platform, whatever
+# core.autocrlf says: the generators write LF and the tests compare their
+# output byte for byte with the committed files.
+* text=auto eol=lf
