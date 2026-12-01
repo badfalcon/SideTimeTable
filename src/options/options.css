@@ -953,6 +953,21 @@ body {
     margin-bottom: 16px;
 }
 
+/* Why the name (or the save) was refused: under the name, before the calendars */
+.create-group-name-error {
+    margin: -10px 0 16px;
+    color: var(--settings-danger);
+    font-size: var(--side-calendar-font-small);
+}
+
+.create-group-name-error[hidden] {
+    display: none;
+}
+
+.create-group-name-input[aria-invalid="true"] {
+    border-color: var(--settings-danger);
+}
+
 .create-group-modal-search {
     width: 100%;
     margin-bottom: 8px;

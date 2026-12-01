@@ -1841,9 +1841,17 @@
     "message": "グループを追加",
     "description": "カレンダーグループ追加ボタンのラベル"
   },
-  "newGroupName": {
-    "message": "新しいグループ",
-    "description": "新規作成されたカレンダーグループのデフォルト名"
+  "groupNameRequired": {
+    "message": "グループ名を入力してください",
+    "description": "グループの名前が空のときにダイアログに表示"
+  },
+  "groupNameDuplicate": {
+    "message": "同じ名前のグループがあります",
+    "description": "同じ名前のグループが既にあるときにダイアログに表示"
+  },
+  "groupSaveFailed": {
+    "message": "保存できませんでした。もう一度お試しください",
+    "description": "カレンダーグループの変更の保存に失敗したときに表示"
   },
   "ungrouped": {
     "message": "未分類",
