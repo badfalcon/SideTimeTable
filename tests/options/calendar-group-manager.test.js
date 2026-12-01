@@ -165,4 +165,47 @@ describe('CalendarGroupManager', () => {
             expect(manager._buildGroupModal).not.toHaveBeenCalled();
         });
     });
+
+    // ---------------------------------------------------------------
+    // SPEC: unchecking a group behaves like the side panel's filter —
+    // a calendar shared with another group stays only if that group is
+    // fully checked
+    // ---------------------------------------------------------------
+    describe('handleGroupToggle', () => {
+        const calendars = [
+            ...ALL_CALENDARS,
+            { id: 'shared@example.com', summary: 'Shared' }
+        ];
+        const groups = [
+            { id: 'a', name: 'A', calendarIds: ['work@example.com', 'shared@example.com'] },
+            { id: 'b', name: 'B', calendarIds: ['private@example.com', 'shared@example.com'] }
+        ];
+
+        it('removes a shared calendar when the other group is only partly checked', async () => {
+            await manager.handleGroupToggle('a', false, groups,
+                ['primary@example.com', 'work@example.com', 'shared@example.com'], calendars);
+
+            expect(callbacks.setSelectedCalendarIds).toHaveBeenCalledWith(['primary@example.com']);
+            expect(callbacks.onSelectionChanged).toHaveBeenCalledWith(['primary@example.com'], {
+                addedIds: [],
+                removedIds: ['work@example.com', 'shared@example.com']
+            });
+        });
+
+        it('keeps a shared calendar when the other group is fully checked', async () => {
+            await manager.handleGroupToggle('a', false, groups,
+                ['work@example.com', 'private@example.com', 'shared@example.com'], calendars);
+
+            expect(callbacks.setSelectedCalendarIds)
+                .toHaveBeenCalledWith(['private@example.com', 'shared@example.com']);
+        });
+
+        it('checking adds every member of the group', async () => {
+            await manager.handleGroupToggle('a', true, groups, ['primary@example.com'], calendars);
+
+            expect(callbacks.setSelectedCalendarIds).toHaveBeenCalledWith(
+                ['primary@example.com', 'work@example.com', 'shared@example.com']
+            );
+        });
+    });
 });

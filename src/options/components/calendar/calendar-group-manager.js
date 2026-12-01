@@ -12,6 +12,7 @@
 import { logError } from '../../../lib/utils.js';
 import { saveCalendarGroups, saveSelectedCalendars } from '../../../lib/storage/settings-storage.js';
 import { calendarMatchesSearch } from '../../../lib/google/calendar-search.js';
+import { toggleGroupSelection } from '../../../lib/google/calendar-group-selection.js';
 
 export class CalendarGroupManager {
     /**
@@ -344,27 +345,13 @@ export class CalendarGroupManager {
         if (!group || group.calendarIds.length === 0) return;
 
         const previousIds = [...selectedCalendarIds];
-        const nextIds = [...selectedCalendarIds];
-        const primaryId = allCalendars.find(c => c.primary)?.id;
-
-        if (isChecked) {
-            const allCalendarIds = new Set(allCalendars.map(c => c.id));
-            for (const calId of group.calendarIds) {
-                if (allCalendarIds.has(calId) && !nextIds.includes(calId)) {
-                    nextIds.push(calId);
-                }
-            }
-        } else {
-            const otherGroupSelectedIds = this._getOtherGroupSelectedIds(groupId, calendarGroups, nextIds);
-            const filtered = nextIds.filter(id => {
-                if (id === primaryId) return true;
-                if (!group.calendarIds.includes(id)) return true;
-                if (otherGroupSelectedIds.has(id)) return true;
-                return false;
-            });
-            nextIds.length = 0;
-            nextIds.push(...filtered);
-        }
+        const nextIds = toggleGroupSelection({
+            group,
+            checked: isChecked,
+            selectedIds: selectedCalendarIds,
+            calendars: allCalendars,
+            calendarGroups
+        });
 
         this._setSelectedCalendarIds(nextIds);
 
@@ -379,23 +366,6 @@ export class CalendarGroupManager {
             this._onGroupsChanged();
             logError('Group toggle save', error);
         }
-    }
-
-    /**
-     * Get calendar IDs that are selected and belong to other active groups
-     * @private
-     */
-    _getOtherGroupSelectedIds(excludeGroupId, calendarGroups, selectedCalendarIds) {
-        const ids = new Set();
-        for (const group of calendarGroups) {
-            if (group.id === excludeGroupId) continue;
-            for (const calId of group.calendarIds) {
-                if (selectedCalendarIds.includes(calId)) {
-                    ids.add(calId);
-                }
-            }
-        }
-        return ids;
     }
 
     /**

@@ -103,6 +103,7 @@ Shared functions and framework components. General helpers sit at the top level;
 - `google-event-utils.js`: Google event checks (`isEditableGoogleEvent()`, `isDeletableGoogleEvent()`) and request bodies
 - `guest-utils.js`: Guest address checks/parsing, `attendees` body, and `GuestDirectory` (people from loaded events, suggested when adding guests)
 - `calendar-search.js`: Calendar search by name or address (settings list and the side panel filter)
+- `calendar-group-selection.js`: `toggleGroupSelection()` — the selection after a group checkbox is ticked or unticked (unticking keeps a shared calendar only if its other group is fully checked), used by both the settings page and the side panel filter
 - `request-dedupe.js`: `runDeduped()` / `buildRequestId()` — keeps a retried Google write from running twice
 - `conference-url-utils.js`: Meeting link extraction, shared by the event dialog and reminder notifications (no DOMParser, so it works in the service worker)
 
