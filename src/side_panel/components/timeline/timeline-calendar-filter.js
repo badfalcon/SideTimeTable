@@ -9,6 +9,7 @@ import { sendMessage } from '../../../lib/chrome-messaging.js';
 import { loadSelectedCalendars, saveSelectedCalendars, loadCalendarGroups } from '../../../lib/storage/settings-storage.js';
 import { isDemoMode, getDemoCalendarGroups } from '../../../lib/demo-data.js';
 import { CalendarFilterRenderer } from './calendar-filter-renderer.js';
+import { toggleGroupSelection } from '../../../lib/google/calendar-group-selection.js';
 
 export class TimelineCalendarFilter extends Component {
     constructor(options = {}) {
@@ -412,44 +413,13 @@ export class TimelineCalendarFilter extends Component {
         return this._enqueue(async () => {
             // Snapshot inside the queued task so it reflects any prior toggle.
             const previousIds = [...this.selectedIds];
-            const primaryId = this.calendars.find(c => c.primary)?.id;
-            // Use full group membership (not the filtered view) for toggling
-            const fullGroupCalIds = new Set(group.calendarIds);
-            let nextIds;
-
-            if (checked) {
-                nextIds = [...this.selectedIds];
-                const validCalIds = new Set(this.calendars.map(c => c.id));
-                for (const calId of group.calendarIds) {
-                    if (validCalIds.has(calId) && !nextIds.includes(calId)) {
-                        nextIds.push(calId);
-                    }
-                }
-            } else {
-                // Only preserve calendars whose sibling group is *fully* checked.
-                // A merely "selected" sibling member is not enough: it may itself
-                // be selected only via the group we are unchecking now.
-                const validCalIds = new Set(this.calendars.map(c => c.id));
-                const selectedSet = new Set(this.selectedIds);
-                const otherGroupIds = new Set();
-                for (const g of this.calendarGroups) {
-                    if (g.id === group.id) continue;
-                    const memberIds = g.calendarIds.filter(id => validCalIds.has(id));
-                    if (memberIds.length === 0) continue;
-                    const fullyChecked = memberIds.every(id => selectedSet.has(id));
-                    if (!fullyChecked) continue;
-                    for (const id of memberIds) {
-                        otherGroupIds.add(id);
-                    }
-                }
-
-                nextIds = this.selectedIds.filter(id => {
-                    if (id === primaryId) return true;
-                    if (!fullGroupCalIds.has(id)) return true;
-                    if (otherGroupIds.has(id)) return true;
-                    return false;
-                });
-            }
+            const nextIds = toggleGroupSelection({
+                group,
+                checked,
+                selectedIds: this.selectedIds,
+                calendars: this.calendars,
+                calendarGroups: this.calendarGroups
+            });
 
             this.selectedIds = nextIds;
 
