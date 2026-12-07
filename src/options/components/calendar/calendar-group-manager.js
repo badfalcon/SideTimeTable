@@ -14,6 +14,35 @@ import { saveCalendarGroups, saveSelectedCalendars } from '../../../lib/storage/
 import { calendarMatchesSearch } from '../../../lib/google/calendar-search.js';
 import { toggleGroupSelection } from '../../../lib/google/calendar-group-selection.js';
 
+/** Longest group name the modal accepts (matches the input's maxlength) */
+const MAX_GROUP_NAME_LENGTH = 50;
+
+/**
+ * Compare group names the way a person reads them: ignoring surrounding
+ * spaces, letter case and full-width/half-width differences.
+ * @param {string} name
+ * @returns {string}
+ */
+export function normalizeGroupName(name) {
+    return String(name || '').normalize('NFKC').trim().toLowerCase();
+}
+
+/**
+ * Why a group name cannot be saved, or null when it can.
+ * @param {string} name - The name as typed
+ * @param {Array} calendarGroups - Existing groups
+ * @param {Object|null} editingGroup - The group being edited (not compared with itself)
+ * @returns {'empty'|'duplicate'|null}
+ */
+export function validateGroupName(name, calendarGroups, editingGroup = null) {
+    const normalized = normalizeGroupName(String(name || '').slice(0, MAX_GROUP_NAME_LENGTH));
+    if (!normalized) return 'empty';
+    const taken = calendarGroups.some(group =>
+        group !== editingGroup && normalizeGroupName(group.name) === normalized
+    );
+    return taken ? 'duplicate' : null;
+}
+
 export class CalendarGroupManager {
     /**
      * @param {Object} options
@@ -21,12 +50,15 @@ export class CalendarGroupManager {
      * @param {Function} options.setSelectedCalendarIds - Sets selectedCalendarIds on the parent
      * @param {Function} options.onGroupsChanged - Called after group changes (triggers render)
      * @param {Function} options.onSelectionChanged - Called after selection changes with diff
+     * @param {Function} [options.onSaveError] - Called with a message to show when a save
+     *   outside the group modal fails (the change has already been rolled back)
      */
     constructor(options) {
         this._setCalendarGroups = options.setCalendarGroups;
         this._setSelectedCalendarIds = options.setSelectedCalendarIds;
         this._onGroupsChanged = options.onGroupsChanged;
         this._onSelectionChanged = options.onSelectionChanged;
+        this._onSaveError = options.onSaveError || null;
 
         // Active popover reference
         this._activePopover = null;
@@ -44,6 +76,30 @@ export class CalendarGroupManager {
         this._createGroupModalKeyHandler = null;
         this._isSubmittingGroup = false;
         this._groupModalTrigger = null;
+        this._groupModalNameInput = null;
+        this._groupModalShowError = null;
+    }
+
+    /**
+     * Tell the person a save failed (outside the group modal)
+     * @private
+     */
+    _reportSaveError() {
+        if (this._onSaveError) {
+            this._onSaveError(window.getLocalizedMessage('groupSaveFailed')
+                || 'Could not save. Please try again.');
+        }
+    }
+
+    /**
+     * Show a message under the group name in the open modal
+     * @param {string} message
+     * @param {boolean} focusName - Move focus back to the name field
+     * @private
+     */
+    _showGroupModalError(message, focusName) {
+        if (this._groupModalShowError) this._groupModalShowError(message);
+        if (focusName && this._groupModalNameInput) this._groupModalNameInput.focus();
     }
 
     destroy() {
@@ -233,6 +289,7 @@ export class CalendarGroupManager {
         } catch (error) {
             group.calendarIds = previousCalendarIds;
             logError('Calendar group assignment save', error);
+            this._reportSaveError();
             return false;
         }
 
@@ -265,7 +322,7 @@ export class CalendarGroupManager {
         this.closeGroupModal();
         this._isSubmittingGroup = false;
 
-        const { overlay, nameInput, keyHandler } = this._buildGroupModal(
+        const { overlay, nameInput, keyHandler, showError } = this._buildGroupModal(
             editingGroup,
             allCalendars,
             () => this.closeGroupModal(),
@@ -276,6 +333,8 @@ export class CalendarGroupManager {
         document.addEventListener('keydown', this._createGroupModalKeyHandler);
 
         this._createGroupModalOverlay = overlay;
+        this._groupModalNameInput = nameInput;
+        this._groupModalShowError = showError || null;
         document.body.appendChild(overlay);
 
         setTimeout(() => nameInput.focus(), 0);
@@ -291,9 +350,25 @@ export class CalendarGroupManager {
             logError('Group modal submit', new Error('calendarGroups was not provided'));
             return;
         }
-        this._isSubmittingGroup = true;
 
-        const groupName = name || (window.getLocalizedMessage('newGroupName') || 'New group');
+        const nameProblem = validateGroupName(name, calendarGroups, editingGroup);
+        if (nameProblem === 'empty') {
+            this._showGroupModalError(
+                window.getLocalizedMessage('groupNameRequired') || 'Enter a group name.', true);
+            return;
+        }
+        if (nameProblem === 'duplicate') {
+            this._showGroupModalError(
+                window.getLocalizedMessage('groupNameDuplicate') || 'A group with this name already exists.', true);
+            return;
+        }
+
+        this._isSubmittingGroup = true;
+        this._showGroupModalError('', false);
+
+        const groupName = name.trim().slice(0, MAX_GROUP_NAME_LENGTH);
+        const saveFailedMessage = window.getLocalizedMessage('groupSaveFailed')
+            || 'Could not save. Please try again.';
         const selectedCalIds = checkboxes
             .filter(cb => cb.checked)
             .map(cb => cb.value);
@@ -302,7 +377,7 @@ export class CalendarGroupManager {
             if (editingGroup) {
                 const previousName = editingGroup.name;
                 const previousCalendarIds = [...editingGroup.calendarIds];
-                editingGroup.name = groupName.slice(0, 50);
+                editingGroup.name = groupName;
                 editingGroup.calendarIds = selectedCalIds;
 
                 try {
@@ -313,12 +388,13 @@ export class CalendarGroupManager {
                     editingGroup.name = previousName;
                     editingGroup.calendarIds = previousCalendarIds;
                     logError('Edit group', error);
+                    this._showGroupModalError(saveFailedMessage, false);
                 }
             } else {
                 const groupId = `group_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
                 const newGroup = {
                     id: groupId,
-                    name: groupName.slice(0, 50),
+                    name: groupName,
                     calendarIds: selectedCalIds,
                     collapsed: false
                 };
@@ -335,6 +411,7 @@ export class CalendarGroupManager {
                     if (index !== -1) calendarGroups.splice(index, 1);
                     this._setCalendarGroups(calendarGroups);
                     logError('Add group', error);
+                    this._showGroupModalError(saveFailedMessage, false);
                 }
             }
         } finally {
@@ -355,6 +432,8 @@ export class CalendarGroupManager {
             this._createGroupModalOverlay.remove();
             this._createGroupModalOverlay = null;
         }
+        this._groupModalNameInput = null;
+        this._groupModalShowError = null;
         if (wasOpen) {
             const trigger = this._groupModalTrigger;
             this._groupModalTrigger = null;
@@ -381,7 +460,9 @@ export class CalendarGroupManager {
             this._onGroupsChanged();
         } catch (error) {
             this._setCalendarGroups(previousGroups);
+            this._onGroupsChanged();
             logError('Delete group', error);
+            this._reportSaveError();
         }
     }
 
@@ -422,6 +503,7 @@ export class CalendarGroupManager {
             this._setSelectedCalendarIds(previousIds);
             this._onGroupsChanged();
             logError('Group toggle save', error);
+            this._reportSaveError();
         }
     }
 
@@ -476,6 +558,7 @@ export class CalendarGroupManager {
                 await saveCalendarGroups(calendarGroups);
             } catch (error) {
                 logError('Group save (debounced)', error);
+                this._reportSaveError();
             }
         }, 1000);
     }
@@ -507,7 +590,7 @@ export class CalendarGroupManager {
 
         modal.appendChild(this._buildModalHeader(modalTitle, onClose));
 
-        const { body, nameInput, checkboxes } = this._buildModalBody(allCalendars, existingCalendarIds, editingGroup);
+        const { body, nameInput, nameError, checkboxes } = this._buildModalBody(allCalendars, existingCalendarIds, editingGroup);
         modal.appendChild(body);
 
         modal.appendChild(this._buildModalFooter(submitLabel, onClose, () => {
@@ -535,7 +618,22 @@ export class CalendarGroupManager {
             if (e.key === 'Enter') { e.preventDefault(); onSubmit(nameInput.value.trim(), checkboxes, editingGroup); }
         });
 
-        return { overlay, nameInput, keyHandler };
+        const showError = (message) => {
+            nameError.textContent = message;
+            nameError.hidden = !message;
+            if (message) {
+                nameInput.setAttribute('aria-invalid', 'true');
+            } else {
+                nameInput.removeAttribute('aria-invalid');
+            }
+        };
+
+        // Clear a name message as soon as the person edits the name
+        nameInput.addEventListener('input', () => {
+            if (nameInput.getAttribute('aria-invalid') === 'true') showError('');
+        });
+
+        return { overlay, nameInput, keyHandler, showError };
     }
 
     /** @private */
@@ -570,10 +668,20 @@ export class CalendarGroupManager {
         nameInput.id = 'create-group-name-input';
         nameInput.className = 'settings-input create-group-name-input';
         nameInput.placeholder = window.getLocalizedMessage('groupNamePlaceholder') || 'Enter group name';
-        nameInput.maxLength = 50;
+        nameInput.maxLength = MAX_GROUP_NAME_LENGTH;
+        nameInput.setAttribute('aria-describedby', 'create-group-name-error');
         if (editingGroup) nameInput.value = editingGroup.name;
+
+        // Why the name (or the save) was refused, read out when it appears
+        const nameError = document.createElement('div');
+        nameError.id = 'create-group-name-error';
+        nameError.className = 'create-group-name-error';
+        nameError.setAttribute('role', 'alert');
+        nameError.hidden = true;
+
         body.appendChild(nameLabel);
         body.appendChild(nameInput);
+        body.appendChild(nameError);
 
         const calLabel = document.createElement('label');
         calLabel.className = 'settings-field-label';
@@ -661,7 +769,7 @@ export class CalendarGroupManager {
             }
         });
 
-        return { body, nameInput, checkboxes };
+        return { body, nameInput, nameError, checkboxes };
     }
 
     /** @private */

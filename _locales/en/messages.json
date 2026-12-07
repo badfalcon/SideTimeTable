@@ -1841,9 +1841,17 @@
     "message": "Add group",
     "description": "Button label to add a new calendar group"
   },
-  "newGroupName": {
-    "message": "New group",
-    "description": "Default name for a newly created calendar group"
+  "groupNameRequired": {
+    "message": "Enter a group name.",
+    "description": "Shown in the group dialog when the name is empty"
+  },
+  "groupNameDuplicate": {
+    "message": "A group with this name already exists.",
+    "description": "Shown in the group dialog when another group already has the name"
+  },
+  "groupSaveFailed": {
+    "message": "Could not save. Please try again.",
+    "description": "Shown when saving a calendar group change fails"
   },
   "ungrouped": {
     "message": "Ungrouped",
