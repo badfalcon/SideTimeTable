@@ -11,7 +11,7 @@ import { sendMessage } from '../../../lib/chrome-messaging.js';
 import { CalendarGroupManager } from './calendar-group-manager.js';
 import { CalendarListRenderer } from './calendar-list-renderer.js';
 import { calendarMatchesSearch } from '../../../lib/google/calendar-search.js';
-import { createButton, createIcon, createIconButton, msg, setText } from '../base/settings-dom.js';
+import { createButton, createIcon, createIconButton, createNotice, msg, setText } from '../base/settings-dom.js';
 
 export class CalendarManagementCard extends CardComponent {
     constructor(onCalendarSelectionChange) {
@@ -50,8 +50,10 @@ export class CalendarManagementCard extends CardComponent {
                 if (this.onCalendarSelectionChange) {
                     this.onCalendarSelectionChange(ids, diff);
                 }
-            }
+            },
+            onSaveError: (message) => this._showGroupSaveError(message)
         });
+        this._groupSaveNotice = null;
 
         // Initialize list renderer
         this._listRenderer = new CalendarListRenderer();
@@ -60,6 +62,24 @@ export class CalendarManagementCard extends CardComponent {
     destroy() {
         this._groupManager.destroy();
         super.destroy();
+    }
+
+    /**
+     * Show that a group change could not be saved (it has been rolled back).
+     * A newer failure replaces the previous notice instead of stacking.
+     * @param {string} message
+     * @private
+     */
+    _showGroupSaveError(message) {
+        if (!this.bodyElement) return;
+        this._groupSaveNotice?.remove();
+        this._groupSaveNotice = createNotice({
+            content: message,
+            tone: 'danger',
+            duration: 5000,
+            className: 'calendar-group-save-error'
+        });
+        this.bodyElement.appendChild(this._groupSaveNotice);
     }
 
     createElement() {
@@ -359,7 +379,8 @@ export class CalendarManagementCard extends CardComponent {
      * Render calendar list with group support
      */
     render() {
-        this._groupManager.closePopover();
+        // The list is redrawn here, so the popover need not ask for another redraw
+        this._groupManager.closePopover({ refresh: false });
 
         if (!this.allCalendars || this.allCalendars.length === 0) {
             this._listRenderer.showEmptyState(this.calendarList, this.noCalendarsMsg);
