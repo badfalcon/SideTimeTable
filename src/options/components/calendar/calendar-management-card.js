@@ -379,7 +379,8 @@ export class CalendarManagementCard extends CardComponent {
      * Render calendar list with group support
      */
     render() {
-        this._groupManager.closePopover();
+        // The list is redrawn here, so the popover need not ask for another redraw
+        this._groupManager.closePopover({ refresh: false });
 
         if (!this.allCalendars || this.allCalendars.length === 0) {
             this._listRenderer.showEmptyState(this.calendarList, this.noCalendarsMsg);

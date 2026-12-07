@@ -7,6 +7,8 @@
  * 3. A failed save rolls back and leaves the modal usable for a retry
  * 4. An empty or duplicate name is refused with a message in the modal
  * 5. A failed save tells the person (in the modal, or via onSaveError outside it)
+ * 6. The assign popover stays open while groups are checked; the list is
+ *    redrawn once, when it closes
  *
  * The modal DOM is stubbed out (`_buildGroupModal`) so these tests exercise
  * the state wiring — which array the submit handler mutates — without needing
@@ -261,6 +263,112 @@ describe('CalendarGroupManager', () => {
         it('does nothing for an unknown group id', () => {
             manager.handleStartRenameGroup('missing', [], ALL_CALENDARS);
             expect(manager._buildGroupModal).not.toHaveBeenCalled();
+        });
+    });
+
+    // ---------------------------------------------------------------
+    // SPEC: the assign popover stays open so several groups can be checked;
+    // each check is saved at once, and the list is redrawn when it closes
+    // Regression: every check closed the popover
+    // ---------------------------------------------------------------
+    describe('group assignment popover', () => {
+        let popover;
+
+        function makeGroups() {
+            return [
+                { id: 'group_1', name: 'A', calendarIds: [], collapsed: false },
+                { id: 'group_2', name: 'B', calendarIds: [], collapsed: false }
+            ];
+        }
+
+        beforeEach(() => {
+            // Stand in for an open popover (its DOM is not built in this environment)
+            popover = { remove: jest.fn() };
+            manager._activePopover = popover;
+        });
+
+        it('saves each check and keeps the popover open', async () => {
+            const calendarGroups = makeGroups();
+
+            await expect(manager.handleCalendarGroupAssignment(
+                'work@example.com', 'group_1', true, calendarGroups, ALL_CALENDARS
+            )).resolves.toBe(true);
+            await manager.handleCalendarGroupAssignment(
+                'work@example.com', 'group_2', true, calendarGroups, ALL_CALENDARS
+            );
+
+            expect(popover.remove).not.toHaveBeenCalled();
+            expect(callbacks.onGroupsChanged).not.toHaveBeenCalled();
+            const stored = await loadCalendarGroups();
+            expect(stored.map(g => g.calendarIds)).toEqual([['work@example.com'], ['work@example.com']]);
+        });
+
+        it('redraws the list once when the popover closes after changes', async () => {
+            const calendarGroups = makeGroups();
+            await manager.handleCalendarGroupAssignment(
+                'work@example.com', 'group_1', true, calendarGroups, ALL_CALENDARS
+            );
+            await manager.handleCalendarGroupAssignment(
+                'work@example.com', 'group_2', true, calendarGroups, ALL_CALENDARS
+            );
+
+            manager.closePopover();
+
+            expect(popover.remove).toHaveBeenCalled();
+            expect(callbacks.onGroupsChanged).toHaveBeenCalledTimes(1);
+
+            // Closing again does not redraw again
+            manager.closePopover();
+            expect(callbacks.onGroupsChanged).toHaveBeenCalledTimes(1);
+        });
+
+        it('does not redraw when closed without changes', () => {
+            manager.closePopover();
+            expect(callbacks.onGroupsChanged).not.toHaveBeenCalled();
+        });
+
+        it('does not ask for a redraw when the caller redraws anyway', async () => {
+            await manager.handleCalendarGroupAssignment(
+                'work@example.com', 'group_1', true, makeGroups(), ALL_CALENDARS
+            );
+            manager.closePopover({ refresh: false });
+            expect(callbacks.onGroupsChanged).not.toHaveBeenCalled();
+        });
+
+        it('redraws at once when no popover is open', async () => {
+            manager._activePopover = null;
+            await manager.handleCalendarGroupAssignment(
+                'work@example.com', 'group_1', true, makeGroups(), ALL_CALENDARS
+            );
+            expect(callbacks.onGroupsChanged).toHaveBeenCalledTimes(1);
+        });
+
+        it('rolls back a failed save and keeps the popover open', async () => {
+            const calendarGroups = makeGroups();
+            const errorSpy = jest.spyOn(console, 'error').mockImplementation();
+            const setSpy = jest.spyOn(chrome.storage.sync, 'set');
+            setSpy.mockImplementationOnce(() => { throw new Error('quota'); });
+
+            await expect(manager.handleCalendarGroupAssignment(
+                'work@example.com', 'group_1', true, calendarGroups, ALL_CALENDARS
+            )).resolves.toBe(false);
+
+            expect(calendarGroups[0].calendarIds).toEqual([]);
+            expect(popover.remove).not.toHaveBeenCalled();
+
+            // Nothing was saved, so closing does not redraw
+            manager.closePopover();
+            expect(callbacks.onGroupsChanged).not.toHaveBeenCalled();
+            setSpy.mockRestore();
+            errorSpy.mockRestore();
+        });
+
+        it('never assigns the primary calendar', async () => {
+            const calendarGroups = makeGroups();
+            await expect(manager.handleCalendarGroupAssignment(
+                'primary@example.com', 'group_1', true, calendarGroups, ALL_CALENDARS
+            )).resolves.toBe(false);
+            expect(calendarGroups[0].calendarIds).toEqual([]);
         });
     });
 

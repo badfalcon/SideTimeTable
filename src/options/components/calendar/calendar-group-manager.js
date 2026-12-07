@@ -65,6 +65,8 @@ export class CalendarGroupManager {
         this._popoverCloseHandler = null;
         this._popoverKeyHandler = null;
         this._popoverTimerId = null;
+        // Assignments saved while the popover is open; the list is redrawn when it closes
+        this._popoverHasChanges = false;
 
         // Debounced save for collapse state
         this._collapseSaveTimer = null;
@@ -101,7 +103,7 @@ export class CalendarGroupManager {
     }
 
     destroy() {
-        this.closePopover();
+        this.closePopover({ refresh: false });
         this.closeGroupModal();
         if (this._collapseSaveTimer) {
             clearTimeout(this._collapseSaveTimer);
@@ -113,7 +115,13 @@ export class CalendarGroupManager {
      * Show group assignment popover for a calendar
      */
     showGroupAssignPopover(calendarId, anchorElement, calendarGroups, allCalendars) {
+        // Closing a popover with saved changes redraws the list, which replaces the anchor
+        const anchorGroupId = this._findSectionGroupId(anchorElement);
         this.closePopover();
+        if (!anchorElement.isConnected) {
+            anchorElement = this._findAssignButton(calendarId, anchorGroupId);
+            if (!anchorElement) return;
+        }
 
         const popover = document.createElement('div');
         popover.className = 'calendar-group-assign-popover';
@@ -134,8 +142,13 @@ export class CalendarGroupManager {
                 checkbox.className = 'calendar-checkbox';
                 checkbox.id = `assign-${calendarId}-${group.id}`;
                 checkbox.checked = group.calendarIds.includes(calendarId);
-                checkbox.addEventListener('change', () => {
-                    this._handleCalendarGroupAssignment(calendarId, group.id, checkbox.checked, calendarGroups, allCalendars);
+                checkbox.addEventListener('change', async () => {
+                    const assigned = checkbox.checked;
+                    const saved = await this._handleCalendarGroupAssignment(
+                        calendarId, group.id, assigned, calendarGroups, allCalendars
+                    );
+                    // A failed save is rolled back: show the box as it was
+                    if (!saved) checkbox.checked = !assigned;
                 });
 
                 const name = document.createElement('span');
@@ -160,7 +173,11 @@ export class CalendarGroupManager {
         this._popoverKeyHandler = (e) => {
             if (e.key === 'Escape') {
                 this.closePopover();
-                anchorElement.focus();
+                // A redraw on close replaces the button: focus the new one
+                const focusAnchor = anchorElement.isConnected
+                    ? anchorElement
+                    : this._findAssignButton(calendarId, anchorGroupId);
+                focusAnchor?.focus();
             }
         };
         document.addEventListener('keydown', this._popoverKeyHandler);
@@ -184,9 +201,37 @@ export class CalendarGroupManager {
     }
 
     /**
-     * Close active popover
+     * Find the group id of the list section an element is in
+     * @private
+     * @param {Element} element
+     * @returns {string|null}
      */
-    closePopover() {
+    _findSectionGroupId(element) {
+        const section = element?.closest?.('.calendar-group-section');
+        return section?.querySelector('.calendar-group-header')?.dataset.groupId ?? null;
+    }
+
+    /**
+     * Find a calendar's assign button in the list, preferring the given group's section
+     * (a calendar in several groups has a row in each)
+     * @private
+     * @param {string} calendarId
+     * @param {string|null} groupId
+     * @returns {Element|null}
+     */
+    _findAssignButton(calendarId, groupId) {
+        const buttons = [...document.querySelectorAll('.calendar-group-assign-btn')]
+            .filter(btn => btn.closest('[data-calendar-id]')?.dataset.calendarId === calendarId);
+        return buttons.find(btn => this._findSectionGroupId(btn) === groupId) || buttons[0] || null;
+    }
+
+    /**
+     * Close active popover
+     * @param {Object} [options]
+     * @param {boolean} [options.refresh=true] - Redraw the list if assignments changed while it was open.
+     *   Pass false when the caller redraws anyway (render) or is tearing down.
+     */
+    closePopover({ refresh = true } = {}) {
         if (this._popoverTimerId) {
             clearTimeout(this._popoverTimerId);
             this._popoverTimerId = null;
@@ -203,6 +248,11 @@ export class CalendarGroupManager {
             document.removeEventListener('click', this._popoverCloseHandler);
             this._popoverCloseHandler = null;
         }
+        const hadChanges = this._popoverHasChanges;
+        this._popoverHasChanges = false;
+        if (hadChanges && refresh) {
+            this._onGroupsChanged();
+        }
     }
 
     /**
@@ -213,13 +263,16 @@ export class CalendarGroupManager {
     }
 
     /**
+     * Save one assignment. While the popover is open it stays open, so several
+     * groups can be checked in a row; the list is redrawn when it closes.
      * @private
+     * @returns {Promise<boolean>} false if nothing was saved (the change was rolled back)
      */
     async _handleCalendarGroupAssignment(calendarId, groupId, assigned, calendarGroups, allCalendars) {
         const primaryCalendar = allCalendars.find(c => c.primary);
-        if (primaryCalendar && primaryCalendar.id === calendarId) return;
+        if (primaryCalendar && primaryCalendar.id === calendarId) return false;
         const group = calendarGroups.find(g => g.id === groupId);
-        if (!group) return;
+        if (!group) return false;
 
         const previousCalendarIds = [...group.calendarIds];
 
@@ -233,15 +286,19 @@ export class CalendarGroupManager {
 
         try {
             await saveCalendarGroups(calendarGroups);
-            this.closePopover();
-            this._onGroupsChanged();
         } catch (error) {
             group.calendarIds = previousCalendarIds;
-            this.closePopover();
-            this._onGroupsChanged();
             logError('Calendar group assignment save', error);
             this._reportSaveError();
+            return false;
         }
+
+        if (this._activePopover) {
+            this._popoverHasChanges = true;
+        } else {
+            this._onGroupsChanged();
+        }
+        return true;
     }
 
     /**
