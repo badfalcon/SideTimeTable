@@ -13,6 +13,8 @@ jest.mock('../../src/lib/storage/settings-storage.js', () => ({
   loadSelectedCalendars: jest.fn(),
   saveSelectedCalendars: jest.fn().mockResolvedValue(undefined),
   loadCalendarGroups: jest.fn(),
+  loadFilterCollapsedGroups: jest.fn().mockResolvedValue([]),
+  saveFilterCollapsedGroups: jest.fn().mockResolvedValue(undefined),
 }));
 jest.mock('../../src/lib/demo-data.js', () => ({
   isDemoMode: jest.fn(() => false),
@@ -34,7 +36,11 @@ beforeAll(() => {
 });
 
 import { TimelineCalendarFilter } from '../../src/side_panel/components/timeline/timeline-calendar-filter.js';
-import { saveSelectedCalendars, loadSelectedCalendars, loadCalendarGroups } from '../../src/lib/storage/settings-storage.js';
+import {
+  saveSelectedCalendars, loadSelectedCalendars, loadCalendarGroups,
+  loadFilterCollapsedGroups, saveFilterCollapsedGroups
+} from '../../src/lib/storage/settings-storage.js';
+import { isDemoMode } from '../../src/lib/demo-data.js';
 import { sendMessage } from '../../src/lib/chrome-messaging.js';
 
 const CAL_X = { id: 'cal-x', summary: 'X', primary: false };
@@ -271,5 +277,67 @@ describe('TimelineCalendarFilter status and settings link', () => {
   test('without onManageCalendars the popover has no settings link', () => {
     const filter = new TimelineCalendarFilter({});
     expect(filter.renderer._onManageClick).toBeNull();
+  });
+});
+
+describe('TimelineCalendarFilter group folding', () => {
+  beforeEach(() => {
+    saveFilterCollapsedGroups.mockClear();
+    isDemoMode.mockReturnValue(false);
+  });
+
+  test('folding saves the folded groups, dropping ones that no longer exist', () => {
+    const { filter } = buildFilter({ selectedIds: [] });
+    filter.collapsedGroupIds = new Set(['deleted-group']);
+
+    filter._handleGroupCollapse('group-a', true);
+    expect(saveFilterCollapsedGroups).toHaveBeenLastCalledWith(['group-a']);
+
+    filter._handleGroupCollapse('__ungrouped__', true);
+    expect(saveFilterCollapsedGroups).toHaveBeenLastCalledWith(['group-a', '__ungrouped__']);
+
+    filter._handleGroupCollapse('group-a', false);
+    expect(saveFilterCollapsedGroups).toHaveBeenLastCalledWith(['__ungrouped__']);
+    expect(filter.renderer.renderCalendarList).not.toHaveBeenCalled();
+  });
+
+  test('demo mode keeps folding in memory only', async () => {
+    isDemoMode.mockReturnValue(true);
+    const { filter } = buildFilter({ selectedIds: [] });
+
+    filter._handleGroupCollapse('group-a', true);
+
+    expect(saveFilterCollapsedGroups).not.toHaveBeenCalled();
+    expect(await filter._loadCollapsedGroups()).toEqual(['group-a']);
+  });
+
+  test('opening the popover loads the folded groups for the renderer', async () => {
+    loadSelectedCalendars.mockResolvedValue([]);
+    loadCalendarGroups.mockResolvedValue([GROUP_A]);
+    loadFilterCollapsedGroups.mockResolvedValue(['group-a']);
+    sendMessage.mockResolvedValue({ calendars: [CAL_X] });
+
+    const filter = new TimelineCalendarFilter({});
+    filter.isOpen = true;
+    filter.dropdown = { innerHTML: '', appendChild: jest.fn() };
+    const realRenderer = filter.renderer;
+    let foldedWhenRendered = null;
+    filter.renderer = {
+      renderDropdownContent: jest.fn(() => {
+        foldedWhenRendered = realRenderer._isGroupCollapsed('group-a');
+        return {};
+      }),
+      renderStatus: jest.fn(() => ({})),
+    };
+
+    await filter._fetchCalendars();
+
+    expect(foldedWhenRendered).toBe(true);
+  });
+
+  test('a failed read opens every group', async () => {
+    loadFilterCollapsedGroups.mockRejectedValueOnce(new Error('boom'));
+    const { filter } = buildFilter({ selectedIds: [] });
+    expect(await filter._loadCollapsedGroups()).toEqual([]);
   });
 });

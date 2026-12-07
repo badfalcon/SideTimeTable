@@ -7,7 +7,7 @@
  * the renderer builds.
  */
 
-import { CalendarFilterRenderer, SEARCH_MIN_CALENDARS } from '../../src/side_panel/components/timeline/calendar-filter-renderer.js';
+import { CalendarFilterRenderer, SEARCH_MIN_CALENDARS, UNGROUPED_FILTER_ID } from '../../src/side_panel/components/timeline/calendar-filter-renderer.js';
 
 function makeElement(tagName) {
   const el = {
@@ -85,13 +85,15 @@ function calendars(count) {
   }));
 }
 
-function render({ cals = calendars(3), selected = ['cal-0'], groups = [], searchTerm = '', onManageClick = jest.fn() } = {}) {
+function render({ cals = calendars(3), selected = ['cal-0'], groups = [], searchTerm = '', onManageClick = jest.fn(), collapsed = [] } = {}) {
   const callbacks = {
     onSearchInput: jest.fn(),
     onRefreshClick: jest.fn(),
     onCalendarToggle: jest.fn(),
     onGroupToggle: jest.fn(),
     onManageClick,
+    isGroupCollapsed: (id) => collapsed.includes(id),
+    onGroupCollapse: jest.fn(),
   };
   const renderer = new CalendarFilterRenderer(callbacks);
   const dropdown = makeElement('div');
@@ -202,6 +204,50 @@ describe('CalendarFilterRenderer', () => {
     // The ungrouped section folds too, but has no checkbox
     expect(ungroupedHeader.children.map(c => c.tagName)).toEqual(['BUTTON']);
     expect(one(ungroupedHeader, 'group-name').textContent).toBe('ungrouped');
+  });
+
+  describe('remembered folding', () => {
+    const group = { id: 'g1', name: 'Team', calendarIds: ['cal-1'] };
+    const isFolded = (header) => ({
+      body: header.nextElementSibling.classList.contains('collapsed'),
+      icon: one(header, 'group-collapse-icon').classList.contains('collapsed'),
+      expanded: header.children[0].getAttribute('aria-expanded'),
+    });
+
+    test('a folded group and the ungrouped section start folded', () => {
+      const { dropdown } = render({ groups: [group], collapsed: ['g1', UNGROUPED_FILTER_ID] });
+      const [header, ungroupedHeader] = all(dropdown, 'timeline-calendar-filter-group-header');
+
+      expect(isFolded(header)).toEqual({ body: true, icon: true, expanded: 'false' });
+      expect(ungroupedHeader.dataset.groupId).toBe(UNGROUPED_FILTER_ID);
+      expect(isFolded(ungroupedHeader)).toEqual({ body: true, icon: true, expanded: 'false' });
+    });
+
+    test('other groups start open', () => {
+      const { dropdown } = render({ groups: [group], collapsed: [UNGROUPED_FILTER_ID] });
+      const [header] = all(dropdown, 'timeline-calendar-filter-group-header');
+
+      expect(isFolded(header)).toEqual({ body: false, icon: false, expanded: 'true' });
+    });
+
+    test('a search opens folded groups so every match shows', () => {
+      const { dropdown } = render({ groups: [group], collapsed: ['g1'], searchTerm: 'cal' });
+      const [header] = all(dropdown, 'timeline-calendar-filter-group-header');
+
+      expect(isFolded(header)).toEqual({ body: false, icon: false, expanded: 'true' });
+    });
+
+    test('folding and opening a group reports it', () => {
+      const { dropdown, callbacks } = render({ groups: [group], collapsed: ['g1'] });
+      const [header, ungroupedHeader] = all(dropdown, 'timeline-calendar-filter-group-header');
+
+      header.children[0].fire('click');
+      expect(callbacks.onGroupCollapse).toHaveBeenLastCalledWith('g1', false);
+      expect(isFolded(header).body).toBe(false);
+
+      ungroupedHeader.children[0].fire('click');
+      expect(callbacks.onGroupCollapse).toHaveBeenLastCalledWith(UNGROUPED_FILTER_ID, true);
+    });
   });
 
   test('a status keeps the title and the settings link around it', () => {

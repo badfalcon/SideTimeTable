@@ -1,7 +1,8 @@
 import {
     saveSettings, loadSettings,
     saveSelectedCalendars, loadSelectedCalendars,
-    saveCalendarGroups, loadCalendarGroups
+    saveCalendarGroups, loadCalendarGroups,
+    saveFilterCollapsedGroups, loadFilterCollapsedGroups
 } from '../../../src/lib/storage/settings-storage.js';
 import { DEFAULT_SETTINGS } from '../../../src/lib/constants.js';
 
@@ -143,6 +144,34 @@ describe('settings-storage', () => {
             ]);
             const result = await loadCalendarGroups();
             expect(result[0].name.length).toBe(50);
+        });
+    });
+
+    // ---------------------------------------------------------------
+    // SPEC: Groups folded in the side panel's calendar filter
+    // - local storage, apart from calendarGroups[].collapsed
+    // ---------------------------------------------------------------
+    describe('SPEC: filter folding', () => {
+        test('loads nothing folded when nothing is saved', async () => {
+            expect(await loadFilterCollapsedGroups()).toEqual([]);
+        });
+
+        test('saves to local storage without touching the groups', async () => {
+            await saveCalendarGroups([{ id: 'g1', name: 'A', calendarIds: [], collapsed: false }]);
+            await saveFilterCollapsedGroups(['g1', '__ungrouped__', 'g1']);
+
+            expect(await loadFilterCollapsedGroups()).toEqual(['g1', '__ungrouped__']);
+            expect((await loadCalendarGroups())[0].collapsed).toBe(false);
+            const local = await new Promise(r => chrome.storage.local.get(['calendarFilterCollapsedGroups'], r));
+            expect(local.calendarFilterCollapsedGroups).toEqual(['g1', '__ungrouped__']);
+        });
+
+        test('ignores malformed saved values', async () => {
+            await new Promise(r => chrome.storage.local.set({ calendarFilterCollapsedGroups: ['g1', 3, '', null] }, r));
+            expect(await loadFilterCollapsedGroups()).toEqual(['g1']);
+
+            await new Promise(r => chrome.storage.local.set({ calendarFilterCollapsedGroups: 'g1' }, r));
+            expect(await loadFilterCollapsedGroups()).toEqual([]);
         });
     });
 });
