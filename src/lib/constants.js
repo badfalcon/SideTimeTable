@@ -104,6 +104,7 @@ export const VALID_LOCAL_KEYS = new Set([
     'memoContent',
     'memoCollapsed',
     'memoHeight',
+    'calendarFilterCollapsedGroups',
     'lastReminderSyncTime',
     'reviewStats',
     'eventDataMigratedToLocal_v2',
