@@ -474,12 +474,11 @@ export class CalendarGroupManager {
     }
 
     /**
-     * Handle deleting a group
+     * Delete a group (the card has already asked, in the list)
+     * @returns {Promise<boolean>} true if the deletion was saved
      */
     async handleDeleteGroup(groupId, calendarGroups) {
-        const confirmMsg = window.getLocalizedMessage('deleteGroupConfirm')
-            || 'Delete this group? Calendars will be moved to Ungrouped.';
-        if (!confirm(confirmMsg)) return;
+        if (!calendarGroups.some(g => g.id === groupId)) return false;
 
         const previousGroups = [...calendarGroups];
         const nextGroups = calendarGroups.filter(g => g.id !== groupId);
@@ -488,11 +487,13 @@ export class CalendarGroupManager {
         try {
             await saveCalendarGroups(nextGroups);
             this._onGroupsChanged();
+            return true;
         } catch (error) {
             this._setCalendarGroups(previousGroups);
             this._onGroupsChanged();
             logError('Delete group', error);
             this._reportSaveError();
+            return false;
         }
     }
 

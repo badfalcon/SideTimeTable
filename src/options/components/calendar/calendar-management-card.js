@@ -58,6 +58,8 @@ export class CalendarManagementCard extends CardComponent {
         // Group being dragged, and the live region that reads out a move
         this._draggingGroupId = null;
         this._groupMoveStatus = null;
+        // The open "Delete this group?" question, if any
+        this._deleteConfirm = null;
 
         // Initialize list renderer
         this._listRenderer = new CalendarListRenderer();
@@ -279,11 +281,22 @@ export class CalendarManagementCard extends CardComponent {
                 return;
             }
 
-            // Delete group
+            // Delete group: ask in the list first
             const deleteBtn = e.target.closest('[data-group-delete]');
             if (deleteBtn) {
                 e.stopPropagation();
-                this._groupManager.handleDeleteGroup(deleteBtn.dataset.groupDelete, this.calendarGroups);
+                this._showDeleteConfirm(deleteBtn.dataset.groupDelete);
+                return;
+            }
+            const cancelDeleteBtn = e.target.closest('[data-group-delete-cancel]');
+            if (cancelDeleteBtn) {
+                this._closeDeleteConfirm({ focusDeleteButton: true });
+                return;
+            }
+            const confirmDeleteBtn = e.target.closest('[data-group-delete-confirm]');
+            if (confirmDeleteBtn) {
+                this._closeDeleteConfirm();
+                this._groupManager.handleDeleteGroup(confirmDeleteBtn.dataset.groupDeleteConfirm, this.calendarGroups);
                 return;
             }
 
@@ -303,6 +316,11 @@ export class CalendarManagementCard extends CardComponent {
 
         // Keyboard support for group headers
         this.calendarList?.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && e.target.closest?.('.calendar-group-delete-confirm')) {
+                e.preventDefault();
+                this._closeDeleteConfirm({ focusDeleteButton: true });
+                return;
+            }
             const handle = e.target.closest?.('.group-drag-handle');
             if (handle) {
                 this._handleMoveKey(e, handle.dataset.groupMove);
@@ -320,6 +338,45 @@ export class CalendarManagementCard extends CardComponent {
         });
 
         this._setupGroupDragAndDrop();
+    }
+
+    /**
+     * Ask, under the group's header, whether to delete it (one question at a time)
+     * @private
+     * @param {string} groupId
+     */
+    _showDeleteConfirm(groupId) {
+        this._closeDeleteConfirm();
+        const group = this.calendarGroups.find(g => g.id === groupId);
+        const header = this.calendarList?.querySelector(
+            `.calendar-group-header[data-group-id="${CSS.escape(groupId)}"]`);
+        if (!group || !header) return;
+        this._groupManager.closePopover();
+        const { element, cancelButton } = this._listRenderer.createDeleteConfirm(group);
+        element.dataset.groupId = groupId;
+        header.after(element);
+        header.closest('.calendar-group-section')?.classList.add('is-confirming-delete');
+        this._deleteConfirm = element;
+        cancelButton.focus();
+    }
+
+    /**
+     * @private
+     * @param {Object} [options]
+     * @param {boolean} [options.focusDeleteButton=false] - Put focus back on the group's delete button
+     */
+    _closeDeleteConfirm({ focusDeleteButton = false } = {}) {
+        const element = this._deleteConfirm;
+        this._deleteConfirm = null;
+        if (!element) return;
+        const groupId = element.dataset.groupId;
+        element.closest('.calendar-group-section')?.classList.remove('is-confirming-delete');
+        element.remove();
+        if (focusDeleteButton) {
+            this.calendarList
+                ?.querySelector(`[data-group-delete="${CSS.escape(groupId)}"]`)
+                ?.focus();
+        }
     }
 
     /**
@@ -565,6 +622,7 @@ export class CalendarManagementCard extends CardComponent {
         }
 
         this._listRenderer.hideEmptyState(this.noCalendarsMsg);
+        this._deleteConfirm = null;
         this.calendarList.innerHTML = '';
 
         // Render each group section

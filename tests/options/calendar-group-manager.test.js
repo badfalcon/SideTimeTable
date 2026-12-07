@@ -452,13 +452,10 @@ describe('CalendarGroupManager', () => {
             const calendarGroups = [
                 { id: 'group_1', name: 'Team', calendarIds: [], collapsed: false }
             ];
-            global.confirm = jest.fn(() => true);
-
-            await manager.handleDeleteGroup('group_1', calendarGroups);
+            expect(await manager.handleDeleteGroup('group_1', calendarGroups)).toBe(false);
 
             expect(callbacks.setCalendarGroups).toHaveBeenLastCalledWith(calendarGroups);
             expect(callbacks.onSaveError).toHaveBeenCalled();
-            delete global.confirm;
         });
 
         it('reports a failed group toggle and restores the selection', async () => {

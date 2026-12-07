@@ -11,7 +11,7 @@
  * checkbox on the right. A group header folds its calendars and carries the
  * group's checkbox in the same column.
  */
-import { createIcon, createIconButton, createNotice, msg, msgWith } from '../base/settings-dom.js';
+import { createButton, createIcon, createIconButton, createNotice, msg, msgWith } from '../base/settings-dom.js';
 
 /** Id of the hidden text that tells how to move a group (the handles point to it) */
 export const GROUP_REORDER_HINT_ID = 'calendar-group-reorder-hint';
@@ -163,6 +163,45 @@ export class CalendarListRenderer {
         handle.setAttribute('aria-describedby', GROUP_REORDER_HINT_ID);
         handle.appendChild(createIcon('fas fa-grip-vertical'));
         return handle;
+    }
+
+    /**
+     * The confirmation shown under a group's header when its delete button is
+     * pressed: what happens, then Cancel and a red Delete (in place of the
+     * browser's own confirm dialog).
+     * @param {Object} group
+     * @returns {{element: HTMLElement, cancelButton: HTMLButtonElement, confirmButton: HTMLButtonElement}}
+     */
+    createDeleteConfirm(group) {
+        const element = document.createElement('div');
+        element.className = 'calendar-group-delete-confirm';
+        element.setAttribute('role', 'group');
+        const textId = `group-delete-confirm-${group.id}`;
+        element.setAttribute('aria-labelledby', textId);
+
+        const message = document.createElement('p');
+        message.className = 'calendar-group-delete-message';
+        message.appendChild(createIcon('fas fa-triangle-exclamation'));
+        const text = document.createElement('span');
+        text.id = textId;
+        text.textContent = msg('deleteGroupConfirm', 'Delete this group? Calendars will be moved to Ungrouped.');
+        message.appendChild(text);
+
+        const actions = document.createElement('div');
+        actions.className = 'calendar-group-delete-actions';
+        // Both buttons repeat the question, since focus lands on Cancel
+        const cancelButton = createButton({ labelKey: 'cancel', labelFallback: 'Cancel' });
+        cancelButton.dataset.groupDeleteCancel = group.id;
+        cancelButton.setAttribute('aria-describedby', textId);
+        const confirmButton = createButton({ labelKey: 'confirmDelete', labelFallback: 'Delete', kind: 'danger' });
+        confirmButton.dataset.groupDeleteConfirm = group.id;
+        confirmButton.setAttribute('aria-describedby', textId);
+        actions.appendChild(cancelButton);
+        actions.appendChild(confirmButton);
+
+        element.appendChild(message);
+        element.appendChild(actions);
+        return { element, cancelButton, confirmButton };
     }
 
     /**
