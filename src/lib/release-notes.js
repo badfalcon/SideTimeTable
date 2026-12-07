@@ -6,7 +6,7 @@
  */
 export const RELEASE_NOTES = [
     {
-        version: '2.0.2',
+        version: '2.1.0',
         date: '2026-12-07',
         highlights: {
             en: [
