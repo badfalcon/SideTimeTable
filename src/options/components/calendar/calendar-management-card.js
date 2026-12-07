@@ -389,24 +389,23 @@ export class CalendarManagementCard extends CardComponent {
             });
         };
 
-        // Where a drop at this point would put the group: the section under the
-        // pointer and whether it goes before or after it ("Ungrouped" = after the last group)
+        // Where a drop at this height would put the group, anywhere in the list
+        // (between sections, on a group's calendars, on "Ungrouped"): before the
+        // first group whose middle is below the pointer, else after the last.
+        // A whole section's middle is used, so dragging up over an open group's
+        // calendars can still land above it.
         const dropTarget = (e) => {
-            const section = e.target.closest?.('.calendar-group-section');
-            if (!section || !list.contains(section)) return null;
-            const groupId = section.dataset.groupId;
-            const index = this.calendarGroups.findIndex(g => g.id === groupId);
-            if (index === -1) {
-                const last = this.calendarGroups[this.calendarGroups.length - 1];
-                const lastSection = last && list.querySelector(
-                    `.calendar-group-section[data-group-id="${CSS.escape(last.id)}"]`);
-                return lastSection ? { section: lastSection, index: this.calendarGroups.length - 1, after: true } : null;
-            }
-            // Before or after: by the header's middle when the group is open
-            // (its calendars below count as "after")
-            const header = section.querySelector('.calendar-group-header') || section;
-            const rect = header.getBoundingClientRect();
-            return { section, index, after: e.clientY > rect.top + rect.height / 2 };
+            const sections = this.calendarGroups
+                .map(g => list.querySelector(`.calendar-group-section[data-group-id="${CSS.escape(g.id)}"]`))
+                .filter(Boolean);
+            if (sections.length !== this.calendarGroups.length || sections.length === 0) return null;
+            const index = sections.findIndex(section => {
+                const rect = section.getBoundingClientRect();
+                return e.clientY < rect.top + rect.height / 2;
+            });
+            return index === -1
+                ? { section: sections[sections.length - 1], index: sections.length - 1, after: true }
+                : { section: sections[index], index, after: false };
         };
 
         list.addEventListener('dragstart', (e) => {
