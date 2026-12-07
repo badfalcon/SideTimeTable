@@ -6,6 +6,20 @@
  */
 export const RELEASE_NOTES = [
     {
+        version: '2.0.2',
+        date: '2026-12-07',
+        highlights: {
+            en: [
+                'Unchecking a calendar group now works the same way in the settings page and the side panel',
+                'Bug fixes and stability improvements'
+            ],
+            ja: [
+                'グループのチェックを外したときの動きを設定ページとサイドパネルで統一',
+                'バグ修正と安定性の向上'
+            ]
+        }
+    },
+    {
         version: '2.0.1',
         date: '2026-11-30',
         highlights: {
