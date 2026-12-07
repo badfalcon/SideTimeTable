@@ -1873,6 +1873,18 @@
     "message": "Delete group",
     "description": "Tooltip for deleting a calendar group"
   },
+  "reorderGroupLabel": {
+    "message": "Move \"$1\"",
+    "description": "Accessible name of a calendar group's move handle; $1 is the group name"
+  },
+  "reorderGroupHint": {
+    "message": "Drag, or use the up and down arrow keys, to reorder",
+    "description": "Tooltip and screen reader hint on a calendar group's move handle"
+  },
+  "groupMovedAnnouncement": {
+    "message": "Moved \"$1\" to position $2 of $3",
+    "description": "Read out after a calendar group is moved; $1 group name, $2 new position, $3 number of groups"
+  },
   "assignToGroups": {
     "message": "Assign to groups",
     "description": "Tooltip for assigning a calendar to groups"

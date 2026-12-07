@@ -8,10 +8,10 @@ import { CardComponent } from '../base/card-component.js';
 import { logError } from '../../../lib/utils.js';
 import { loadSelectedCalendars, saveSelectedCalendars, loadCalendarGroups } from '../../../lib/storage/settings-storage.js';
 import { sendMessage } from '../../../lib/chrome-messaging.js';
-import { CalendarGroupManager } from './calendar-group-manager.js';
-import { CalendarListRenderer } from './calendar-list-renderer.js';
+import { CalendarGroupManager, groupDropIndex } from './calendar-group-manager.js';
+import { CalendarListRenderer, GROUP_REORDER_HINT_ID } from './calendar-list-renderer.js';
 import { calendarMatchesSearch } from '../../../lib/google/calendar-search.js';
-import { createButton, createIcon, createIconButton, createNotice, msg, setText } from '../base/settings-dom.js';
+import { createButton, createIcon, createIconButton, createNotice, msg, msgWith, setText } from '../base/settings-dom.js';
 
 export class CalendarManagementCard extends CardComponent {
     constructor(onCalendarSelectionChange) {
@@ -54,6 +54,10 @@ export class CalendarManagementCard extends CardComponent {
             onSaveError: (message) => this._showGroupSaveError(message)
         });
         this._groupSaveNotice = null;
+
+        // Group being dragged, and the live region that reads out a move
+        this._draggingGroupId = null;
+        this._groupMoveStatus = null;
 
         // Initialize list renderer
         this._listRenderer = new CalendarListRenderer();
@@ -177,8 +181,21 @@ export class CalendarManagementCard extends CardComponent {
         this.noCalendarsMsg.style.display = 'none';
         setText(this.noCalendarsMsg, 'noCalendarsFound', 'No calendars found.');
 
+        // How to move a group, read with each handle
+        const reorderHint = document.createElement('span');
+        reorderHint.id = GROUP_REORDER_HINT_ID;
+        reorderHint.className = 'visually-hidden';
+        setText(reorderHint, 'reorderGroupHint', 'Drag, or use the up and down arrow keys, to reorder');
+
+        // Reads out where a moved group went
+        this._groupMoveStatus = document.createElement('span');
+        this._groupMoveStatus.className = 'visually-hidden';
+        this._groupMoveStatus.setAttribute('role', 'status');
+
         container.appendChild(this.calendarList);
         container.appendChild(this.noCalendarsMsg);
+        container.appendChild(reorderHint);
+        container.appendChild(this._groupMoveStatus);
 
         return container;
     }
@@ -240,6 +257,9 @@ export class CalendarManagementCard extends CardComponent {
                 return;
             }
 
+            // The move handle is for dragging and the arrow keys, not folding
+            if (e.target.closest('.group-drag-handle')) return;
+
             // Group name click (also collapse/expand, unless clicking checkbox or actions)
             const groupHeader = e.target.closest('.calendar-group-header');
             if (groupHeader && !e.target.closest('input') && !e.target.closest('.group-actions')) {
@@ -283,6 +303,11 @@ export class CalendarManagementCard extends CardComponent {
 
         // Keyboard support for group headers
         this.calendarList?.addEventListener('keydown', (e) => {
+            const handle = e.target.closest?.('.group-drag-handle');
+            if (handle) {
+                this._handleMoveKey(e, handle.dataset.groupMove);
+                return;
+            }
             if (e.key === 'Enter' || e.key === ' ') {
                 const groupHeader = e.target.closest('.calendar-group-header');
                 if (groupHeader && e.target === groupHeader) {
@@ -292,6 +317,149 @@ export class CalendarManagementCard extends CardComponent {
                     );
                 }
             }
+        });
+
+        this._setupGroupDragAndDrop();
+    }
+
+    /**
+     * Move a group with the arrow keys on its handle (Home / End: to the top / bottom)
+     * @private
+     * @param {KeyboardEvent} e
+     * @param {string} groupId
+     */
+    _handleMoveKey(e, groupId) {
+        const index = this.calendarGroups.findIndex(g => g.id === groupId);
+        if (index === -1) return;
+        const targets = {
+            ArrowUp: index - 1,
+            ArrowDown: index + 1,
+            Home: 0,
+            End: this.calendarGroups.length - 1
+        };
+        if (!(e.key in targets)) return;
+        e.preventDefault();
+        this._moveGroup(groupId, targets[e.key], { focusHandle: true });
+    }
+
+    /**
+     * Move a group, then put focus back on its handle and read out where it went
+     * @private
+     * @param {string} groupId
+     * @param {number} toIndex
+     * @param {Object} [options]
+     * @param {boolean} [options.focusHandle=false]
+     */
+    async _moveGroup(groupId, toIndex, { focusHandle = false } = {}) {
+        const moved = this._groupManager.handleMoveGroup(groupId, toIndex, this.calendarGroups);
+        // The list is redrawn at once (before the save finishes): find the new handle
+        if (focusHandle) this._focusGroupHandle(groupId);
+        const index = this.calendarGroups.findIndex(g => g.id === groupId);
+        const group = this.calendarGroups[index];
+        if (group && this._groupMoveStatus) {
+            this._groupMoveStatus.textContent = msgWith(
+                'groupMovedAnnouncement', 'Moved "$1" to position $2 of $3',
+                group.name, index + 1, this.calendarGroups.length
+            );
+        }
+        if (!(await moved) && focusHandle) this._focusGroupHandle(groupId);
+    }
+
+    /**
+     * @private
+     * @param {string} groupId
+     */
+    _focusGroupHandle(groupId) {
+        this.calendarList
+            ?.querySelector(`.group-drag-handle[data-group-move="${CSS.escape(groupId)}"]`)
+            ?.focus();
+    }
+
+    /**
+     * Drag a group header onto another group to reorder (a line shows where it will go)
+     * @private
+     */
+    _setupGroupDragAndDrop() {
+        const list = this.calendarList;
+        if (!list) return;
+
+        const clearIndicators = () => {
+            list.querySelectorAll('.is-drop-before, .is-drop-after, .is-dragging').forEach(el => {
+                el.classList.remove('is-drop-before', 'is-drop-after', 'is-dragging');
+            });
+        };
+
+        // Where a drop at this point would put the group: the section under the
+        // pointer and whether it goes before or after it ("Ungrouped" = after the last group)
+        const dropTarget = (e) => {
+            const section = e.target.closest?.('.calendar-group-section');
+            if (!section || !list.contains(section)) return null;
+            const groupId = section.dataset.groupId;
+            const index = this.calendarGroups.findIndex(g => g.id === groupId);
+            if (index === -1) {
+                const last = this.calendarGroups[this.calendarGroups.length - 1];
+                const lastSection = last && list.querySelector(
+                    `.calendar-group-section[data-group-id="${CSS.escape(last.id)}"]`);
+                return lastSection ? { section: lastSection, index: this.calendarGroups.length - 1, after: true } : null;
+            }
+            // Before or after: by the header's middle when the group is open
+            // (its calendars below count as "after")
+            const header = section.querySelector('.calendar-group-header') || section;
+            const rect = header.getBoundingClientRect();
+            return { section, index, after: e.clientY > rect.top + rect.height / 2 };
+        };
+
+        list.addEventListener('dragstart', (e) => {
+            const header = e.target.closest?.('.calendar-group-header.is-reorderable');
+            if (!header) return;
+            this._draggingGroupId = header.dataset.groupId;
+            this._groupManager.closePopover({ refresh: false });
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', this._draggingGroupId);
+            header.closest('.calendar-group-section')?.classList.add('is-dragging');
+        });
+
+        list.addEventListener('dragover', (e) => {
+            if (!this._draggingGroupId) return;
+            const target = dropTarget(e);
+            if (!target) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            // No line where the group would stay put (on itself or next to its place)
+            const fromIndex = this.calendarGroups.findIndex(g => g.id === this._draggingGroupId);
+            const moves = groupDropIndex(fromIndex, target.index, target.after) !== fromIndex;
+            list.querySelectorAll('.is-drop-before, .is-drop-after').forEach(el => {
+                if (el !== target.section || !moves) el.classList.remove('is-drop-before', 'is-drop-after');
+            });
+            if (!moves) return;
+            target.section.classList.toggle('is-drop-before', !target.after);
+            target.section.classList.toggle('is-drop-after', target.after);
+        });
+
+        list.addEventListener('dragleave', (e) => {
+            if (!list.contains(e.relatedTarget)) {
+                list.querySelectorAll('.is-drop-before, .is-drop-after').forEach(el => {
+                    el.classList.remove('is-drop-before', 'is-drop-after');
+                });
+            }
+        });
+
+        list.addEventListener('drop', (e) => {
+            const groupId = this._draggingGroupId;
+            if (!groupId) return;
+            e.preventDefault();
+            const target = dropTarget(e);
+            clearIndicators();
+            this._draggingGroupId = null;
+            if (!target) return;
+            const fromIndex = this.calendarGroups.findIndex(g => g.id === groupId);
+            const toIndex = groupDropIndex(fromIndex, target.index, target.after);
+            if (toIndex !== fromIndex) this._moveGroup(groupId, toIndex);
+        });
+
+        list.addEventListener('dragend', () => {
+            clearIndicators();
+            this._draggingGroupId = null;
         });
     }
 

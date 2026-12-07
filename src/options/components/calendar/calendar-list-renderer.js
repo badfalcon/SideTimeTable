@@ -11,7 +11,10 @@
  * checkbox on the right. A group header folds its calendars and carries the
  * group's checkbox in the same column.
  */
-import { createIcon, createIconButton, createNotice, msg } from '../base/settings-dom.js';
+import { createIcon, createIconButton, createNotice, msg, msgWith } from '../base/settings-dom.js';
+
+/** Id of the hidden text that tells how to move a group (the handles point to it) */
+export const GROUP_REORDER_HINT_ID = 'calendar-group-reorder-hint';
 
 /**
  * A checkbox for the calendar list.
@@ -45,8 +48,11 @@ export class CalendarListRenderer {
     createGroupSection(group, calendars, searchTerm, selectedCalendarIds, allCalendars, calendarGroups) {
         const section = document.createElement('div');
         section.className = 'calendar-group-section';
+        section.dataset.groupId = group.id;
 
-        const header = this.createGroupHeader(group, calendars, allCalendars, selectedCalendarIds);
+        // Groups can be reordered when there are several and the whole list shows
+        const reorderable = !searchTerm && calendarGroups.length > 1;
+        const header = this.createGroupHeader(group, calendars, allCalendars, selectedCalendarIds, { reorderable });
         section.appendChild(header);
 
         const body = document.createElement('div');
@@ -74,7 +80,7 @@ export class CalendarListRenderer {
     /**
      * Create a group header
      */
-    createGroupHeader(group, _calendarsInGroup, allCalendars, selectedCalendarIds) {
+    createGroupHeader(group, _calendarsInGroup, allCalendars, selectedCalendarIds, { reorderable = false } = {}) {
         const header = document.createElement('div');
         header.className = 'calendar-group-header';
         header.dataset.groupId = group.id;
@@ -126,6 +132,13 @@ export class CalendarListRenderer {
         header.setAttribute('role', 'button');
         header.setAttribute('tabindex', '0');
         header.setAttribute('aria-expanded', group.collapsed ? 'false' : 'true');
+        if (reorderable) {
+            // The whole header can be dragged; the handle shows it and moves
+            // the group with the arrow keys
+            header.draggable = true;
+            header.classList.add('is-reorderable');
+            header.appendChild(this.createDragHandle(group));
+        }
         header.appendChild(collapseIcon);
         header.appendChild(nameSpan);
         header.appendChild(createCount(fullGroupIds.length));
@@ -133,6 +146,23 @@ export class CalendarListRenderer {
         header.appendChild(checkbox);
 
         return header;
+    }
+
+    /**
+     * The handle for moving a group: drag it, or focus it and press the arrow keys.
+     * @param {Object} group
+     * @returns {HTMLButtonElement}
+     */
+    createDragHandle(group) {
+        const handle = document.createElement('button');
+        handle.type = 'button';
+        handle.className = 'group-drag-handle';
+        handle.dataset.groupMove = group.id;
+        handle.title = msg('reorderGroupHint', 'Drag, or use the up and down arrow keys, to reorder');
+        handle.setAttribute('aria-label', msgWith('reorderGroupLabel', 'Move "$1"', group.name));
+        handle.setAttribute('aria-describedby', GROUP_REORDER_HINT_ID);
+        handle.appendChild(createIcon('fas fa-grip-vertical'));
+        return handle;
     }
 
     /**

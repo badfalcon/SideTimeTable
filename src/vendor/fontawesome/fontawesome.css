@@ -523,6 +523,10 @@
   --fa: "\f19d";
   --fa--fa: "\f19d\f19d"; }
 
+.fa-grip-vertical {
+  --fa: "\f58e";
+  --fa--fa: "\f58e\f58e"; }
+
 .fa-hard-drive {
   --fa: "\f0a0";
   --fa--fa: "\f0a0\f0a0"; }
