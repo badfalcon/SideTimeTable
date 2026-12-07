@@ -12,13 +12,13 @@ export const RELEASE_NOTES = [
             en: [
                 'Assign a calendar to several groups in a row on the settings page without the menu closing',
                 'Group names are checked for blanks and duplicates, and you now see a message when a group could not be saved',
-                'Unchecking a calendar group now works the same way in the settings page and the side panel',
+                'The side panel remembers which calendar groups you folded',
                 'Bug fixes and stability improvements'
             ],
             ja: [
                 '設定ページで、メニューを閉じずにカレンダーを続けて複数のグループに割り当てられるように',
                 'グループ名の空欄や重複をチェックし、保存できなかったときはメッセージを表示するように',
-                'グループのチェックを外したときの動きを設定ページとサイドパネルで統一',
+                'サイドパネルで折りたたんだカレンダーグループを、次に開いたときも閉じたまま表示',
                 'バグ修正と安定性の向上'
             ]
         }
