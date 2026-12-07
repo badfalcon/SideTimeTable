@@ -6,9 +6,12 @@
  */
 import { Component } from '../base/component.js';
 import { sendMessage } from '../../../lib/chrome-messaging.js';
-import { loadSelectedCalendars, saveSelectedCalendars, loadCalendarGroups } from '../../../lib/storage/settings-storage.js';
+import {
+    loadSelectedCalendars, saveSelectedCalendars, loadCalendarGroups,
+    loadFilterCollapsedGroups, saveFilterCollapsedGroups
+} from '../../../lib/storage/settings-storage.js';
 import { isDemoMode, getDemoCalendarGroups } from '../../../lib/demo-data.js';
-import { CalendarFilterRenderer } from './calendar-filter-renderer.js';
+import { CalendarFilterRenderer, UNGROUPED_FILTER_ID } from './calendar-filter-renderer.js';
 import { toggleGroupSelection } from '../../../lib/google/calendar-group-selection.js';
 
 export class TimelineCalendarFilter extends Component {
@@ -26,6 +29,8 @@ export class TimelineCalendarFilter extends Component {
         this.calendars = [];
         this.selectedIds = [];
         this.calendarGroups = [];
+        // Groups folded in this popover (its own, not the settings page's)
+        this.collapsedGroupIds = new Set();
         this.hasFetched = false;
         this.isAuthenticated = false;
         this.searchTerm = '';
@@ -59,6 +64,8 @@ export class TimelineCalendarFilter extends Component {
             onRefreshClick: () => this._refreshCalendars(),
             onCalendarToggle: (calendarId, checked) => this._handleToggle(calendarId, checked),
             onGroupToggle: (group, calendars, checked) => this._handleGroupToggle(group, calendars, checked),
+            isGroupCollapsed: (groupId) => this.collapsedGroupIds.has(groupId),
+            onGroupCollapse: (groupId, collapsed) => this._handleGroupCollapse(groupId, collapsed),
             onManageClick: this.onManageCalendars
                 ? () => {
                     this._close();
@@ -255,13 +262,15 @@ export class TimelineCalendarFilter extends Component {
             this._isFetching = true;
             try {
                 await this._enqueue(async () => {
-                    const [selectedIds, groups] = await Promise.all([
+                    const [selectedIds, groups, collapsedIds] = await Promise.all([
                         loadSelectedCalendars(),
-                        isDemoMode() ? getDemoCalendarGroups() : loadCalendarGroups()
+                        isDemoMode() ? getDemoCalendarGroups() : loadCalendarGroups(),
+                        this._loadCollapsedGroups()
                     ]);
                     if (!this.isOpen) return;
                     this.selectedIds = selectedIds;
                     this.calendarGroups = Array.isArray(groups) ? groups : [];
+                    this.collapsedGroupIds = new Set(collapsedIds);
                     // Ensure primary calendar stays in selection
                     const primary = this.calendars.find(c => c.primary);
                     if (primary && !this.selectedIds.includes(primary.id)) {
@@ -332,15 +341,17 @@ export class TimelineCalendarFilter extends Component {
             // concurrent toggle's in-flight save cannot be observed
             // half-written (which would desync the rendered checkboxes).
             await this._enqueue(async () => {
-                const [selectedIds, groups] = await Promise.all([
+                const [selectedIds, groups, collapsedIds] = await Promise.all([
                     loadSelectedCalendars(),
-                    isDemoMode() ? getDemoCalendarGroups() : loadCalendarGroups()
+                    isDemoMode() ? getDemoCalendarGroups() : loadCalendarGroups(),
+                    this._loadCollapsedGroups()
                 ]);
                 if (!this.isOpen) return;
 
                 this.calendars = response.calendars;
                 this.selectedIds = selectedIds;
                 this.calendarGroups = Array.isArray(groups) ? groups : [];
+                this.collapsedGroupIds = new Set(collapsedIds);
 
                 // Ensure primary calendar is always included in selection
                 const primary = this.calendars.find(c => c.primary);
@@ -444,6 +455,40 @@ export class TimelineCalendarFilter extends Component {
     }
 
     /**
+     * The groups folded in this popover. Demo mode keeps them in memory
+     * only, and a failed read just opens every group.
+     * @private
+     */
+    async _loadCollapsedGroups() {
+        if (isDemoMode()) return [...this.collapsedGroupIds];
+        try {
+            return await loadFilterCollapsedGroups();
+        } catch {
+            return [];
+        }
+    }
+
+    /**
+     * Remember a group being folded or opened. Ids of groups that no
+     * longer exist are dropped on the way.
+     * @private
+     */
+    _handleGroupCollapse(groupId, collapsed) {
+        if (collapsed) {
+            this.collapsedGroupIds.add(groupId);
+        } else {
+            this.collapsedGroupIds.delete(groupId);
+        }
+        if (isDemoMode()) return;
+
+        const known = new Set([UNGROUPED_FILTER_ID, ...this.calendarGroups.map(g => g.id)]);
+        const ids = [...this.collapsedGroupIds].filter(id => known.has(id));
+        saveFilterCollapsedGroups(ids).catch(() => {
+            // Non-critical: the group just opens again next time
+        });
+    }
+
+    /**
      * Refresh calendars from the API
      * @private
      */
@@ -539,6 +584,7 @@ export class TimelineCalendarFilter extends Component {
         this.calendars = [];
         this.selectedIds = [];
         this.calendarGroups = [];
+        this.collapsedGroupIds = new Set();
         this.renderer = null;
         super.destroy();
     }

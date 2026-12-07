@@ -19,6 +19,9 @@ import { calendarMatchesSearch } from '../../../lib/google/calendar-search.js';
 // The search box only earns its place once the list no longer fits at a glance
 export const SEARCH_MIN_CALENDARS = 9;
 
+// Id the "Ungrouped" section's folding is kept under
+export const UNGROUPED_FILTER_ID = '__ungrouped__';
+
 export class CalendarFilterRenderer {
     /**
      * @param {Object} options
@@ -28,6 +31,8 @@ export class CalendarFilterRenderer {
      * @param {Function} options.onGroupToggle - Called when a group checkbox is toggled (group, calendars, checked)
      * @param {Function} [options.onManageClick] - Called by the "Manage calendars in Settings" link;
      *   the link is left out without it
+     * @param {Function} [options.isGroupCollapsed] - (groupId) => whether the group is folded
+     * @param {Function} [options.onGroupCollapse] - Called when a group is folded or opened (groupId, collapsed)
      */
     constructor(options) {
         this._onSearchInput = options.onSearchInput;
@@ -35,6 +40,8 @@ export class CalendarFilterRenderer {
         this._onCalendarToggle = options.onCalendarToggle;
         this._onGroupToggle = options.onGroupToggle;
         this._onManageClick = options.onManageClick || null;
+        this._isGroupCollapsed = options.isGroupCollapsed || (() => false);
+        this._onGroupCollapse = options.onGroupCollapse || null;
 
         // DOM references owned by the parent; set after each render
         this.searchInput = null;
@@ -158,7 +165,7 @@ export class CalendarFilterRenderer {
 
                 if (term && groupCalendars.length === 0) continue;
 
-                this._renderGroupSection(group, groupCalendars, calendars, selectedIds);
+                this._renderGroupSection(group, groupCalendars, calendars, selectedIds, !!term);
             }
 
             // Ungrouped
@@ -178,7 +185,7 @@ export class CalendarFilterRenderer {
                 });
 
             if (ungrouped.length > 0) {
-                this._renderUngroupedSection(ungrouped, selectedIds);
+                this._renderUngroupedSection(ungrouped, selectedIds, !!term);
             }
         } else {
             // No groups - flat list (backward compatible)
@@ -291,23 +298,24 @@ export class CalendarFilterRenderer {
     /**
      * Group header: a disclosure button (chevron and name) and, on the
      * right in line with the calendars' checkboxes, one checkbox for the
-     * whole group.
+     * whole group. A folded group starts folded, except during a search,
+     * which shows every match.
      * @private
      */
-    _createGroupHeader(name, groupId) {
+    _createGroupHeader(name, groupId, searching) {
         const header = document.createElement('div');
         header.className = 'timeline-calendar-filter-group-header';
-        if (groupId !== undefined) {
-            header.dataset.groupId = groupId;
-        }
+        header.dataset.groupId = groupId;
+        const collapsed = !searching && this._isGroupCollapsed(groupId);
 
         const toggle = document.createElement('button');
         toggle.type = 'button';
         toggle.className = 'timeline-calendar-filter-group-toggle';
-        toggle.setAttribute('aria-expanded', 'true');
+        toggle.setAttribute('aria-expanded', String(!collapsed));
 
         const collapseIcon = document.createElement('i');
         collapseIcon.className = 'fa-solid fa-chevron-down group-collapse-icon';
+        if (collapsed) collapseIcon.classList.add('collapsed');
         collapseIcon.setAttribute('aria-hidden', 'true');
 
         const nameSpan = document.createElement('span');
@@ -319,20 +327,32 @@ export class CalendarFilterRenderer {
         toggle.addEventListener('click', () => {
             const body = header.nextElementSibling;
             if (body) body.classList.toggle('collapsed');
-            collapseIcon.classList.toggle('collapsed');
-            toggle.setAttribute('aria-expanded', String(!collapseIcon.classList.contains('collapsed')));
+            const nowCollapsed = collapseIcon.classList.toggle('collapsed');
+            toggle.setAttribute('aria-expanded', String(!nowCollapsed));
+            this._onGroupCollapse?.(groupId, nowCollapsed);
         });
 
         header.appendChild(toggle);
-        return header;
+        return { header, collapsed };
+    }
+
+    /**
+     * The calendars under a group header, folded when the header is
+     * @private
+     */
+    _createGroupBody(collapsed) {
+        const body = document.createElement('div');
+        body.className = 'timeline-calendar-filter-group-body';
+        if (collapsed) body.classList.add('collapsed');
+        return body;
     }
 
     /**
      * Render a group section in the filter dropdown
      * @private
      */
-    _renderGroupSection(group, calendars, allCalendars, selectedIds) {
-        const header = this._createGroupHeader(group.name, group.id);
+    _renderGroupSection(group, calendars, allCalendars, selectedIds, searching = false) {
+        const { header, collapsed } = this._createGroupHeader(group.name, group.id, searching);
 
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox';
@@ -363,8 +383,7 @@ export class CalendarFilterRenderer {
         this.calendarList.appendChild(header);
 
         // Group body
-        const body = document.createElement('div');
-        body.className = 'timeline-calendar-filter-group-body';
+        const body = this._createGroupBody(collapsed);
 
         const sorted = [...calendars].sort((a, b) => {
             if (a.primary && !b.primary) return -1;
@@ -383,12 +402,13 @@ export class CalendarFilterRenderer {
      * Render ungrouped section
      * @private
      */
-    _renderUngroupedSection(calendars, selectedIds) {
-        const header = this._createGroupHeader(window.getLocalizedMessage('ungrouped') || 'Ungrouped');
+    _renderUngroupedSection(calendars, selectedIds, searching = false) {
+        const { header, collapsed } = this._createGroupHeader(
+            window.getLocalizedMessage('ungrouped') || 'Ungrouped', UNGROUPED_FILTER_ID, searching
+        );
         this.calendarList.appendChild(header);
 
-        const body = document.createElement('div');
-        body.className = 'timeline-calendar-filter-group-body';
+        const body = this._createGroupBody(collapsed);
 
         calendars.forEach(calendar => {
             this._renderCalendarItem(body, calendar, selectedIds);

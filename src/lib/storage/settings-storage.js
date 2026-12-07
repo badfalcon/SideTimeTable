@@ -91,3 +91,28 @@ function sanitizeCalendarGroups(raw) {
             collapsed: typeof g.collapsed === 'boolean' ? g.collapsed : false
         }));
 }
+
+// Which groups are folded in the side panel's calendar filter. Kept apart
+// from calendarGroups[].collapsed (the settings page's own folding) and in
+// local storage, since it is view state of this device's panel.
+const FILTER_COLLAPSED_GROUPS_KEY = 'calendarFilterCollapsedGroups';
+
+/**
+ * Load the ids of the groups folded in the side panel's calendar filter
+ * (the "Ungrouped" section is UNGROUPED_FILTER_ID)
+ * @returns {Promise<Array<string>>}
+ */
+export async function loadFilterCollapsedGroups() {
+    const result = await StorageHelper.getLocal([FILTER_COLLAPSED_GROUPS_KEY], { [FILTER_COLLAPSED_GROUPS_KEY]: [] });
+    const raw = result[FILTER_COLLAPSED_GROUPS_KEY];
+    return Array.isArray(raw) ? raw.filter(id => typeof id === 'string' && id !== '') : [];
+}
+
+/**
+ * Save the ids of the groups folded in the side panel's calendar filter
+ * @param {Array<string>} groupIds
+ * @returns {Promise<void>}
+ */
+export function saveFilterCollapsedGroups(groupIds) {
+    return StorageHelper.setLocal({ [FILTER_COLLAPSED_GROUPS_KEY]: [...new Set(groupIds)] });
+}
