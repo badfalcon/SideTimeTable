@@ -36,6 +36,7 @@ Main UI displayed in Chrome's side panel:
   - `tutorial/tutorial-component.js`: Interactive tutorial for new users
   - `base/component.js`: Base component class with lifecycle management
 - `event-element-factory.js`: Factory for creating event DOM elements
+- `join-button.js`: The "Join" button on a Google event block with a video call (top right; filled from 10 minutes before the start until the end, `is-join-soon`, kept current by the timeline's per-minute tick; hidden once past)
 
 > Side-panel service modules (date navigation, event loading, local events,
 > onboarding, theme) live in the shared `src/services/` directory — see the
@@ -69,6 +70,7 @@ All service modules live here in a single flat directory (background and side-pa
 - `onboarding-service.js`: First-launch tutorial, initial setup, and changelog flow
 - `event-focus-service.js`: Scrolls to and highlights a single event (reminder notification click)
 - `theme-service.js`: Applies color theme, dark mode, and scrollbar settings
+- `next-event-badge-service.js`: The toolbar icon's countdown to the next event ("15分" / "15m", red from 5 minutes, "今" / "now" for 5 minutes after the start), in the service worker so it works with the panel closed. Today's Google events are cached when the panel loads today and on the reminder sync alarms; local events are read from storage. One alarm (`next_event_badge`) wakes it only when the badge next changes. Setting `showNextEventBadge` (on by default)
 
 ### Utilities (`src/lib/`)
 Shared functions and framework components. General helpers sit at the top level; the rest are grouped by area:
@@ -81,6 +83,7 @@ Shared functions and framework components. General helpers sit at the top level;
 - `color-themes.js`: Color theme definitions and dark mode support
 - `release-notes.js`: Version history and update highlights for What's New modal
 - `demo-data.js`: Mock data system for development and screenshots
+- `next-event.js`: Pure functions behind the toolbar badge (events → `{start, end, title}` entries, the next event, badge text, when it next changes)
 - `uninstall-survey.js`: Optional survey opened on uninstall (`chrome.runtime.setUninstallURL`), registered by the service worker; passes only the version and display language as the form's prefilled answers (the language question is a choice of `ja` / `en`, so the values must match), and is off if `UNINSTALL_SURVEY.formUrl` is emptied
 
 **`storage/` — Chrome storage**

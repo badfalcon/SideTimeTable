@@ -20,12 +20,14 @@ export class ReminderSettingsCard extends CardComponent {
         this.googleReminderToggle = null;
         this.reminderMinutesSelect = null;
         this.syncIntervalSelect = null;
+        this.nextEventBadgeToggle = null;
 
         // Current settings values
         this.settings = {
             googleEventReminder: false,
             reminderMinutes: 5,
-            reminderSyncInterval: 60
+            reminderSyncInterval: 60,
+            showNextEventBadge: true
         };
 
         // Available sync interval options (in minutes)
@@ -102,6 +104,16 @@ export class ReminderSettingsCard extends CardComponent {
             control: this.syncIntervalSelect
         }).row);
 
+        this.nextEventBadgeToggle = createSwitch('next-event-badge-toggle', this.settings.showNextEventBadge);
+        form.appendChild(createSettingRow({
+            labelKey: 'nextEventBadgeLabel',
+            labelFallback: 'Count down to the next event on the toolbar icon',
+            labelFor: 'next-event-badge-toggle',
+            hintKey: 'nextEventBadgeHelp',
+            hintFallback: 'From an hour before, like "15m". Works with the side panel closed.',
+            control: this.nextEventBadgeToggle
+        }).row);
+
         return form;
     }
 
@@ -127,6 +139,12 @@ export class ReminderSettingsCard extends CardComponent {
                 this._handleSettingsChange();
             });
         }
+
+        if (this.nextEventBadgeToggle) {
+            this.nextEventBadgeToggle.addEventListener('change', () => {
+                this._handleSettingsChange();
+            });
+        }
     }
 
     /**
@@ -137,6 +155,7 @@ export class ReminderSettingsCard extends CardComponent {
         this.settings.googleEventReminder = this.googleReminderToggle.checked;
         this.settings.reminderMinutes = parseInt(this.reminderMinutesSelect.value, 10);
         this.settings.reminderSyncInterval = parseInt(this.syncIntervalSelect.value, 10);
+        this.settings.showNextEventBadge = this.nextEventBadgeToggle.checked;
 
         if (this.onSettingsChange) {
             this.onSettingsChange(this.settings);
@@ -168,6 +187,13 @@ export class ReminderSettingsCard extends CardComponent {
                 this.syncIntervalSelect.value = settings.reminderSyncInterval;
             }
         }
+
+        if (settings.showNextEventBadge !== undefined) {
+            this.settings.showNextEventBadge = settings.showNextEventBadge;
+            if (this.nextEventBadgeToggle) {
+                this.nextEventBadgeToggle.checked = settings.showNextEventBadge;
+            }
+        }
     }
 
     /**
@@ -177,6 +203,11 @@ export class ReminderSettingsCard extends CardComponent {
         this.settings.googleEventReminder = false;
         this.settings.reminderMinutes = 5;
         this.settings.reminderSyncInterval = 60;
+        this.settings.showNextEventBadge = true;
+
+        if (this.nextEventBadgeToggle) {
+            this.nextEventBadgeToggle.checked = true;
+        }
 
         if (this.googleReminderToggle) {
             this.googleReminderToggle.checked = false;

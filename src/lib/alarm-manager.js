@@ -3,7 +3,7 @@
  */
 import { STORAGE_KEYS } from './constants.js';
 import { getRecurringEventsForDate } from './storage/event-storage.js';
-import { extractMeetUrl, extractVideoUrl } from './google/conference-url-utils.js';
+import { extractConferenceUrl } from './google/conference-url-utils.js';
 
 export class AlarmManager {
     static ALARM_PREFIX = 'event_reminder_';
@@ -384,10 +384,9 @@ export class AlarmManager {
 
             // Store the event data for later retrieval. Prefer non-Meet conference URLs
             // (Zoom/Teams/Webex pasted into description) over auto-attached hangoutLink.
-            const videoUrl = extractVideoUrl(event);
-            const meetUrl = extractMeetUrl(event);
-            const conferenceUrl = videoUrl || meetUrl || null;
-            const conferenceType = videoUrl ? 'video' : (meetUrl ? 'meet' : null);
+            const conference = extractConferenceUrl(event);
+            const conferenceUrl = conference?.url || null;
+            const conferenceType = conference?.type || null;
 
             const storageKey = `${STORAGE_KEYS.GOOGLE_EVENT_DATA_PREFIX}${alarmName}`;
             await chrome.storage.local.set({

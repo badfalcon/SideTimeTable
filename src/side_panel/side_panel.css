@@ -631,6 +631,113 @@ body {
     margin-left: 5px;
 }
 
+/* Join button: top right of a block whose event has a video call. Outlined
+   in the block's text colour; filled in from shortly before the start until
+   the end (is-join-soon), gone once the event has ended. */
+.event-join {
+    position: absolute;
+    top: 3px;
+    right: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    box-sizing: border-box;
+    height: 18px;
+    padding: 0 6px;
+    border: 1px solid currentColor;
+    border-radius: var(--side-calendar-radius-pill);
+    background-color: color-mix(in srgb, var(--side-calendar-timeline-background-color) 65%, transparent);
+    color: inherit;
+    font-size: var(--side-calendar-font-caption);
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.event-join:hover {
+    background-color: var(--side-calendar-timeline-background-color);
+    color: inherit;
+    text-decoration: none;
+}
+
+.event-join:focus-visible {
+    outline: 2px solid var(--side-calendar-accent-color);
+    outline-offset: 1px;
+}
+
+.event-join-icon {
+    font-size: 0.9em;
+}
+
+/* Coming up: the accent fill, the same as the header's add button, so a call
+   to join stands out from the event colours around it */
+.event.is-join-soon .event-join {
+    border-color: transparent;
+    background-color: var(--side-calendar-accent-hover-color);
+    color: #ffffff;
+}
+
+.event.is-join-soon .event-join:hover {
+    background-color: var(--side-calendar-accent-color);
+    color: #ffffff;
+}
+
+[data-theme="dark"] .event.is-join-soon .event-join,
+[data-theme="dark"] .event.is-join-soon .event-join:hover {
+    background-color: var(--side-calendar-accent-color);
+    color: #0f1b2e;
+}
+
+.event.is-past .event-join {
+    display: none;
+}
+
+/* Keep the first line of the title clear of the button */
+.event.has-join:not(.is-past) .event-title::before {
+    content: '';
+    float: right;
+    width: 46px;
+    height: 15px;
+}
+
+/* Narrow and crowded lanes: the camera only */
+.event.narrow-display .event-join,
+.event.micro .event-join {
+    padding: 0 4px;
+}
+
+.event.narrow-display .event-join-label,
+.event.micro .event-join-label {
+    display: none;
+}
+
+.event.has-join.narrow-display:not(.is-past) .event-title::before,
+.event.has-join.micro:not(.is-past) .event-title::before {
+    width: 20px;
+}
+
+/* Blocks of a single line: a smaller button, centred */
+.event.event-one-line .event-join {
+    top: 50%;
+    height: 14px;
+    transform: translateY(-50%);
+}
+
+.event.event-one-line.has-join:not(.is-past) .event-body {
+    padding-right: 46px;
+}
+
+.event.event-one-line.has-join:not(.is-past) .event-title::before {
+    display: none;
+}
+
+.event.event-one-line.has-join.narrow-display:not(.is-past) .event-body,
+.event.event-one-line.has-join.micro:not(.is-past) .event-body {
+    padding-right: 20px;
+}
+
 /* Applied while an event is being pointed out, e.g. after the user clicks a
    reminder notification and the panel scrolls to that event. */
 .event.event-focused,

@@ -82,3 +82,35 @@ export function selectNotificationUrl(eventData) {
         null
     );
 }
+
+/**
+ * The call to join for an event: a non-Meet link (Zoom, Teams, Webex pasted
+ * into the description) first, as the room people meant, else the Meet link.
+ * Same order as the reminder notification's button.
+ * @param {Object} event - Google Calendar event
+ * @returns {{url: string, type: 'video'|'meet'}|null}
+ */
+export function extractConferenceUrl(event) {
+    const videoUrl = extractVideoUrl(event);
+    if (videoUrl) return { url: videoUrl, type: 'video' };
+    const meetUrl = extractMeetUrl(event);
+    if (meetUrl) return { url: meetUrl, type: 'meet' };
+    return null;
+}
+
+/**
+ * Short identifier for a call URL: the Meet code, else the host name.
+ * @param {string} url
+ * @returns {string}
+ */
+export function conferenceLinkLabel(url) {
+    try {
+        const parsed = new URL(url);
+        if (parsed.hostname === 'meet.google.com') {
+            return parsed.pathname.replace(/^\/+/, '').split('/')[0];
+        }
+        return parsed.hostname.replace(/^www\./, '');
+    } catch {
+        return '';
+    }
+}

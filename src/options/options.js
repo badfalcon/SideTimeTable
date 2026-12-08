@@ -240,7 +240,8 @@ class OptionsPageManager {
             this.reminderSettingsCard.updateSettings({
                 googleEventReminder: settings.googleEventReminder || false,
                 reminderMinutes: settings.reminderMinutes || 5,
-                reminderSyncInterval: settings.reminderSyncInterval || DEFAULT_SETTINGS.reminderSyncInterval
+                reminderSyncInterval: settings.reminderSyncInterval || DEFAULT_SETTINGS.reminderSyncInterval,
+                showNextEventBadge: settings.showNextEventBadge !== false
             });
 
             // Load the memo settings
@@ -504,7 +505,8 @@ class OptionsPageManager {
                 ...currentSettings,
                 googleEventReminder: reminderSettings.googleEventReminder,
                 reminderMinutes: reminderSettings.reminderMinutes,
-                reminderSyncInterval: reminderSettings.reminderSyncInterval
+                reminderSyncInterval: reminderSettings.reminderSyncInterval,
+                showNextEventBadge: reminderSettings.showNextEventBadge
             };
 
             await saveSettings(updatedSettings);
