@@ -7,17 +7,17 @@
 export const RELEASE_NOTES = [
     {
         version: '2.1.0',
-        date: '2026-12-07',
+        date: '2026-12-08',
         highlights: {
             en: [
-                'Assign a calendar to several groups in a row on the settings page without the menu closing',
-                'Group names are checked for blanks and duplicates, and you now see a message when a group could not be saved',
+                'Reorder your calendar groups on the settings page by dragging them',
+                'Managing groups is smoother: assign a calendar to several groups in a row, and see why a group could not be saved',
                 'The side panel remembers which calendar groups you folded',
                 'Bug fixes and stability improvements'
             ],
             ja: [
-                '設定ページで、メニューを閉じずにカレンダーを続けて複数のグループに割り当てられるように',
-                'グループ名の空欄や重複をチェックし、保存できなかったときはメッセージを表示するように',
+                '設定ページでカレンダーグループをドラッグして並べ替えられるように',
+                'グループの管理がスムーズに。続けて複数のグループに割り当てたり、保存できない理由を確認できるように',
                 'サイドパネルで折りたたんだカレンダーグループを、次に開いたときも閉じたまま表示',
                 'バグ修正と安定性の向上'
             ]
