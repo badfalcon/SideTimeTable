@@ -13,6 +13,8 @@ import { logError } from '../../../lib/utils.js';
 import { saveCalendarGroups, saveSelectedCalendars } from '../../../lib/storage/settings-storage.js';
 import { calendarMatchesSearch } from '../../../lib/google/calendar-search.js';
 import { toggleGroupSelection } from '../../../lib/google/calendar-group-selection.js';
+import { isGroupColorId, suggestGroupColor } from '../../../lib/google/group-colors.js';
+import { createGroupColorPicker } from './group-color-picker.js';
 
 /** Longest group name the modal accepts (matches the input's maxlength) */
 const MAX_GROUP_NAME_LENGTH = 50;
@@ -356,7 +358,8 @@ export class CalendarGroupManager {
             editingGroup,
             allCalendars,
             () => this.closeGroupModal(),
-            (name, checkboxes, group) => this._submitGroupModal(name, checkboxes, group, calendarGroups)
+            (name, checkboxes, group, color) => this._submitGroupModal(name, checkboxes, group, calendarGroups, color),
+            calendarGroups
         );
 
         this._createGroupModalKeyHandler = keyHandler;
@@ -374,7 +377,7 @@ export class CalendarGroupManager {
      * Submit the group modal (create or edit)
      * @private
      */
-    async _submitGroupModal(name, checkboxes, editingGroup, calendarGroups) {
+    async _submitGroupModal(name, checkboxes, editingGroup, calendarGroups, color) {
         if (this._isSubmittingGroup) return;
         if (!Array.isArray(calendarGroups)) {
             logError('Group modal submit', new Error('calendarGroups was not provided'));
@@ -402,13 +405,25 @@ export class CalendarGroupManager {
         const selectedCalIds = checkboxes
             .filter(cb => cb.checked)
             .map(cb => cb.value);
+        // undefined keeps a group's colour as it is; null takes it away
+        const applyColor = (group) => {
+            if (color === undefined) return;
+            if (isGroupColorId(color)) {
+                group.color = color;
+            } else {
+                delete group.color;
+            }
+        };
 
         try {
             if (editingGroup) {
                 const previousName = editingGroup.name;
                 const previousCalendarIds = [...editingGroup.calendarIds];
+                const hadColor = Object.prototype.hasOwnProperty.call(editingGroup, 'color');
+                const previousColor = editingGroup.color;
                 editingGroup.name = groupName;
                 editingGroup.calendarIds = selectedCalIds;
+                applyColor(editingGroup);
 
                 try {
                     await saveCalendarGroups(calendarGroups);
@@ -417,6 +432,11 @@ export class CalendarGroupManager {
                 } catch (error) {
                     editingGroup.name = previousName;
                     editingGroup.calendarIds = previousCalendarIds;
+                    if (hadColor) {
+                        editingGroup.color = previousColor;
+                    } else {
+                        delete editingGroup.color;
+                    }
                     logError('Edit group', error);
                     this._showGroupModalError(saveFailedMessage, false);
                 }
@@ -428,6 +448,7 @@ export class CalendarGroupManager {
                     calendarIds: selectedCalIds,
                     collapsed: false
                 };
+                applyColor(newGroup);
                 calendarGroups.push(newGroup);
 
                 try {
@@ -634,7 +655,7 @@ export class CalendarGroupManager {
      * Build the group modal overlay and return references.
      * @private
      */
-    _buildGroupModal(editingGroup, allCalendars, onClose, onSubmit) {
+    _buildGroupModal(editingGroup, allCalendars, onClose, onSubmit, calendarGroups = []) {
         const isEdit = !!editingGroup;
         const modalTitle = isEdit
             ? (window.getLocalizedMessage('editGroupTitle') || 'Edit group')
@@ -655,11 +676,12 @@ export class CalendarGroupManager {
 
         modal.appendChild(this._buildModalHeader(modalTitle, onClose));
 
-        const { body, nameInput, nameError, checkboxes } = this._buildModalBody(allCalendars, existingCalendarIds, editingGroup);
+        const { body, nameInput, nameError, checkboxes, getColor } =
+            this._buildModalBody(allCalendars, existingCalendarIds, editingGroup, calendarGroups);
         modal.appendChild(body);
 
         modal.appendChild(this._buildModalFooter(submitLabel, onClose, () => {
-            onSubmit(nameInput.value.trim(), checkboxes, editingGroup);
+            onSubmit(nameInput.value.trim(), checkboxes, editingGroup, getColor());
         }));
 
         overlay.appendChild(modal);
@@ -680,7 +702,7 @@ export class CalendarGroupManager {
 
         overlay.addEventListener('mousedown', (e) => { if (e.target === overlay) onClose(); });
         nameInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') { e.preventDefault(); onSubmit(nameInput.value.trim(), checkboxes, editingGroup); }
+            if (e.key === 'Enter') { e.preventDefault(); onSubmit(nameInput.value.trim(), checkboxes, editingGroup, getColor()); }
         });
 
         const showError = (message) => {
@@ -720,7 +742,7 @@ export class CalendarGroupManager {
     }
 
     /** @private */
-    _buildModalBody(allCalendars, existingCalendarIds, editingGroup) {
+    _buildModalBody(allCalendars, existingCalendarIds, editingGroup, calendarGroups = []) {
         const body = document.createElement('div');
         body.className = 'create-group-modal-body';
 
@@ -747,6 +769,13 @@ export class CalendarGroupManager {
         body.appendChild(nameLabel);
         body.appendChild(nameInput);
         body.appendChild(nameError);
+
+        // A new group starts on the first colour no other group has yet
+        const initialColor = editingGroup
+            ? (isGroupColorId(editingGroup.color) ? editingGroup.color : null)
+            : suggestGroupColor(calendarGroups);
+        const colorPicker = createGroupColorPicker(initialColor);
+        body.appendChild(colorPicker.element);
 
         const calLabel = document.createElement('label');
         calLabel.className = 'settings-field-label';
@@ -834,7 +863,7 @@ export class CalendarGroupManager {
             }
         });
 
-        return { body, nameInput, nameError, checkboxes };
+        return { body, nameInput, nameError, checkboxes, getColor: colorPicker.getValue };
     }
 
     /** @private */

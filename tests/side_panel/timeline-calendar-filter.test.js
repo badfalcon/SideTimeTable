@@ -341,3 +341,81 @@ describe('TimelineCalendarFilter group folding', () => {
     expect(await filter._loadCollapsedGroups()).toEqual([]);
   });
 });
+
+describe('TimelineCalendarFilter group views', () => {
+  const PRIMARY = { id: 'me', summary: 'Me', primary: true };
+
+  beforeEach(() => {
+    saveSelectedCalendars.mockClear();
+    sendMessage.mockClear();
+    loadCalendarGroups.mockClear();
+    saveSelectedCalendars.mockResolvedValue(undefined);
+  });
+
+  test('a group chip shows only that group and the main calendar', async () => {
+    const { filter, onCalendarChange } = buildFilter({
+      selectedIds: ['me', 'cal-z'],
+      calendars: [PRIMARY, CAL_X, CAL_Y, CAL_Z],
+    });
+
+    await filter._applyView('group-a');
+
+    expect(filter.selectedIds).toEqual(['me', 'cal-x', 'cal-y']);
+    expect(saveSelectedCalendars).toHaveBeenCalledWith(['me', 'cal-x', 'cal-y']);
+    expect(onCalendarChange).toHaveBeenCalledWith({ addedIds: ['cal-x', 'cal-y'], removedIds: ['cal-z'] });
+  });
+
+  test('"All" shows every calendar', async () => {
+    const { filter } = buildFilter({ selectedIds: ['me'], calendars: [PRIMARY, CAL_X, CAL_Y, CAL_Z] });
+
+    await filter._applyView('__all__');
+
+    expect(filter.selectedIds).toEqual(['me', 'cal-x', 'cal-y', 'cal-z']);
+  });
+
+  test('an unknown group changes nothing', async () => {
+    const { filter, onCalendarChange } = buildFilter({ selectedIds: ['cal-x'] });
+
+    await filter._applyView('group-gone');
+
+    expect(filter.selectedIds).toEqual(['cal-x']);
+    expect(saveSelectedCalendars).not.toHaveBeenCalled();
+    expect(onCalendarChange).not.toHaveBeenCalled();
+  });
+
+  test('a failed save puts the selection back', async () => {
+    saveSelectedCalendars.mockRejectedValueOnce(new Error('quota'));
+    const { filter, onCalendarChange } = buildFilter({ selectedIds: ['cal-z'] });
+
+    await filter._applyView('group-a');
+
+    expect(filter.selectedIds).toEqual(['cal-z']);
+    expect(onCalendarChange).not.toHaveBeenCalled();
+  });
+
+  test('the row under the header stays hidden without groups', async () => {
+    loadCalendarGroups.mockResolvedValueOnce([]);
+    const { filter } = buildFilter({ selectedIds: [], groups: [] });
+    filter.isAuthenticated = true;
+    filter._authReady = Promise.resolve();
+    filter.viewBar = { hidden: true, innerHTML: '', appendChild: jest.fn() };
+
+    await filter._loadViewBar();
+
+    expect(filter.viewBar.hidden).toBe(true);
+    expect(filter.viewBar.appendChild).not.toHaveBeenCalled();
+    expect(sendMessage).not.toHaveBeenCalledWith(expect.objectContaining({ action: 'getCalendarList' }));
+  });
+
+  test('the row under the header stays hidden when Google is not connected', async () => {
+    const { filter } = buildFilter({ selectedIds: [] });
+    filter.isAuthenticated = false;
+    filter._authReady = Promise.resolve();
+    filter.viewBar = { hidden: true, innerHTML: '', appendChild: jest.fn() };
+
+    await filter._loadViewBar();
+
+    expect(filter.viewBar.hidden).toBe(true);
+    expect(loadCalendarGroups).not.toHaveBeenCalled();
+  });
+});

@@ -12,6 +12,7 @@
 
 import { StorageHelper } from './storage-helper.js';
 import { DEFAULT_SETTINGS } from '../constants.js';
+import { isGroupColorId } from '../google/group-colors.js';
 
 /**
  * Save the settings
@@ -88,7 +89,9 @@ function sanitizeCalendarGroups(raw) {
             id: g.id,
             name: (typeof g.name === 'string' ? g.name : 'Group').slice(0, 50),
             calendarIds: Array.isArray(g.calendarIds) ? g.calendarIds.filter(id => typeof id === 'string') : [],
-            collapsed: typeof g.collapsed === 'boolean' ? g.collapsed : false
+            collapsed: typeof g.collapsed === 'boolean' ? g.collapsed : false,
+            // Left out when the group has no colour (or an unknown one)
+            ...(isGroupColorId(g.color) ? { color: g.color } : {})
         }));
 }
 

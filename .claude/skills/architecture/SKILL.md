@@ -24,7 +24,8 @@ Main UI displayed in Chrome's side panel:
 - `side_panel.css`: Custom styling with CSS variables for theming
 - `components/`: Modular component-based UI architecture
   - `timeline/timeline-component.js`: Main timeline display with integrated event layout
-  - `timeline/timeline-calendar-filter.js` + `calendar-filter-renderer.js`: Calendar filter popover in the header — title with refresh, calendars as colour / name / checkbox, folding groups with a group checkbox (which groups are folded is remembered per device in local storage, `calendarFilterCollapsedGroups`, apart from the settings page's `calendarGroups[].collapsed`; a search shows them open), search box only for long lists (9+), "Manage calendars in Settings" link
+  - `timeline/timeline-calendar-filter.js` + `calendar-filter-renderer.js`: Calendar filter popover in the header — title with refresh, calendars as colour / name / checkbox, folding groups with a group checkbox (which groups are folded is remembered per device in local storage, `calendarFilterCollapsedGroups`, apart from the settings page's `calendarGroups[].collapsed`; a search shows them open), search box only for long lists (9+), "Manage calendars in Settings" link; group view chips ("All" and one per group, each showing only that group plus the main calendar) at its top
+  - `timeline/group-view-chips.js`: The group view chips, also shown in a row under the header (`header-group-bar`, filled by the filter's `mountViewBar()`, hidden without groups or a Google connection, kept current through `chrome.storage.onChanged`). The chip matching the selection is pressed; a hand-made selection presses none
   - `header/header-component.js`: Date navigation (the date label opens a month calendar from `lib/ui/date-field.js`), add/sync/settings buttons, and the slot the calendar filter mounts into
   - `modals/`: Modal dialog components (Google events, local events, alerts, What's New, review)
     - `event-dialog-dom.js`: Shared DOM builders for the event dialogs (sticky header/footer, icon-led rows, segmented controls, buttons, inline delete confirmation, status line, time row with duration picker)
@@ -106,6 +107,8 @@ Shared functions and framework components. General helpers sit at the top level;
 - `google-event-utils.js`: Google event checks (`isEditableGoogleEvent()`, `isDeletableGoogleEvent()`) and request bodies
 - `guest-utils.js`: Guest address checks/parsing, `attendees` body, and `GuestDirectory` (people from loaded events, suggested when adding guests)
 - `calendar-search.js`: Calendar search by name or address (settings list and the side panel filter)
+- `group-colors.js`: The group colour palette (`calendarGroups[].color` stores a palette id, e.g. `blue`), shown as a dot in the settings list, the side panel filter and the group view chips; picked in the group dialog (`options/components/calendar/group-color-picker.js`), a new group starting on the first unused colour
+- `group-view.js`: Group views as selections (`selectionForView()`, `activeViewId()`)
 - `calendar-group-selection.js`: `toggleGroupSelection()` — the selection after a group checkbox is ticked or unticked (unticking keeps a shared calendar only if its other group is fully checked), used by both the settings page and the side panel filter
 - `request-dedupe.js`: `runDeduped()` / `buildRequestId()` — keeps a retried Google write from running twice
 - `conference-url-utils.js`: Meeting link extraction, shared by the event dialog and reminder notifications (no DOMParser, so it works in the service worker)

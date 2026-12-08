@@ -15,6 +15,8 @@
  */
 
 import { calendarMatchesSearch } from '../../../lib/google/calendar-search.js';
+import { groupColorHex } from '../../../lib/google/group-colors.js';
+import { createGroupViewChips } from './group-view-chips.js';
 
 // The search box only earns its place once the list no longer fits at a glance
 export const SEARCH_MIN_CALENDARS = 9;
@@ -33,6 +35,8 @@ export class CalendarFilterRenderer {
      *   the link is left out without it
      * @param {Function} [options.isGroupCollapsed] - (groupId) => whether the group is folded
      * @param {Function} [options.onGroupCollapse] - Called when a group is folded or opened (groupId, collapsed)
+     * @param {Function} [options.onViewSelect] - Called by a group view chip (viewId); the chips
+     *   are left out without it
      */
     constructor(options) {
         this._onSearchInput = options.onSearchInput;
@@ -42,11 +46,13 @@ export class CalendarFilterRenderer {
         this._onManageClick = options.onManageClick || null;
         this._isGroupCollapsed = options.isGroupCollapsed || (() => false);
         this._onGroupCollapse = options.onGroupCollapse || null;
+        this._onViewSelect = options.onViewSelect || null;
 
         // DOM references owned by the parent; set after each render
         this.searchInput = null;
         this.refreshBtn = null;
         this.calendarList = null;
+        this.viewChips = null;
     }
 
     // ------------------------------------------------------------------
@@ -67,6 +73,10 @@ export class CalendarFilterRenderer {
     renderDropdownContent(dropdown, searchTerm, calendars, selectedIds, calendarGroups) {
         dropdown.innerHTML = '';
         dropdown.appendChild(this._createHead());
+
+        // "All" and a chip per group: one tap to show only that group
+        this.viewChips = null;
+        this.renderViewChips(dropdown, calendars, selectedIds, calendarGroups);
 
         this.searchInput = null;
         if ((calendars || []).length >= SEARCH_MIN_CALENDARS || searchTerm) {
@@ -112,6 +122,7 @@ export class CalendarFilterRenderer {
         dropdown.appendChild(this._createHead({ busy }));
         this.searchInput = null;
         this.calendarList = null;
+        this.viewChips = null;
 
         const status = document.createElement('div');
         status.className = 'timeline-calendar-filter-status';
@@ -121,6 +132,43 @@ export class CalendarFilterRenderer {
 
         this._appendFooter(dropdown);
         return { refreshBtn: this.refreshBtn };
+    }
+
+    /**
+     * Render the group view chips under the title, or bring the ones there
+     * up to date. Left out with no groups, no calendars or no handler.
+     * @param {HTMLElement} dropdown - The dropdown container element
+     * @param {Array} calendars
+     * @param {Array<string>} selectedIds
+     * @param {Array} calendarGroups
+     */
+    renderViewChips(dropdown, calendars, selectedIds, calendarGroups) {
+        const show = !!this._onViewSelect && (calendarGroups || []).length > 0 && (calendars || []).length > 0;
+        const next = show
+            ? createGroupViewChips({
+                calendars,
+                calendarGroups,
+                selectedIds,
+                onSelect: (viewId) => this._onViewSelect(viewId),
+                className: 'is-in-filter'
+            })
+            : null;
+
+        if (this.viewChips && this.viewChips.isConnected) {
+            if (next) {
+                this.viewChips.replaceWith(next);
+            } else {
+                this.viewChips.remove();
+            }
+        } else if (next && dropdown) {
+            const head = dropdown.querySelector('.timeline-calendar-filter-head');
+            if (head) {
+                head.after(next);
+            } else {
+                dropdown.prepend(next);
+            }
+        }
+        this.viewChips = next;
     }
 
     /**
@@ -302,7 +350,7 @@ export class CalendarFilterRenderer {
      * which shows every match.
      * @private
      */
-    _createGroupHeader(name, groupId, searching) {
+    _createGroupHeader(name, groupId, searching, colorHex = null) {
         const header = document.createElement('div');
         header.className = 'timeline-calendar-filter-group-header';
         header.dataset.groupId = groupId;
@@ -323,6 +371,14 @@ export class CalendarFilterRenderer {
         nameSpan.textContent = name;
 
         toggle.appendChild(collapseIcon);
+        if (colorHex) {
+            // The group's colour, set in Settings (data, like a calendar's)
+            const dot = document.createElement('span');
+            dot.className = 'group-color-dot';
+            dot.setAttribute('aria-hidden', 'true');
+            dot.style.setProperty('--group-color', colorHex);
+            toggle.appendChild(dot);
+        }
         toggle.appendChild(nameSpan);
         toggle.addEventListener('click', () => {
             const body = header.nextElementSibling;
@@ -352,7 +408,7 @@ export class CalendarFilterRenderer {
      * @private
      */
     _renderGroupSection(group, calendars, allCalendars, selectedIds, searching = false) {
-        const { header, collapsed } = this._createGroupHeader(group.name, group.id, searching);
+        const { header, collapsed } = this._createGroupHeader(group.name, group.id, searching, groupColorHex(group));
 
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox';

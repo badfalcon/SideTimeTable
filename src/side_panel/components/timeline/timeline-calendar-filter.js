@@ -2,7 +2,9 @@
  * TimelineCalendarFilter - A button that opens a popover for quick Google
  * Calendar visibility toggling. It sits in the header (mountIn), or pinned to
  * the timeline's top-right corner (attachTo) when no header slot is given.
- * Supports calendar groups for batch toggling.
+ * Supports calendar groups for batch toggling, and group views: "All" and a
+ * chip per group that shows only that group, at the top of the popover and,
+ * when a slot is given (mountViewBar), in a row under the header.
  */
 import { Component } from '../base/component.js';
 import { sendMessage } from '../../../lib/chrome-messaging.js';
@@ -10,9 +12,11 @@ import {
     loadSelectedCalendars, saveSelectedCalendars, loadCalendarGroups,
     loadFilterCollapsedGroups, saveFilterCollapsedGroups
 } from '../../../lib/storage/settings-storage.js';
-import { isDemoMode, getDemoCalendarGroups } from '../../../lib/demo-data.js';
+import { isDemoMode, getDemoCalendarGroups, getDemoCalendars } from '../../../lib/demo-data.js';
 import { CalendarFilterRenderer, UNGROUPED_FILTER_ID } from './calendar-filter-renderer.js';
 import { toggleGroupSelection } from '../../../lib/google/calendar-group-selection.js';
+import { selectionForView } from '../../../lib/google/group-view.js';
+import { createGroupViewChips } from './group-view-chips.js';
 
 export class TimelineCalendarFilter extends Component {
     constructor(options = {}) {
@@ -41,6 +45,11 @@ export class TimelineCalendarFilter extends Component {
         this.searchInput = null;
         this.calendarList = null;
         this.refreshBtn = null;
+        // The row of group view chips under the header (mountViewBar)
+        this.viewBar = null;
+        this._authReady = null;
+        this._viewBarLoading = null;
+        this._boundOnStorageChanged = null;
 
         // Bound handlers
         this._boundOnScroll = null;
@@ -66,6 +75,7 @@ export class TimelineCalendarFilter extends Component {
             onGroupToggle: (group, calendars, checked) => this._handleGroupToggle(group, calendars, checked),
             isGroupCollapsed: (groupId) => this.collapsedGroupIds.has(groupId),
             onGroupCollapse: (groupId, collapsed) => this._handleGroupCollapse(groupId, collapsed),
+            onViewSelect: (viewId) => this._applyView(viewId),
             onManageClick: this.onManageCalendars
                 ? () => {
                     this._close();
@@ -128,7 +138,7 @@ export class TimelineCalendarFilter extends Component {
         wrapper.appendChild(this.dropdown);
 
         // Check auth and hide if not connected
-        this._checkAuthAndVisibility();
+        this._authReady = this._checkAuthAndVisibility();
 
         return wrapper;
     }
@@ -283,6 +293,7 @@ export class TimelineCalendarFilter extends Component {
                     }
                     if (!this.isOpen) return;
                     this._renderDropdownContent();
+                    this._renderViewBar();
                     this._focusDropdown();
                 });
             } catch {
@@ -326,8 +337,7 @@ export class TimelineCalendarFilter extends Component {
         const showError = () => this._renderStatus(this.getMessage('calendarFilterError'));
 
         try {
-            const requestId = `filter-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-            const response = await sendMessage({ action: 'getCalendarList', requestId });
+            const response = await this._requestCalendars();
 
             // Bail out if dropdown was closed while fetching
             if (!this.isOpen) return;
@@ -367,10 +377,24 @@ export class TimelineCalendarFilter extends Component {
                 if (!this.isOpen) return;
                 this.hasFetched = true;
                 this._renderDropdownContent();
+                this._renderViewBar();
             });
         } catch {
             showError();
         }
+    }
+
+    /**
+     * The calendar list from the service worker (the demo's own in demo mode)
+     * @returns {Promise<{calendars?: Array, error?: string}>}
+     * @private
+     */
+    async _requestCalendars() {
+        if (isDemoMode()) {
+            return { calendars: await getDemoCalendars() };
+        }
+        const requestId = `filter-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        return sendMessage({ action: 'getCalendarList', requestId });
     }
 
     /**
@@ -440,6 +464,7 @@ export class TimelineCalendarFilter extends Component {
                 this.renderer.renderCalendarList(
                     this.calendars, this.selectedIds, this.calendarGroups, this.searchTerm
                 );
+                this._refreshViewChips();
                 if (this.onCalendarChange) {
                     const addedIds = this.selectedIds.filter(id => !previousIds.includes(id));
                     const removedIds = previousIds.filter(id => !this.selectedIds.includes(id));
@@ -534,6 +559,7 @@ export class TimelineCalendarFilter extends Component {
                 this.renderer.updateGroupCheckboxStates(
                     this.calendarList, this.calendars, this.selectedIds, this.calendarGroups
                 );
+                this._refreshViewChips();
                 if (this.onCalendarChange) {
                     this.onCalendarChange({
                         addedIds: checked ? [calendarId] : [],
@@ -549,11 +575,172 @@ export class TimelineCalendarFilter extends Component {
         });
     }
 
+    // ------------------------------------------------------------------
+    // Group views
+    // ------------------------------------------------------------------
+
+    /**
+     * Show a group view: only that group's calendars (and the main one),
+     * or every calendar for ALL_VIEW_ID. Saved as the selection, like a
+     * checkbox in the popover.
+     * @param {string} viewId
+     * @returns {Promise<void>}
+     * @private
+     */
+    _applyView(viewId) {
+        return this._enqueue(async () => {
+            const nextIds = selectionForView(viewId, {
+                calendars: this.calendars,
+                calendarGroups: this.calendarGroups
+            });
+            if (!nextIds) return;
+
+            const previousIds = [...this.selectedIds];
+            this.selectedIds = nextIds;
+            try {
+                await saveSelectedCalendars(this.selectedIds);
+                if (this._destroyed) return;
+                this.renderer.renderCalendarList(
+                    this.calendars, this.selectedIds, this.calendarGroups, this.searchTerm
+                );
+                this._refreshViewChips();
+                if (this.onCalendarChange) {
+                    const addedIds = this.selectedIds.filter(id => !previousIds.includes(id));
+                    const removedIds = previousIds.filter(id => !this.selectedIds.includes(id));
+                    this.onCalendarChange({ addedIds, removedIds });
+                }
+            } catch {
+                this.selectedIds = previousIds;
+                this.renderer?.renderCalendarList(
+                    this.calendars, this.selectedIds, this.calendarGroups, this.searchTerm
+                );
+                this._refreshViewChips();
+            }
+        });
+    }
+
+    /**
+     * Bring the chips in the popover and under the header up to date with
+     * the selection.
+     * @private
+     */
+    _refreshViewChips() {
+        if (this.isOpen && this.calendarList) {
+            this.renderer?.renderViewChips(this.dropdown, this.calendars, this.selectedIds, this.calendarGroups);
+        }
+        this._renderViewBar();
+    }
+
+    /**
+     * Put the group view chips in a row under the header. The row only
+     * shows once there are groups and Google is connected; it follows
+     * changes made on the settings page (groups, their colours and order,
+     * the selection) through storage.
+     * @param {HTMLElement} slot
+     */
+    mountViewBar(slot) {
+        if (!slot) return;
+        if (!this.element) {
+            this.createElement();
+        }
+        this.viewBar = slot;
+        this.viewBar.hidden = true;
+
+        if (!this._boundOnStorageChanged && chrome?.storage?.onChanged) {
+            this._boundOnStorageChanged = (changes, areaName) => {
+                if (areaName !== 'sync') return;
+                if (changes.calendarGroups || changes.selectedCalendars) {
+                    this._loadViewBar();
+                }
+            };
+            chrome.storage.onChanged.addListener(this._boundOnStorageChanged);
+        }
+        this._loadViewBar();
+    }
+
+    /**
+     * Read the groups and the selection (and the calendars, the first
+     * time), then draw the row under the header.
+     * @returns {Promise<void>}
+     * @private
+     */
+    _loadViewBar() {
+        if (!this.viewBar || this._destroyed) return Promise.resolve();
+        // One load at a time; a change arriving meanwhile loads again after
+        if (this._viewBarLoading) {
+            this._viewBarReloadWanted = true;
+            return this._viewBarLoading;
+        }
+        this._viewBarLoading = (async () => {
+            try {
+                await this._authReady;
+                if (this._destroyed) return;
+                if (!this.isAuthenticated) {
+                    this._renderViewBar();
+                    return;
+                }
+                const groups = isDemoMode() ? await getDemoCalendarGroups() : await loadCalendarGroups();
+                if (this._destroyed) return;
+                if (!Array.isArray(groups) || groups.length === 0) {
+                    this.calendarGroups = [];
+                    this._renderViewBar();
+                    return;
+                }
+                if (this.calendars.length === 0) {
+                    const response = await this._requestCalendars();
+                    if (this._destroyed) return;
+                    if (response?.error || !Array.isArray(response?.calendars)) {
+                        this._renderViewBar();
+                        return;
+                    }
+                    if (this.calendars.length === 0) this.calendars = response.calendars;
+                }
+                await this._enqueue(async () => {
+                    const selectedIds = await loadSelectedCalendars();
+                    this.calendarGroups = groups;
+                    this.selectedIds = Array.isArray(selectedIds) ? selectedIds : [];
+                    this._refreshViewChips();
+                });
+            } catch {
+                this._renderViewBar();
+            } finally {
+                this._viewBarLoading = null;
+                if (this._viewBarReloadWanted && !this._destroyed) {
+                    this._viewBarReloadWanted = false;
+                    this._loadViewBar();
+                }
+            }
+        })();
+        return this._viewBarLoading;
+    }
+
+    /**
+     * Draw (or hide) the row under the header from the current state.
+     * @private
+     */
+    _renderViewBar() {
+        const bar = this.viewBar;
+        if (!bar) return;
+        const show = this.isAuthenticated && this.calendarGroups.length > 0 && this.calendars.length > 0;
+        bar.innerHTML = '';
+        bar.hidden = !show;
+        if (!show) return;
+        bar.appendChild(createGroupViewChips({
+            calendars: this.calendars,
+            calendarGroups: this.calendarGroups,
+            selectedIds: this.selectedIds,
+            onSelect: (viewId) => this._applyView(viewId),
+            className: 'is-in-bar'
+        }));
+    }
+
     /**
      * Refresh auth visibility (e.g., after sign-in)
      */
     async refreshVisibility() {
-        await this._checkAuthAndVisibility();
+        this._authReady = this._checkAuthAndVisibility();
+        await this._authReady;
+        await this._loadViewBar();
     }
 
     /**
@@ -573,6 +760,15 @@ export class TimelineCalendarFilter extends Component {
         if (this._boundOnWindowBlur) {
             window.removeEventListener('blur', this._boundOnWindowBlur);
             this._boundOnWindowBlur = null;
+        }
+        if (this._boundOnStorageChanged) {
+            chrome?.storage?.onChanged?.removeListener(this._boundOnStorageChanged);
+            this._boundOnStorageChanged = null;
+        }
+        if (this.viewBar) {
+            this.viewBar.innerHTML = '';
+            this.viewBar.hidden = true;
+            this.viewBar = null;
         }
         this.scrollContainer = null;
         this.button = null;

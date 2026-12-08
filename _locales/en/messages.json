@@ -2080,5 +2080,61 @@
   "joinButtonHelp": {
     "message": "Opens Meet, Zoom, Teams or Webex in one click from the timeline.",
     "description": "Hint for the join button setting"
+  },
+  "groupColorLabel": {
+    "message": "Color",
+    "description": "Label above the colour choice in the group dialog"
+  },
+  "groupColorNone": {
+    "message": "No color",
+    "description": "The group colour choice for no colour"
+  },
+  "groupColorRed": {
+    "message": "Red",
+    "description": "Group colour name"
+  },
+  "groupColorOrange": {
+    "message": "Orange",
+    "description": "Group colour name"
+  },
+  "groupColorYellow": {
+    "message": "Yellow",
+    "description": "Group colour name"
+  },
+  "groupColorGreen": {
+    "message": "Green",
+    "description": "Group colour name"
+  },
+  "groupColorTeal": {
+    "message": "Teal",
+    "description": "Group colour name"
+  },
+  "groupColorBlue": {
+    "message": "Blue",
+    "description": "Group colour name"
+  },
+  "groupColorPurple": {
+    "message": "Purple",
+    "description": "Group colour name"
+  },
+  "groupColorPink": {
+    "message": "Pink",
+    "description": "Group colour name"
+  },
+  "groupViewAll": {
+    "message": "All",
+    "description": "Group view chip that shows every calendar"
+  },
+  "groupViewBarLabel": {
+    "message": "Show calendars by group",
+    "description": "Accessible name of the row of group view chips"
+  },
+  "groupViewAllHint": {
+    "message": "Show all calendars",
+    "description": "Tooltip of the All chip"
+  },
+  "groupViewOnlyHint": {
+    "message": "Show only “$1”",
+    "description": "Tooltip of a group view chip; $1 is the group name"
   }
 }
