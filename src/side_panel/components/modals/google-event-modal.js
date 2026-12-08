@@ -16,6 +16,7 @@ import {
     createDeleteButton,
     createDeleteConfirmFooter,
     createDetailHeader,
+    createDetailIconButton,
     createDetailRow,
     createFooterSpacer,
     createIcon,
@@ -29,6 +30,7 @@ import {
 } from './event-dialog-dom.js';
 import { buildGoogleEventResource, extractTimeHHMM, isEditableGoogleEvent, isDeletableGoogleEvent } from '../../../lib/google/google-event-utils.js';
 import { buildRequestId } from '../../../lib/google/request-dedupe.js';
+import { canDuplicateGoogleEvent } from '../../../lib/event-duplicate.js';
 
 /** RSVP choices, in display order. */
 const RSVP_CHOICES = [
@@ -93,6 +95,8 @@ export class GoogleEventModal extends ModalComponent {
         // modal can stay open (preserving input) on failure.
         this.onSaveEdit = options.onSaveEdit || null;
         this.onDelete = options.onDelete || null;
+        // Copy the event with the create form: (event) => void
+        this.onDuplicate = options.onDuplicate || null;
 
         // The currently displayed event
         this.currentEvent = null;
@@ -168,6 +172,17 @@ export class GoogleEventModal extends ModalComponent {
         this.openLink.setAttribute('data-localize-title', '__MSG_openInGoogleCalendar__');
         this.openLink.title = msg('openInGoogleCalendar', 'Open in Google Calendar');
         this.openLink.appendChild(createIcon('fas fa-external-link-alt'));
+
+        this.duplicateButton = createDetailIconButton(this, {
+            id: 'googleEventDuplicateButton',
+            msgKey: 'duplicateEvent',
+            fallback: 'Duplicate',
+            iconClass: 'fas fa-copy',
+            onClick: () => {
+                if (this.currentEvent && this.onDuplicate) this.onDuplicate(this.currentEvent);
+            }
+        });
+        header.trailing.appendChild(this.duplicateButton);
         header.trailing.appendChild(this.openLink);
 
         this.viewContent.appendChild(header.header);
@@ -320,6 +335,9 @@ export class GoogleEventModal extends ModalComponent {
         this.titleElement.textContent = event.summary || (event.eventType === 'outOfOffice'
             ? msg('outOfOffice', 'Out of office')
             : msg('noTitle', 'No title'));
+
+        // A timed, same-day event can be copied with the create form
+        this.duplicateButton.hidden = !(this.onDuplicate && canDuplicateGoogleEvent(event));
 
         this.openLink.hidden = !event.htmlLink;
         if (event.htmlLink) {

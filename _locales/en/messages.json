@@ -2080,5 +2080,37 @@
   "joinButtonHelp": {
     "message": "Opens Meet, Zoom, Teams or Webex in one click from the timeline.",
     "description": "Hint for the join button setting"
+  },
+  "eventDate": {
+    "message": "Date",
+    "description": "Label of the date field in the create event dialog"
+  },
+  "pleaseEnterDate": {
+    "message": "Enter a date.",
+    "description": "Error when the create event dialog's date is empty or not a date"
+  },
+  "duplicateEvent": {
+    "message": "Duplicate",
+    "description": "Icon button in the event details that opens the create form filled in from the event"
+  },
+  "eventDialogTitleDuplicate": {
+    "message": "Duplicate event",
+    "description": "Header of the event dialog when copying an event"
+  },
+  "moveToGoogle": {
+    "message": "Move to Google",
+    "description": "Button in local event details that moves the event to Google Calendar"
+  },
+  "eventDialogTitleMoveToGoogle": {
+    "message": "Move to Google Calendar",
+    "description": "Header of the event dialog when moving a local event to Google Calendar"
+  },
+  "keepLocalEvent": {
+    "message": "Keep the local event too",
+    "description": "Toggle when moving a local event to Google: off removes the local one after the Google event is made"
+  },
+  "moveRecurringHint": {
+    "message": "Only this day's occurrence moves. The rest of the series stays local.",
+    "description": "Hint when moving one occurrence of a recurring local event to Google"
   }
 }

@@ -878,6 +878,11 @@ body.event-resizing * {
     transform: translateX(-50%);
 }
 
+/* It floats above the events, so it would sit on top of an open dialog */
+body:has(.modal[style*="display: block"]) .back-to-today-btn {
+    display: none;
+}
+
 .back-to-today-btn[hidden] {
     display: none;
 }
@@ -2100,6 +2105,19 @@ body.event-resizing * {
     color: var(--side-calendar-secondary-text-color);
     font-size: 14px;
     text-decoration: none;
+}
+
+/* The same look as a <button> (Duplicate) as it has as a link */
+:is(#localEventDialog, #googleEventDialog) button.event-detail-icon-btn {
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+:is(#localEventDialog, #googleEventDialog) .event-detail-icon-btn[hidden] {
+    display: none;
 }
 
 :is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-icon-btn:hover {

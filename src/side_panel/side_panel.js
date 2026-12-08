@@ -41,6 +41,7 @@ import { cleanupObsoleteStorageKeys } from '../lib/storage/storage-cleanup.js';
 import { sendMessage } from '../lib/chrome-messaging.js';
 import { setDemoMode, isDemoMode } from '../lib/demo-data.js';
 import { filterWritableCalendars } from '../lib/google/google-event-utils.js';
+import { pickDuplicateCalendarId, prefillFromGoogleEvent, prefillFromLocalEvent } from '../lib/event-duplicate.js';
 import { refreshDisplayPrefs } from '../lib/i18n/display-prefs.js';
 
 // The reload message listener
@@ -252,13 +253,16 @@ class SidePanelUIController {
             getGuestDirectory: () => this.googleEventManager?.guestDirectory || null,
             onDelete: (event, deleteType) => this._handleDeleteLocalEvent(event, deleteType),
             onCancel: () => this._handleCancelLocalEvent(),
+            onDuplicate: (event, { toGoogle }) => this._handleDuplicateLocalEvent(event, toGoogle),
+            canMoveToGoogle: async () => (await this._getWritableCalendars()).writable.length > 0,
             getCurrentDate: () => this.dateNavService.getDate()
         });
 
         this.googleEventModal = new GoogleEventModal({
             onRsvpResponse: () => this._loadEventsForCurrentDate(),
             onSaveEdit: (calendarId, eventId, patch, requestId) => this._handleUpdateGoogleEvent(calendarId, eventId, patch, requestId),
-            onDelete: (calendarId, eventId, requestId) => this._handleDeleteGoogleEvent(calendarId, eventId, requestId)
+            onDelete: (calendarId, eventId, requestId) => this._handleDeleteGoogleEvent(calendarId, eventId, requestId),
+            onDuplicate: (event) => this._handleDuplicateGoogleEvent(event)
         });
 
         this.alertModal = new AlertModal();
@@ -630,15 +634,83 @@ class SidePanelUIController {
             endTime = `${String(endHour).padStart(2, '0')}:${String(endMinutes).padStart(2, '0')}`;
         }
 
+        await this._openCreateDialog(startTime, endTime);
+    }
+
+    /**
+     * Open the create dialog, then offer the Google destination once the
+     * writable calendars are known.
+     * @param {string} startTime
+     * @param {string} endTime
+     * @param {Object} [options] - A form filled in from another event (see
+     *   LocalEventModal.showCreate); `calendarOf` is the event whose calendar
+     *   a Google copy should start on
+     * @private
+     */
+    async _openCreateDialog(startTime, endTime, options = {}) {
+        const { calendarOf = null, ...createOptions } = options;
+
         // Open immediately in local mode so the modal never waits on the network.
-        this.localEventModal.showCreate(startTime, endTime);
+        this.localEventModal.showCreate(startTime, endTime, [], createOptions);
 
         // Enrich with the Google save destination once writable calendars resolve.
         // A token guards against a stale fetch applying to a later modal open.
         const token = (this._addEventToken = (this._addEventToken || 0) + 1);
         const { writable, hiddenWritable } = await this._getWritableCalendars();
         if (token === this._addEventToken) {
+            if (calendarOf) {
+                this.localEventModal.formBuilder.preferredCalendarId = pickDuplicateCalendarId(calendarOf, writable);
+            }
             this.localEventModal.setGoogleAvailability(writable, { hiddenWritable });
+        }
+    }
+
+    /**
+     * "Duplicate" or "Move to Google" on a local event: the create form,
+     * filled in from it. A move starts on Google and removes the local event
+     * once the Google one is made.
+     * @param {Object} event
+     * @param {boolean} toGoogle
+     * @private
+     */
+    async _handleDuplicateLocalEvent(event, toGoogle) {
+        const prefill = prefillFromLocalEvent(event, this.dateNavService.getDate());
+        await this._openCreateDialog(prefill.startTime, prefill.endTime, {
+            prefill,
+            purpose: toGoogle ? 'move' : 'duplicate',
+            source: toGoogle ? 'google' : 'local',
+            moveFrom: toGoogle ? event : null
+        });
+    }
+
+    /**
+     * "Duplicate" on a Google event: the create form filled in from it, on
+     * Google and its calendar when the user can write there.
+     * @param {Object} event
+     * @private
+     */
+    async _handleDuplicateGoogleEvent(event) {
+        this.googleEventModal.hide();
+        const prefill = prefillFromGoogleEvent(event);
+        await this._openCreateDialog(prefill.startTime, prefill.endTime, {
+            prefill,
+            purpose: 'duplicate',
+            source: 'google',
+            calendarOf: event
+        });
+    }
+
+    /**
+     * After creating an event: show the day it went on. Stays put (and just
+     * reloads) when that is the day being viewed.
+     * @param {Date|null} date
+     * @private
+     */
+    async _showCreatedOn(date) {
+        if (date && !isSameDay(date, this.dateNavService.getDate())) {
+            await this._navigateToDate(date);
+        } else {
+            await this._loadEventsForCurrentDate();
         }
     }
 
@@ -719,7 +791,7 @@ class SidePanelUIController {
      * @returns {Promise<boolean>}
      * @private
      */
-    async _handleSaveGoogleEvent(eventResource, calendarId, requestId, { sendUpdates } = {}) {
+    async _handleSaveGoogleEvent(eventResource, calendarId, requestId, { sendUpdates, date = null, moveFrom = null } = {}) {
         try {
             // The modal supplies a retry-stable id; fall back for older callers
             requestId = requestId || `create-evt-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -739,8 +811,21 @@ class SidePanelUIController {
                 return false;
             }
 
+            // Moved from a local event: that one goes now that the Google one
+            // exists (on the day being viewed, where it was opened from). A
+            // failure here leaves both, which is the safe side.
+            if (moveFrom) {
+                try {
+                    await this.localEventService.deleteEvent(moveFrom, 'this', this.dateNavService.getDate());
+                    await this._syncRemindersIfNeeded();
+                } catch (error) {
+                    console.error('Local event removal after move failed:', error);
+                    this.alertModal.showError(window.getLocalizedMessage('localEventDeleteFailed'), null, { detail: error.message });
+                }
+            }
+
             // Reload events so the newly created Google event appears
-            await this._loadEventsForCurrentDate();
+            await this._showCreatedOn(date);
             return true;
         } catch (error) {
             console.error('Google event save error:', error);
@@ -822,7 +907,14 @@ class SidePanelUIController {
     async _handleSaveLocalEvent(eventData, mode) {
         try {
             if (mode === 'create') {
-                await this.localEventService.createEvent(eventData, this.dateNavService.getDate());
+                const date = eventData.date || this.dateNavService.getDate();
+                await this.localEventService.createEvent(eventData, date);
+                if (!isSameDay(date, this.dateNavService.getDate())) {
+                    // Put on another day: show that day
+                    await this._navigateToDate(date);
+                    await this._syncRemindersIfNeeded();
+                    return;
+                }
             } else if (mode === 'edit') {
                 const currentEvent = this.localEventModal.currentEvent;
                 await this.localEventService.updateEvent(eventData, currentEvent, this.dateNavService.getDate());

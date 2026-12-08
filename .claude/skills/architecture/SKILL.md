@@ -83,6 +83,7 @@ Shared functions and framework components. General helpers sit at the top level;
 - `color-themes.js`: Color theme definitions and dark mode support
 - `release-notes.js`: Version history and update highlights for What's New modal
 - `demo-data.js`: Mock data system for development and screenshots
+- `event-duplicate.js`: "Duplicate" (copy icon in both event details) and "Move to Google" (local event details) open the create dialog filled in from the event — `prefillFromLocalEvent()` / `prefillFromGoogleEvent()`, `canDuplicateGoogleEvent()` (timed, same-day, not an absence). The create dialog has a date row (the day viewed by default; saving on another day shows that day). A move removes the local event once the Google one is made ("Keep the local event too" leaves it; a recurring one loses just that day)
 - `next-event.js`: Pure functions behind the toolbar badge (events → `{start, end, title}` entries, the next event, badge text, when it next changes)
 - `uninstall-survey.js`: Optional survey opened on uninstall (`chrome.runtime.setUninstallURL`), registered by the service worker; passes only the version and display language as the form's prefilled answers (the language question is a choice of `ja` / `en`, so the values must match), and is off if `UNINSTALL_SURVEY.formUrl` is emptied
 

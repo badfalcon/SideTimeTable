@@ -2080,5 +2080,37 @@
   "joinButtonHelp": {
     "message": "Meet・Zoom・Teams・Webex にタイムラインからワンクリックで参加できます。",
     "description": "参加ボタン設定の説明"
+  },
+  "eventDate": {
+    "message": "日付",
+    "description": "Label of the date field in the create event dialog"
+  },
+  "pleaseEnterDate": {
+    "message": "日付を入力してください。",
+    "description": "Error when the create event dialog's date is empty or not a date"
+  },
+  "duplicateEvent": {
+    "message": "複製",
+    "description": "Icon button in the event details that opens the create form filled in from the event"
+  },
+  "eventDialogTitleDuplicate": {
+    "message": "予定を複製",
+    "description": "Header of the event dialog when copying an event"
+  },
+  "moveToGoogle": {
+    "message": "Google へ移す",
+    "description": "Button in local event details that moves the event to Google Calendar"
+  },
+  "eventDialogTitleMoveToGoogle": {
+    "message": "Google カレンダーへ移す",
+    "description": "Header of the event dialog when moving a local event to Google Calendar"
+  },
+  "keepLocalEvent": {
+    "message": "ローカルの予定も残す",
+    "description": "Toggle when moving a local event to Google: off removes the local one after the Google event is made"
+  },
+  "moveRecurringHint": {
+    "message": "この日の分だけを移します。ほかの日の繰り返しはローカルに残ります。",
+    "description": "Hint when moving one occurrence of a recurring local event to Google"
   }
 }

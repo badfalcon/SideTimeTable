@@ -208,6 +208,16 @@ export class GuestField {
     }
 
     /**
+     * Replace the guests with these (a copied event's guests).
+     * @param {Array<{email: string, name?: string}>} guests
+     */
+    setGuests(guests) {
+        this.guests = [];
+        (guests || []).forEach(({ email, name }) => this._addGuest(email, name));
+        this._render();
+    }
+
+    /**
      * Back to empty, invitations on.
      */
     reset() {
