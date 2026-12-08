@@ -70,7 +70,7 @@ All service modules live here in a single flat directory (background and side-pa
 - `onboarding-service.js`: First-launch tutorial, initial setup, and changelog flow
 - `event-focus-service.js`: Scrolls to and highlights a single event (reminder notification click)
 - `theme-service.js`: Applies color theme, dark mode, and scrollbar settings
-- `next-event-badge-service.js`: The toolbar icon's countdown to the next event ("15分" / "15m", red from 5 minutes, "今" / "now" for 5 minutes after the start), in the service worker so it works with the panel closed. Today's Google events are cached when the panel loads today and on the reminder sync alarms; local events are read from storage. One alarm (`next_event_badge`) wakes it only when the badge next changes. Setting `showNextEventBadge` (on by default)
+- `next-event-badge-service.js`: The toolbar icon's countdown to the next event ("15分" / "15m", red from 5 minutes, "今" / "now" for 5 minutes after the start), in the service worker so it works with the panel closed. Counts the primary Google calendar only (other calendars shown in the panel are left out), fetched when the panel loads today (at most once a minute) and on the reminder sync alarms; local events are read from storage. One alarm (`next_event_badge`) wakes it only when the badge next changes. Setting `showNextEventBadge` (on by default)
 
 ### Utilities (`src/lib/`)
 Shared functions and framework components. General helpers sit at the top level; the rest are grouped by area:

@@ -2070,7 +2070,7 @@
     "description": "Setting: show the time until the next event as a badge on the toolbar icon"
   },
   "nextEventBadgeHelp": {
-    "message": "From an hour before, like “15m”. Works with the side panel closed.",
+    "message": "Your primary calendar and local events, from an hour before, like “15m”. Works with the side panel closed.",
     "description": "Hint for the next event badge setting"
   },
   "joinButtonLabel": {
