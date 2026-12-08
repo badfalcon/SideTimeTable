@@ -43,6 +43,36 @@ export function validateGroupName(name, calendarGroups, editingGroup = null) {
     return taken ? 'duplicate' : null;
 }
 
+/**
+ * The groups with one moved to a new position (the others keep their order).
+ * @param {Array} calendarGroups
+ * @param {string} groupId - The group to move
+ * @param {number} toIndex - Its position afterwards (clamped to the list)
+ * @returns {Array|null} A new array, or null when nothing would change
+ */
+export function moveGroup(calendarGroups, groupId, toIndex) {
+    const fromIndex = calendarGroups.findIndex(g => g.id === groupId);
+    if (fromIndex === -1 || !Number.isFinite(toIndex)) return null;
+    const target = Math.max(0, Math.min(calendarGroups.length - 1, Math.trunc(toIndex)));
+    if (target === fromIndex) return null;
+    const next = [...calendarGroups];
+    const [moved] = next.splice(fromIndex, 1);
+    next.splice(target, 0, moved);
+    return next;
+}
+
+/**
+ * The position a dragged group ends up at when dropped before or after another.
+ * @param {number} fromIndex - The dragged group's position now
+ * @param {number} targetIndex - The group it is dropped on
+ * @param {boolean} after - Dropped below that group's middle
+ * @returns {number} Its position afterwards (fromIndex when it would not move)
+ */
+export function groupDropIndex(fromIndex, targetIndex, after) {
+    const toIndex = after ? targetIndex + 1 : targetIndex;
+    return fromIndex < toIndex ? toIndex - 1 : toIndex;
+}
+
 export class CalendarGroupManager {
     /**
      * @param {Object} options
@@ -444,12 +474,11 @@ export class CalendarGroupManager {
     }
 
     /**
-     * Handle deleting a group
+     * Delete a group (the card has already asked, in the list)
+     * @returns {Promise<boolean>} true if the deletion was saved
      */
     async handleDeleteGroup(groupId, calendarGroups) {
-        const confirmMsg = window.getLocalizedMessage('deleteGroupConfirm')
-            || 'Delete this group? Calendars will be moved to Ungrouped.';
-        if (!confirm(confirmMsg)) return;
+        if (!calendarGroups.some(g => g.id === groupId)) return false;
 
         const previousGroups = [...calendarGroups];
         const nextGroups = calendarGroups.filter(g => g.id !== groupId);
@@ -458,11 +487,47 @@ export class CalendarGroupManager {
         try {
             await saveCalendarGroups(nextGroups);
             this._onGroupsChanged();
+            return true;
         } catch (error) {
             this._setCalendarGroups(previousGroups);
             this._onGroupsChanged();
             logError('Delete group', error);
             this._reportSaveError();
+            return false;
+        }
+    }
+
+    /**
+     * Move a group to a new position and save the order (the side panel's
+     * calendar filter lists groups in the same order).
+     * @param {string} groupId
+     * @param {number} toIndex - Its position afterwards
+     * @param {Array} calendarGroups - Current calendar groups
+     * @returns {Promise<boolean>} true if the new order was saved
+     */
+    async handleMoveGroup(groupId, toIndex, calendarGroups) {
+        const nextGroups = moveGroup(calendarGroups, groupId, toIndex);
+        if (!nextGroups) return false;
+
+        this.closePopover({ refresh: false });
+        // A pending fold save would write the old order; this save carries the
+        // same group objects, so their fold state goes with it
+        if (this._collapseSaveTimer) {
+            clearTimeout(this._collapseSaveTimer);
+            this._collapseSaveTimer = null;
+        }
+        this._setCalendarGroups(nextGroups);
+        this._onGroupsChanged();
+
+        try {
+            await saveCalendarGroups(nextGroups);
+            return true;
+        } catch (error) {
+            this._setCalendarGroups(calendarGroups);
+            this._onGroupsChanged();
+            logError('Move group', error);
+            this._reportSaveError();
+            return false;
         }
     }
 

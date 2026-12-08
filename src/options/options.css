@@ -717,7 +717,8 @@ body {
 .calendar-list {
     max-height: 420px;
     overflow-y: auto;
-    padding: 4px 8px 10px;
+    /* The left side leaves room for the groups' move handles */
+    padding: 4px 8px 10px 18px;
     scrollbar-width: thin;
 }
 
@@ -745,6 +746,76 @@ body {
 .calendar-group-header:focus-visible {
     outline: 2px solid var(--settings-accent);
     outline-offset: -2px;
+}
+
+/* Reordering: the whole header drags; the handle, in the gutter left of
+   the chevron, shows on hover and moves the group with the arrow keys */
+.calendar-group-section {
+    position: relative;
+}
+
+.calendar-group-header.is-reorderable {
+    position: relative;
+}
+
+.group-drag-handle {
+    position: absolute;
+    top: 50%;
+    left: -16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--side-calendar-radius-sm);
+    background: transparent;
+    color: var(--settings-text-muted);
+    font-size: 11px;
+    cursor: grab;
+    opacity: 0;
+    transform: translateY(-50%);
+    transition: opacity 0.15s;
+}
+
+.calendar-group-header:hover .group-drag-handle,
+.group-drag-handle:focus-visible {
+    opacity: 1;
+}
+
+.group-drag-handle:hover {
+    color: var(--settings-text-secondary);
+}
+
+.group-drag-handle:focus-visible {
+    outline: 2px solid var(--settings-accent);
+    outline-offset: 0;
+}
+
+.calendar-group-section.is-dragging {
+    opacity: 0.45;
+}
+
+/* Where a dragged group will land */
+.calendar-group-section.is-drop-before::before,
+.calendar-group-section.is-drop-after::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--settings-accent);
+    pointer-events: none;
+}
+
+.calendar-group-section.is-drop-before::before {
+    top: -4px;
+}
+
+.calendar-group-section.is-drop-after::after {
+    bottom: -4px;
 }
 
 .calendar-group-header .group-collapse-icon {
@@ -798,6 +869,55 @@ body {
     width: 28px;
     height: 28px;
     font-size: 12px;
+}
+
+/* "Delete this group?" under the header, in place of the browser's dialog */
+.calendar-group-delete-confirm {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    margin: 4px 0 6px;
+    padding: 10px 12px;
+    border-radius: var(--side-calendar-radius-md);
+    background: var(--settings-danger-tint);
+}
+
+.calendar-group-delete-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    color: var(--settings-danger);
+    font-size: var(--side-calendar-font-small);
+    line-height: 1.5;
+}
+
+.calendar-group-delete-message > i {
+    margin-top: 3px;
+}
+
+.calendar-group-delete-actions {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.calendar-group-delete-actions .settings-btn.is-danger {
+    border-color: var(--settings-danger);
+    background: var(--settings-danger);
+    color: var(--settings-on-danger);
+}
+
+.calendar-group-delete-actions .settings-btn.is-danger:hover {
+    background: color-mix(in srgb, var(--settings-danger) 88%, var(--settings-text));
+}
+
+/* The header keeps its buttons showing while its question is open */
+.calendar-group-section.is-confirming-delete .group-actions {
+    opacity: 1;
 }
 
 .calendar-group-body.collapsed {
