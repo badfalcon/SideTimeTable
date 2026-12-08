@@ -34,7 +34,7 @@ import { consumePendingEventFocus } from '../lib/event-focus.js';
 import { AlarmManager } from '../lib/alarm-manager.js';
 import { ThemeService } from '../services/theme-service.js';
 import { OnboardingService } from '../services/onboarding-service.js';
-import { isSameDay, parseDateString } from '../lib/time-utils.js';
+import { buildRfc3339DateTime, isSameDay, parseDateString } from '../lib/time-utils.js';
 import { loadSettings, loadSelectedCalendars } from '../lib/storage/settings-storage.js';
 import { migrateEventDataToLocal } from '../lib/storage/event-storage.js';
 import { cleanupObsoleteStorageKeys } from '../lib/storage/storage-cleanup.js';
@@ -231,6 +231,7 @@ class SidePanelUIController {
         this.timelineComponent = new TimelineComponent({
             showCurrentTimeLine: true,
             onDragCreate: (startTime, endTime) => this._handleAddLocalEvent(startTime, endTime),
+            onEventMove: (target, times) => this._handleMoveEvent(target, times),
             onCalendarChange: (changeInfo) => this._handleCalendarToggle(changeInfo),
             // The calendar filter lives in the header, beside settings
             getFilterMount: () => this.headerComponent.getFilterSlot(),
@@ -839,6 +840,45 @@ class SidePanelUIController {
         } catch (error) {
             console.error('Local event save error:', error);
             this.alertModal.showError(window.getLocalizedMessage('localEventSaveFailed'), null, { detail: error.message });
+        }
+    }
+
+    /**
+     * An event block was dragged to a new time or length. Saves just the
+     * start and end; the block snaps back if saving fails.
+     * @param {{kind: 'local'|'google', event: Object}} target
+     * @param {{startTime: string, endTime: string}} times - "HH:MM"
+     * @returns {Promise<boolean>}
+     * @private
+     */
+    async _handleMoveEvent({ kind, event }, { startTime, endTime }) {
+        if (kind === 'google') {
+            const date = new Date(event.start.dateTime);
+            const patch = {
+                start: { dateTime: buildRfc3339DateTime(date, startTime) },
+                end: { dateTime: buildRfc3339DateTime(date, endTime) }
+            };
+            const ok = await this._handleUpdateGoogleEvent(event.calendarId, event.id, patch);
+            if (!ok) {
+                this.alertModal.showError(window.getLocalizedMessage('googleEventUpdateFailed'));
+            }
+            return ok;
+        }
+
+        try {
+            await this.localEventService.updateEvent(
+                { ...event, startTime, endTime, recurrence: null },
+                event,
+                this.dateNavService.getDate()
+            );
+            await this.localEventManager.loadLocalEvents(this.dateNavService.getDate());
+            await this._syncRemindersIfNeeded();
+            this.eventLayoutManager?.calculateLayout();
+            return true;
+        } catch (error) {
+            console.error('Local event move error:', error);
+            this.alertModal.showError(window.getLocalizedMessage('localEventSaveFailed'), null, { detail: error.message });
+            return false;
         }
     }
 

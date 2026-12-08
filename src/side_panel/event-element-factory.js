@@ -65,16 +65,24 @@ export function onClickOnly(el, handler, threshold = 5) {
  * @param {string} baseClasses - Base CSS classes (e.g., 'event google-event')
  */
 export function applyDurationBasedStyling(eventDiv, duration, baseClasses) {
+    eventDiv.className = baseClasses;
+    applyEventHeight(eventDiv, duration);
+}
+
+/**
+ * Size a block for a duration without touching its other classes (lane
+ * density, calendar colour): the height, the event-micro / event-compact
+ * padding class, and how many lines of text fit. Used on render and while a
+ * block is dragged to a new length.
+ * @param {HTMLElement} eventDiv - The event element
+ * @param {number} duration - Duration in minutes
+ */
+export function applyEventHeight(eventDiv, duration) {
     eventDiv.style.height = `${Math.max(duration, EVENT_STYLING.HEIGHT.MIN_HEIGHT)}px`;
 
-    let sizeClass = '';
-    if (duration <= EVENT_STYLING.DURATION_THRESHOLDS.MICRO) {
-        sizeClass = EVENT_STYLING.CSS_CLASSES.MICRO;
-    } else if (duration <= EVENT_STYLING.DURATION_THRESHOLDS.COMPACT) {
-        sizeClass = EVENT_STYLING.CSS_CLASSES.COMPACT;
-    }
-
-    eventDiv.className = `${baseClasses} ${sizeClass}`.trim();
+    eventDiv.classList.toggle(EVENT_STYLING.CSS_CLASSES.MICRO, duration <= EVENT_STYLING.DURATION_THRESHOLDS.MICRO);
+    eventDiv.classList.toggle(EVENT_STYLING.CSS_CLASSES.COMPACT,
+        duration > EVENT_STYLING.DURATION_THRESHOLDS.MICRO && duration <= EVENT_STYLING.DURATION_THRESHOLDS.COMPACT);
 
     // How many lines of text fit: title, then time, then place. A block of
     // one line shows the title and start time side by side instead.

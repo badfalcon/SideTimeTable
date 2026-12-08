@@ -331,6 +331,8 @@ export class GoogleEventManager {
             useGoogleCalendarColors: this.useGoogleCalendarColors,
             currentTargetDate: this._currentTargetDate,
             maxWidth: this.eventLayoutManager ? this.eventLayoutManager.maxWidth : undefined,
+            // Demo events are never on a writable calendar; say so anyway
+            draggable: !isDemoMode(),
             onEventClick: (event) => {
                 const controller = window.sidePanelController;
                 if (controller && controller.googleEventModal) {
@@ -457,7 +459,9 @@ export class LocalEventManager {
         const renderConfig = {
             currentTargetDate: this.currentTargetDate,
             maxWidth: this.eventLayoutManager ? this.eventLayoutManager.maxWidth : undefined,
-            onEventClick: this.onEventClick
+            onEventClick: this.onEventClick,
+            // Demo events are redrawn from fixed data, so a move would not stick
+            draggable: !isDemoMode()
         };
 
         // Get events from appropriate source
