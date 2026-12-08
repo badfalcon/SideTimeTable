@@ -30,7 +30,6 @@
 - [ ] 英語で予定が4列以上重なる 320px 幅では、1列が約60pxになり長い単語が途中で折り返る。`hyphens: auto` を指定済みだが、効くかは Chrome のハイフネーション辞書しだい（ヘッドレスの Linux Chromium では効かないことを確認）。重なりが多いときの表示方式（重ねて表示・「+2」表示など）の検討。
 - [ ] 日本語の文節折り返し（`word-break: auto-phrase`）はヘッドレスの Chromium では効かず、検証環境では「割り込/み禁止」のように切れる。通常の Chrome での見え方を実機で確認すること。
 - [ ] ヘッダー（日付ラベルとそのカレンダー）、「今日に戻る」ボタンの表示と位置追従、`markPastEvents()`、予定ブロックの行数計算（`--event-lines`）、メモの畳んだバー（高さ・スペーサー・`aria-expanded`）の DOM テスト: jsdom 基盤が前提。実拡張では Playwright の手元スクリプトで確認済み（2026-09、ja/en-320/ダーク）。
-- [ ] デモデータのカレンダーグループ名（`Team Members` / `Shared Calendars` など、`_DEMO_CALENDAR_GROUPS`）が日本語表示でも英語のまま。カレンダー名と同じく `L(locale, en, ja)` で訳す。
 
 ## テスト
 
@@ -39,11 +38,13 @@
 - [ ] 日付欄・カレンダー（`createDateField()` / `createDateCalendar()`）の DOM テスト: 開閉（クリック・↓・Escape はダイアログを閉じない・Tab・外側クリック・スクロール）、矢印・PageUp/Down（Shift で1年）・Enter での選択、`min` より前の日が選べないこと、入力の確定と不正な入力で元の日付に戻ること、変更の通知が1回だけなこと、ヘッダーでの Escape 後のフォーカス戻り。読み取り・書式・月の並びは `tests/lib/date-field.test.js` でカバー済み、操作は実拡張で確認済み（2026-10、Chrome 米国英語/日本語 × 拡張 ja/en × ライト/ダーク × 384/320px）。jsdom 基盤が前提。
 - [ ] 初期設定・チュートリアルの document レベルの Escape ハンドラの DOM テスト（表示していないときの Escape で `_finish()` が走らないこと）。`_isActive()` 単体は `tests/side_panel/onboarding-overlays.test.js` でカバー済み。jsdom 基盤が前提。
 - [ ] 予定モーダルの多言語レイアウト監査の自動化: 実拡張を Playwright で開き、各ステート（ローカル / 毎週 / Google＋詳細 / 不在 / メインなし / エラー / 編集）ではみ出し・折り返し・select の切れを検出する検査を ja / en / 疑似翻訳（+40%）× パネル幅 384 / 320px で回した（2026-09 実施、手元スクリプト）。詳細・Google 編集・削除確認・出欠・繰り返し削除も同様にライト/ダーク込みで確認済み。`scripts/` に取り込んで `npm run` 化するか、jsdom では再現できないため Playwright 前提の別枠テストとして整備する。
+- [ ] 予定ブロックの参加ボタン（`createJoinButton()` / `markJoinSoon()`、`GoogleEventRenderer._addJoinButton()`）の DOM テスト: クリックがダイアログを開かないこと（伝播を止める）、新しいタブで開く属性、`is-join-soon` の付け外し、不在予定には付かないこと。純関数 `isJoinSoon()` は `tests/side_panel/join-button.test.js` でカバー済み、実拡張では Playwright の手元スクリプトで確認済み（2026-12、ja/en × ライト/ダーク × 384/320px）。jsdom 基盤が前提。
+- [ ] `background.js` の次の予定バッジの結線（`getEvents` 応答時のキャッシュ、storage.onChanged での再計算、`next_event_badge` アラーム）のテスト。`NextEventBadgeService` 単体は `tests/services/next-event-badge-service.test.js` でカバー済み、実拡張の SW でバッジ・ツールチップ・設定オフを確認済み（2026-12）。
 - [ ] `_showAuthExpiredBanner()` のDOMテスト（jsdom環境が必要）
 - [ ] `checkGoogleAuthStatus()` の設定ページ分岐テスト（コンポーネントモックが必要）
 - [ ] `buildCalendarErrorResponse()` のテスト（background.js からの export が必要）
 - [ ] `utils.js` カバレッジ向上（現在40%）— `generateTimeList`、`reloadSidePanel` のテスト追加
-- [ ] `google-calendar-client.js` カバレッジ向上（現在30%）— `getCalendarList`、`getCalendarEvents`、`getPrimaryCalendarEvents` のテスト追加（fetch モックが複雑）
+- [ ] `google-calendar-client.js` カバレッジ向上 — `getCalendarEvents`、`getPrimaryCalendarEvents` のテスト追加（fetch モックが複雑。`getCalendarList` はテスト済み）
 - [ ] `side_panel/current-time-line-manager.js` のテスト（DOM操作が多く jsdom 環境が必要）
 - [ ] `demo-data.js`（実体）のテスト（スタブ版はカバー済み、実体はDOM依存あり）
 - [ ] UIコンポーネント（options/、side_panel/components/）のテスト（DOM・コンポーネントライフサイクルのモックが必要）
@@ -52,12 +53,12 @@
 
 ## ビルド・パッケージング
 
-- [ ] `prepare-release.js` が `package-lock.json` のバージョンを更新しないため、`npm install` するたびに lockfile が差分として出る（現在 lockfile は 1.10.2、`package.json` は 1.11.0）。`validate-version.js` のチェック対象にも含まれていない。
+- [ ] `prepare-release.js` が `package-lock.json` のバージョンを更新しないため、`npm install` するたびに lockfile が差分として出る（2026-12 時点で lockfile は 2.0.0、`package.json` は 2.1.0）。`validate-version.js` のチェック対象にも含まれていない。
 - [ ] `npm run lint` の対象が `src/` のみで `scripts/` が未チェック — ビルド/告知系スクリプトが増えたので lint 対象に含めるか検討（Node 向けの globals 設定が必要）
 
 ## リファクタリング（既存コード）
 
-- [ ] `localize.js` が `window` グローバルに関数を export している — ES6 module の `export` に移行して明示的な `import` に統一（34ファイルが `window.getLocalizedMessage()` を使用中）
+- [ ] `localize.js` が `window` グローバルに関数を export している — ES6 module の `export` に移行して明示的な `import` に統一（2026-12 時点で24ファイルが `window.getLocalizedMessage()` を使用中。以前の34ファイルから減った）
 
 ## 将来対応（機能）
 

@@ -2044,5 +2044,41 @@
   "oooPrimaryOnly": {
     "message": "Out-of-office events can only be created on your primary calendar. Show it in the calendar filter first.",
     "description": "Shown when out-of-office cannot be created because the primary calendar is not displayed"
+  },
+  "joinCallShort": {
+    "message": "Join",
+    "description": "Short label of the join button on an event block with a video call"
+  },
+  "nextEventBadgeMinutes": {
+    "message": "$1m",
+    "description": "Toolbar icon badge: minutes until the next event ($1 = minutes). Keep it to about 4 characters"
+  },
+  "nextEventBadgeNow": {
+    "message": "now",
+    "description": "Toolbar icon badge: the next event has just started. Keep it to about 4 characters"
+  },
+  "nextEventTooltip": {
+    "message": "Next: $1 (in $2 min)",
+    "description": "Toolbar icon tooltip ($1 = event title, $2 = minutes until it starts)"
+  },
+  "nextEventTooltipNow": {
+    "message": "Started: $1",
+    "description": "Toolbar icon tooltip when the event has just started ($1 = event title)"
+  },
+  "nextEventBadgeLabel": {
+    "message": "Count down to the next event on the toolbar icon",
+    "description": "Setting: show the time until the next event as a badge on the toolbar icon"
+  },
+  "nextEventBadgeHelp": {
+    "message": "From an hour before, like “15m”. Works with the side panel closed.",
+    "description": "Hint for the next event badge setting"
+  },
+  "joinButtonLabel": {
+    "message": "Join button on events with a video call",
+    "description": "Setting: show the Join button on event blocks that have a video call"
+  },
+  "joinButtonHelp": {
+    "message": "Opens Meet, Zoom, Teams or Webex in one click from the timeline.",
+    "description": "Hint for the join button setting"
   }
 }

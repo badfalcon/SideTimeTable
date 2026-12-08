@@ -5,6 +5,8 @@ import {
     extractMeetUrl,
     extractVideoUrl,
     selectNotificationUrl,
+    extractConferenceUrl,
+    conferenceLinkLabel,
 } from '../../../src/lib/google/conference-url-utils.js';
 
 describe('extractMeetUrl', () => {
@@ -159,5 +161,35 @@ describe('selectNotificationUrl', () => {
     test('returns null for null/undefined input', () => {
         expect(selectNotificationUrl(null)).toBeNull();
         expect(selectNotificationUrl(undefined)).toBeNull();
+    });
+});
+
+describe('extractConferenceUrl', () => {
+    test('a Zoom link in the description wins over the Meet link', () => {
+        const event = {
+            hangoutLink: 'https://meet.google.com/abc-defg-hij',
+            description: 'Join: https://us02web.zoom.us/j/123456789'
+        };
+        expect(extractConferenceUrl(event)).toEqual({ url: 'https://us02web.zoom.us/j/123456789', type: 'video' });
+    });
+
+    test('Meet only', () => {
+        expect(extractConferenceUrl({ hangoutLink: 'https://meet.google.com/abc-defg-hij' }))
+            .toEqual({ url: 'https://meet.google.com/abc-defg-hij', type: 'meet' });
+    });
+
+    test('no call → null', () => {
+        expect(extractConferenceUrl({ summary: 'Lunch' })).toBeNull();
+    });
+});
+
+describe('conferenceLinkLabel', () => {
+    test('the Meet code, or the host name without www', () => {
+        expect(conferenceLinkLabel('https://meet.google.com/abc-defg-hij?authuser=0')).toBe('abc-defg-hij');
+        expect(conferenceLinkLabel('https://www.webex.com/meet/x')).toBe('webex.com');
+    });
+
+    test('not a URL → empty', () => {
+        expect(conferenceLinkLabel('nope')).toBe('');
     });
 });

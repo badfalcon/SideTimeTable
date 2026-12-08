@@ -93,6 +93,7 @@ export class GoogleEventManager {
         if (isDemoMode()) {
             const settings = await loadSettings();
             this.useGoogleCalendarColors = settings.useGoogleCalendarColors !== false;
+        this.showJoinButton = settings.showJoinButton !== false;
             this._currentTargetDate = targetDate || new Date();
             return this._processDemoEvents();
         }
@@ -100,6 +101,7 @@ export class GoogleEventManager {
         const settings = await loadSettings();
         const isGoogleIntegrated = settings.googleIntegrated === true;
         this.useGoogleCalendarColors = settings.useGoogleCalendarColors !== false;
+        this.showJoinButton = settings.showJoinButton !== false;
 
         if (!isGoogleIntegrated || this._authExpiredKnown) {
             return Promise.resolve();
@@ -251,6 +253,7 @@ export class GoogleEventManager {
 
         const settings = await loadSettings();
         this.useGoogleCalendarColors = settings.useGoogleCalendarColors !== false;
+        this.showJoinButton = settings.showJoinButton !== false;
         const isGoogleIntegrated = settings.googleIntegrated === true;
         if (!isGoogleIntegrated) return;
 
@@ -329,6 +332,7 @@ export class GoogleEventManager {
 
         const renderConfig = {
             useGoogleCalendarColors: this.useGoogleCalendarColors,
+            showJoinButton: this.showJoinButton !== false,
             currentTargetDate: this._currentTargetDate,
             maxWidth: this.eventLayoutManager ? this.eventLayoutManager.maxWidth : undefined,
             // Demo events are never on a writable calendar; say so anyway

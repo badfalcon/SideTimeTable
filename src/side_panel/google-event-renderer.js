@@ -14,6 +14,10 @@ import {
 } from './event-element-factory.js';
 import { makeEventDraggable } from './event-drag-controller.js';
 import { isEditableGoogleEvent } from '../lib/google/google-event-utils.js';
+import { extractConferenceUrl } from '../lib/google/conference-url-utils.js';
+import { getCurrentTime } from '../lib/demo-data.js';
+import { isSameDay } from '../lib/time-utils.js';
+import { createJoinButton, isJoinSoon } from './join-button.js';
 
 export class GoogleEventRenderer {
 
@@ -100,6 +104,7 @@ export class GoogleEventRenderer {
      * @param {number} config.maxWidth - Maximum width for the event element
      * @param {Function} [config.onEventClick] - Callback when event is clicked
      * @param {boolean} [config.draggable] - Let an editable event be moved / resized by dragging
+     * @param {boolean} [config.showJoinButton=true] - Whether to add the join button
      * @returns {Promise<{element: HTMLElement, startTime: Date, endTime: Date}>}
      */
     async createTimedEventElement(event, options = {}, config = {}) {
@@ -169,7 +174,37 @@ export class GoogleEventRenderer {
             });
         }
 
+        // A video call is one click away from the block
+        if (!options.isOutOfOffice && config.showJoinButton !== false) {
+            this._addJoinButton(eventDiv, event, title, startDate, endDate, config.currentTargetDate);
+        }
+
         return { element: eventDiv, startTime: startDate, endTime: endDate };
+    }
+
+    /**
+     * Put the join button on a block whose event has a video call.
+     * @param {HTMLElement} eventDiv
+     * @param {Object} event
+     * @param {string} title
+     * @param {Date} startDate
+     * @param {Date} endDate
+     * @param {Date|null} displayDate - The day the timeline shows
+     * @private
+     */
+    _addJoinButton(eventDiv, event, title, startDate, endDate, displayDate) {
+        const conference = extractConferenceUrl(event);
+        if (!conference) return;
+
+        eventDiv.classList.add('has-join');
+        eventDiv.dataset.startMs = String(startDate.getTime());
+        eventDiv.appendChild(createJoinButton({ url: conference.url, type: conference.type, eventTitle: title }));
+
+        const now = getCurrentTime();
+        if (isSameDay(displayDate || startDate, now)
+            && isJoinSoon(startDate.getTime(), endDate.getTime(), now.getTime())) {
+            eventDiv.classList.add('is-join-soon');
+        }
     }
 
     /**
