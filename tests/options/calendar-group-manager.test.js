@@ -9,6 +9,7 @@
  * 5. A failed save tells the person (in the modal, or via onSaveError outside it)
  * 6. The assign popover stays open while groups are checked; the list is
  *    redrawn once, when it closes
+ * 7. Moving a group saves the new order, and a failed save puts the old one back
  *
  * The modal DOM is stubbed out (`_buildGroupModal`) so these tests exercise
  * the state wiring — which array the submit handler mutates — without needing
@@ -18,7 +19,9 @@
 import {
     CalendarGroupManager,
     normalizeGroupName,
-    validateGroupName
+    validateGroupName,
+    moveGroup,
+    groupDropIndex
 } from '../../src/options/components/calendar/calendar-group-manager.js';
 import { loadCalendarGroups } from '../../src/lib/storage/settings-storage.js';
 
@@ -449,13 +452,10 @@ describe('CalendarGroupManager', () => {
             const calendarGroups = [
                 { id: 'group_1', name: 'Team', calendarIds: [], collapsed: false }
             ];
-            global.confirm = jest.fn(() => true);
-
-            await manager.handleDeleteGroup('group_1', calendarGroups);
+            expect(await manager.handleDeleteGroup('group_1', calendarGroups)).toBe(false);
 
             expect(callbacks.setCalendarGroups).toHaveBeenLastCalledWith(calendarGroups);
             expect(callbacks.onSaveError).toHaveBeenCalled();
-            delete global.confirm;
         });
 
         it('reports a failed group toggle and restores the selection', async () => {
@@ -469,6 +469,105 @@ describe('CalendarGroupManager', () => {
             expect(callbacks.setSelectedCalendarIds).toHaveBeenLastCalledWith(['primary@example.com']);
             expect(callbacks.onSaveError).toHaveBeenCalled();
         });
+    });
+
+    describe('handleMoveGroup', () => {
+        const makeGroups = () => [
+            { id: 'a', name: 'A', calendarIds: [], collapsed: false },
+            { id: 'b', name: 'B', calendarIds: [], collapsed: true },
+            { id: 'c', name: 'C', calendarIds: [], collapsed: false }
+        ];
+
+        it('saves the new order and redraws', async () => {
+            const calendarGroups = makeGroups();
+            const saved = await manager.handleMoveGroup('c', 0, calendarGroups);
+
+            expect(saved).toBe(true);
+            expect(callbacks.setCalendarGroups.mock.calls[0][0].map(g => g.id)).toEqual(['c', 'a', 'b']);
+            expect(callbacks.onGroupsChanged).toHaveBeenCalledTimes(1);
+            expect((await loadCalendarGroups()).map(g => g.id)).toEqual(['c', 'a', 'b']);
+            // Each group keeps its own state
+            expect((await loadCalendarGroups()).find(g => g.id === 'b').collapsed).toBe(true);
+        });
+
+        it('does nothing when the group is already there', async () => {
+            const setSpy = jest.spyOn(chrome.storage.sync, 'set');
+            expect(await manager.handleMoveGroup('a', 0, makeGroups())).toBe(false);
+            expect(await manager.handleMoveGroup('missing', 1, makeGroups())).toBe(false);
+            expect(setSpy).not.toHaveBeenCalled();
+            expect(callbacks.onGroupsChanged).not.toHaveBeenCalled();
+            setSpy.mockRestore();
+        });
+
+        it('puts the old order back when the save fails', async () => {
+            const calendarGroups = makeGroups();
+            const errorSpy = jest.spyOn(console, 'error').mockImplementation();
+            const setSpy = jest.spyOn(chrome.storage.sync, 'set');
+            setSpy.mockImplementationOnce(() => { throw new Error('quota'); });
+
+            const saved = await manager.handleMoveGroup('a', 2, calendarGroups);
+
+            expect(saved).toBe(false);
+            expect(callbacks.setCalendarGroups).toHaveBeenLastCalledWith(calendarGroups);
+            expect(calendarGroups.map(g => g.id)).toEqual(['a', 'b', 'c']);
+            expect(callbacks.onSaveError).toHaveBeenCalled();
+            setSpy.mockRestore();
+            errorSpy.mockRestore();
+        });
+
+        it('cancels a pending fold save so it cannot write the old order', async () => {
+            jest.useFakeTimers();
+            try {
+                const calendarGroups = makeGroups();
+                manager._debouncedSaveGroups(calendarGroups);
+                await manager.handleMoveGroup('c', 0, calendarGroups);
+                jest.advanceTimersByTime(2000);
+                await Promise.resolve();
+                expect((await loadCalendarGroups()).map(g => g.id)).toEqual(['c', 'a', 'b']);
+            } finally {
+                jest.useRealTimers();
+            }
+        });
+    });
+});
+
+describe('moveGroup', () => {
+    const groups = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
+    const ids = (list) => list.map(g => g.id);
+
+    it('moves a group up or down without touching the input', () => {
+        expect(ids(moveGroup(groups, 'c', 0))).toEqual(['c', 'a', 'b', 'd']);
+        expect(ids(moveGroup(groups, 'a', 2))).toEqual(['b', 'c', 'a', 'd']);
+        expect(ids(groups)).toEqual(['a', 'b', 'c', 'd']);
+    });
+
+    it('clamps the position to the list', () => {
+        expect(ids(moveGroup(groups, 'b', -1))).toEqual(['b', 'a', 'c', 'd']);
+        expect(ids(moveGroup(groups, 'b', 99))).toEqual(['a', 'c', 'd', 'b']);
+    });
+
+    it('returns null when nothing would change', () => {
+        expect(moveGroup(groups, 'a', 0)).toBeNull();
+        expect(moveGroup(groups, 'd', 10)).toBeNull();
+        expect(moveGroup(groups, 'x', 1)).toBeNull();
+        expect(moveGroup(groups, 'a', NaN)).toBeNull();
+    });
+});
+
+describe('groupDropIndex', () => {
+    it('places the group before or after the one it is dropped on', () => {
+        // a b c d: drag d onto a's top half -> position 0; a onto d's bottom half -> 3
+        expect(groupDropIndex(3, 0, false)).toBe(0);
+        expect(groupDropIndex(0, 3, true)).toBe(3);
+        // a onto c's top half lands between b and c
+        expect(groupDropIndex(0, 2, false)).toBe(1);
+    });
+
+    it('stays put when dropped on itself or right beside its place', () => {
+        expect(groupDropIndex(1, 1, false)).toBe(1);
+        expect(groupDropIndex(1, 1, true)).toBe(1);
+        expect(groupDropIndex(1, 0, true)).toBe(1);
+        expect(groupDropIndex(1, 2, false)).toBe(1);
     });
 });
 

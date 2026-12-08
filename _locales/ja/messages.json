@@ -1873,6 +1873,18 @@
     "message": "グループを削除",
     "description": "カレンダーグループを削除するツールチップ"
   },
+  "reorderGroupLabel": {
+    "message": "「$1」を移動",
+    "description": "カレンダーグループの移動ハンドルの読み上げ名。$1 はグループ名"
+  },
+  "reorderGroupHint": {
+    "message": "ドラッグするか、上下の矢印キーで並べ替え",
+    "description": "カレンダーグループの移動ハンドルのツールチップと読み上げの説明"
+  },
+  "groupMovedAnnouncement": {
+    "message": "「$1」を$3件中$2番目に移動しました",
+    "description": "カレンダーグループを移動したあとの読み上げ。$1 グループ名、$2 移動先の位置、$3 グループ数"
+  },
   "assignToGroups": {
     "message": "グループに追加",
     "description": "カレンダーをグループに割り当てるツールチップ"

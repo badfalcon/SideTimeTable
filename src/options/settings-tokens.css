@@ -27,6 +27,7 @@
     --settings-on-accent: #ffffff;
     --settings-danger: #b3261e;
     --settings-danger-tint: #f9e9e8;
+    --settings-on-danger: #ffffff;        /* text on a danger fill */
     --settings-success: #1e7e34;
     --settings-success-tint: #e7f4ea;
     --settings-switch-off: #c9cfd6;
@@ -73,6 +74,7 @@
     --settings-on-accent: #0f1b2e;
     --settings-danger: #ef9a9a;
     --settings-danger-tint: #3b2a35;
+    --settings-on-danger: #2a1215;
     --settings-success: #81c995;
     --settings-success-tint: #1f3326;
     --settings-switch-off: #565666;
