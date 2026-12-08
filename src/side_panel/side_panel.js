@@ -42,6 +42,7 @@ import { sendMessage } from '../lib/chrome-messaging.js';
 import { setDemoMode, isDemoMode } from '../lib/demo-data.js';
 import { filterWritableCalendars } from '../lib/google/google-event-utils.js';
 import { refreshDisplayPrefs } from '../lib/i18n/display-prefs.js';
+import { installKeyboardShortcuts, SHORTCUT_ACTIONS } from './keyboard-shortcuts.js';
 
 // The reload message listener
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
@@ -312,8 +313,53 @@ class SidePanelUIController {
             await window.localizeHtmlPageWithLang();
         }
 
+        this._setupKeyboardShortcuts();
+
         // Reinitialize the managers after component initialization
         await this._reinitializeManagers();
+    }
+
+    /**
+     * ← / → previous / next day, T today, N new event. They go through the
+     * header's buttons, so they are off whenever those are disabled.
+     * @private
+     */
+    _setupKeyboardShortcuts() {
+        const header = this.headerComponent;
+        this._removeKeyboardShortcuts = installKeyboardShortcuts({
+            handlers: {
+                [SHORTCUT_ACTIONS.PREV_DAY]: () => header.prevDateButton?.click(),
+                [SHORTCUT_ACTIONS.NEXT_DAY]: () => header.nextDateButton?.click(),
+                [SHORTCUT_ACTIONS.TODAY]: () => {
+                    if (header.dateButton?.disabled || header.isToday()) return;
+                    header.setToday();
+                },
+                [SHORTCUT_ACTIONS.NEW_EVENT]: () => header.addEventButton?.click()
+            },
+            isBlocked: () => this._isKeyboardTaken()
+        });
+    }
+
+    /**
+     * Whether a dialog, popover, overlay or drag has the keyboard, so the
+     * panel's shortcuts stay quiet.
+     * @private
+     */
+    _isKeyboardTaken() {
+        const modals = [
+            this.localEventModal,
+            this.googleEventModal,
+            this.alertModal,
+            this.whatsNewModal,
+            this.reviewModal
+        ];
+        if (modals.some(modal => modal?.isVisible())) return true;
+        if (this.tutorialComponent?._isActive() || this.initialSetupComponent?._isActive()) return true;
+        if (this.timelineComponent?.calendarFilter?.isOpen) return true;
+        if (this.timelineComponent?.eventDragController?.isDragging()) return true;
+        // The header's month calendar, time lists, the "this event / all
+        // events" dialog
+        return !!document.querySelector(':popover-open, .delete-recurring-overlay');
     }
 
     /**
@@ -1108,6 +1154,9 @@ class SidePanelUIController {
             clearInterval(this.updateInterval);
             this.updateInterval = null;
         }
+
+        this._removeKeyboardShortcuts?.();
+        this._removeKeyboardShortcuts = null;
 
         this.eventLoadingService.destroy();
         this.eventFocusService.destroy();

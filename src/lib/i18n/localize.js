@@ -138,7 +138,10 @@ async function localizeWithLanguage(targetLang) {
             const msg = tag.replace(/__MSG_(\w+)__/g, (match, v1) => {
                 return messages[v1]?.message || chrome.i18n.getMessage(v1) || v1;
             });
-            if (msg !== tag) element.setAttribute('title', msg);
+            if (msg === tag) return;
+            // A keyboard shortcut stays after the label: "Previous day (←)"
+            const hint = element.getAttribute('data-shortcut-hint');
+            element.setAttribute('title', hint ? `${msg} (${hint})` : msg);
         });
         
     } catch (error) {

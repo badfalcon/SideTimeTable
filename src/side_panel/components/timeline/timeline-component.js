@@ -6,6 +6,7 @@ import { CurrentTimeLineManager } from '../../current-time-line-manager.js';
 import { getCurrentTime } from '../../../lib/demo-data.js';
 import { formatHourLabel, formatStartTime } from '../../../lib/time-utils.js';
 import { TimelineCalendarFilter } from './timeline-calendar-filter.js';
+import { markShortcut, SHORTCUT_ACTIONS } from '../../keyboard-shortcuts.js';
 import { EventDragController } from '../../event-drag-controller.js';
 import { markJoinSoon } from '../../join-button.js';
 
@@ -135,6 +136,10 @@ export class TimelineComponent extends Component {
         label.setAttribute('data-localize', '__MSG_backToToday__');
         label.textContent = window.getLocalizedMessage?.('backToToday') || 'Back to today';
         button.appendChild(label);
+        // Its key (T) in the tooltip
+        button.title = label.textContent;
+        button.setAttribute('data-localize-title', '__MSG_backToToday__');
+        markShortcut(button, SHORTCUT_ACTIONS.TODAY);
 
         this.addEventListener(button, 'click', () => this.onBackToToday?.());
         container.appendChild(button);

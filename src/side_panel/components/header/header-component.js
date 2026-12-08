@@ -4,6 +4,7 @@
 import { Component } from '../base/component.js';
 import { formatHeaderDate } from '../../../lib/time-utils.js';
 import { createDateCalendar, fromYmd, toYmd } from '../../../lib/ui/date-field.js';
+import { markShortcut, SHORTCUT_ACTIONS } from '../../keyboard-shortcuts.js';
 
 export class HeaderComponent extends Component {
     constructor(options = {}) {
@@ -137,6 +138,7 @@ export class HeaderComponent extends Component {
         // Add button: the one filled button in the header
         this.addEventButton = this._createIconButton('addLocalEventButton', 'fas fa-plus', 'addEvent', 'Add event');
         this.addEventButton.classList.add('header-add-btn');
+        markShortcut(this.addEventButton, SHORTCUT_ACTIONS.NEW_EVENT);
 
         // Sync button
         this.syncButton = this._createIconButton('syncReminderButton', 'fas fa-sync-alt', 'syncReminders', 'Sync reminders');
@@ -160,6 +162,7 @@ export class HeaderComponent extends Component {
         // The previous day button
         this.prevDateButton = this._createIconButton('prevDateButton', 'fas fa-chevron-left', 'previousDay', 'Previous day');
         this.prevDateButton.classList.add('header-nav-btn');
+        markShortcut(this.prevDateButton, SHORTCUT_ACTIONS.PREV_DAY);
 
         const dateWrap = document.createElement('div');
         dateWrap.className = 'header-date';
@@ -197,6 +200,7 @@ export class HeaderComponent extends Component {
         // The next day button
         this.nextDateButton = this._createIconButton('nextDateButton', 'fas fa-chevron-right', 'nextDay', 'Next day');
         this.nextDateButton.classList.add('header-nav-btn');
+        markShortcut(this.nextDateButton, SHORTCUT_ACTIONS.NEXT_DAY);
 
         container.appendChild(this.prevDateButton);
         container.appendChild(dateWrap);

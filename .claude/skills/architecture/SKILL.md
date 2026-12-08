@@ -36,6 +36,7 @@ Main UI displayed in Chrome's side panel:
   - `tutorial/tutorial-component.js`: Interactive tutorial for new users
   - `base/component.js`: Base component class with lifecycle management
 - `event-element-factory.js`: Factory for creating event DOM elements
+- `keyboard-shortcuts.js`: Single-key shortcuts — ← / → previous / next day, T today, N new event. Quiet in fields and editable content, with Ctrl / ⌘ / Alt, during IME composition, and while a dialog, popover, the calendar filter or a drag has the keyboard (`_isKeyboardTaken()` in `side_panel.js`); they press the header's buttons, so they are off when those are disabled. The keys show in the buttons' tooltips (`data-shortcut-hint`, kept by `localize.js`) and `aria-keyshortcuts`
 - `join-button.js`: The "Join" button on a Google event block with a video call (top right; filled from 10 minutes before the start until the end, `is-join-soon`, kept current by the timeline's per-minute tick; hidden once past). Setting `showJoinButton` (on by default, in the Reminders card)
 
 > Side-panel service modules (date navigation, event loading, local events,
