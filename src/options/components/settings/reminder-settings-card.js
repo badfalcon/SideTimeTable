@@ -20,12 +20,16 @@ export class ReminderSettingsCard extends CardComponent {
         this.googleReminderToggle = null;
         this.reminderMinutesSelect = null;
         this.syncIntervalSelect = null;
+        this.nextEventBadgeToggle = null;
+        this.joinButtonToggle = null;
 
         // Current settings values
         this.settings = {
             googleEventReminder: false,
             reminderMinutes: 5,
-            reminderSyncInterval: 60
+            reminderSyncInterval: 60,
+            showNextEventBadge: true,
+            showJoinButton: true
         };
 
         // Available sync interval options (in minutes)
@@ -102,6 +106,26 @@ export class ReminderSettingsCard extends CardComponent {
             control: this.syncIntervalSelect
         }).row);
 
+        this.nextEventBadgeToggle = createSwitch('next-event-badge-toggle', this.settings.showNextEventBadge);
+        form.appendChild(createSettingRow({
+            labelKey: 'nextEventBadgeLabel',
+            labelFallback: 'Count down to the next event on the toolbar icon',
+            labelFor: 'next-event-badge-toggle',
+            hintKey: 'nextEventBadgeHelp',
+            hintFallback: 'From an hour before, like "15m". Works with the side panel closed.',
+            control: this.nextEventBadgeToggle
+        }).row);
+
+        this.joinButtonToggle = createSwitch('join-button-toggle', this.settings.showJoinButton);
+        form.appendChild(createSettingRow({
+            labelKey: 'joinButtonLabel',
+            labelFallback: 'Join button on events with a video call',
+            labelFor: 'join-button-toggle',
+            hintKey: 'joinButtonHelp',
+            hintFallback: 'Opens Meet, Zoom, Teams or Webex in one click from the timeline.',
+            control: this.joinButtonToggle
+        }).row);
+
         return form;
     }
 
@@ -127,6 +151,18 @@ export class ReminderSettingsCard extends CardComponent {
                 this._handleSettingsChange();
             });
         }
+
+        if (this.nextEventBadgeToggle) {
+            this.nextEventBadgeToggle.addEventListener('change', () => {
+                this._handleSettingsChange();
+            });
+        }
+
+        if (this.joinButtonToggle) {
+            this.joinButtonToggle.addEventListener('change', () => {
+                this._handleSettingsChange();
+            });
+        }
     }
 
     /**
@@ -137,6 +173,8 @@ export class ReminderSettingsCard extends CardComponent {
         this.settings.googleEventReminder = this.googleReminderToggle.checked;
         this.settings.reminderMinutes = parseInt(this.reminderMinutesSelect.value, 10);
         this.settings.reminderSyncInterval = parseInt(this.syncIntervalSelect.value, 10);
+        this.settings.showNextEventBadge = this.nextEventBadgeToggle.checked;
+        this.settings.showJoinButton = this.joinButtonToggle.checked;
 
         if (this.onSettingsChange) {
             this.onSettingsChange(this.settings);
@@ -168,6 +206,20 @@ export class ReminderSettingsCard extends CardComponent {
                 this.syncIntervalSelect.value = settings.reminderSyncInterval;
             }
         }
+
+        if (settings.showNextEventBadge !== undefined) {
+            this.settings.showNextEventBadge = settings.showNextEventBadge;
+            if (this.nextEventBadgeToggle) {
+                this.nextEventBadgeToggle.checked = settings.showNextEventBadge;
+            }
+        }
+
+        if (settings.showJoinButton !== undefined) {
+            this.settings.showJoinButton = settings.showJoinButton;
+            if (this.joinButtonToggle) {
+                this.joinButtonToggle.checked = settings.showJoinButton;
+            }
+        }
     }
 
     /**
@@ -177,6 +229,16 @@ export class ReminderSettingsCard extends CardComponent {
         this.settings.googleEventReminder = false;
         this.settings.reminderMinutes = 5;
         this.settings.reminderSyncInterval = 60;
+        this.settings.showNextEventBadge = true;
+        this.settings.showJoinButton = true;
+
+        if (this.nextEventBadgeToggle) {
+            this.nextEventBadgeToggle.checked = true;
+        }
+
+        if (this.joinButtonToggle) {
+            this.joinButtonToggle.checked = true;
+        }
 
         if (this.googleReminderToggle) {
             this.googleReminderToggle.checked = false;

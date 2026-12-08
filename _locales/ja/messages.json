@@ -2044,5 +2044,41 @@
   "oooPrimaryOnly": {
     "message": "不在の予定はメインカレンダーにのみ作成できます。カレンダーフィルターでメインカレンダーを表示してください。",
     "description": "Shown when out-of-office cannot be created because the primary calendar is not displayed"
+  },
+  "joinCallShort": {
+    "message": "参加",
+    "description": "予定ブロックのビデオ会議参加ボタンの短いラベル"
+  },
+  "nextEventBadgeMinutes": {
+    "message": "$1分",
+    "description": "ツールバーアイコンのバッジ：次の予定までの分数（$1 = 分）。4文字程度まで"
+  },
+  "nextEventBadgeNow": {
+    "message": "今",
+    "description": "ツールバーアイコンのバッジ：次の予定が始まったところ。4文字程度まで"
+  },
+  "nextEventTooltip": {
+    "message": "次の予定：$1（あと$2分）",
+    "description": "ツールバーアイコンのツールチップ（$1 = 予定名、$2 = 開始までの分数）"
+  },
+  "nextEventTooltipNow": {
+    "message": "開始しました：$1",
+    "description": "予定が始まったところのツールバーアイコンのツールチップ（$1 = 予定名）"
+  },
+  "nextEventBadgeLabel": {
+    "message": "ツールバーのアイコンに次の予定までの時間を表示",
+    "description": "設定：次の予定までの時間をツールバーアイコンのバッジに表示する"
+  },
+  "nextEventBadgeHelp": {
+    "message": "1時間前から「15分」のように表示します。サイドパネルを閉じていても更新されます。",
+    "description": "次の予定バッジ設定の説明"
+  },
+  "joinButtonLabel": {
+    "message": "ビデオ会議の予定に「参加」ボタンを表示",
+    "description": "設定：ビデオ会議のある予定ブロックに参加ボタンを表示する"
+  },
+  "joinButtonHelp": {
+    "message": "Meet・Zoom・Teams・Webex にタイムラインからワンクリックで参加できます。",
+    "description": "参加ボタン設定の説明"
   }
 }

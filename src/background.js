@@ -11,6 +11,9 @@ import { selectNotificationUrl } from './lib/google/conference-url-utils.js';
 import { savePendingEventFocus } from './lib/event-focus.js';
 import { GoogleCalendarClient, AuthenticationError, SEND_UPDATES_VALUES } from './services/google-calendar-client.js';
 import { ReminderSyncService } from './services/reminder-sync-service.js';
+import { NextEventBadgeService } from './services/next-event-badge-service.js';
+import { STORAGE_KEYS } from './lib/constants.js';
+import { getFormattedDateFromDate } from './lib/utils.js';
 import { logError, logWarn } from './lib/utils.js';
 import { runDeduped } from './lib/google/request-dedupe.js';
 import { registerUninstallSurvey } from './lib/uninstall-survey.js';
@@ -18,6 +21,7 @@ import { registerUninstallSurvey } from './lib/uninstall-survey.js';
 // Instantiate services
 const calendarClient = new GoogleCalendarClient();
 const reminderSync = new ReminderSyncService(calendarClient);
+const nextEventBadge = new NextEventBadgeService(calendarClient);
 
 // Side panel configuration - opens when clicking the action toolbar icon
 chrome.sidePanel
@@ -34,6 +38,24 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
     }
 });
 
+// The toolbar icon's countdown to the next event follows the setting, the
+// Google connection, the calendars shown and today's local events.
+chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName === 'sync') {
+        if (changes.googleIntegrated && !changes.googleIntegrated.newValue) {
+            nextEventBadge.clearGoogleEvents();
+        } else if (changes.selectedCalendars || changes.googleIntegrated
+            || (changes[NextEventBadgeService.SETTING_KEY] && changes[NextEventBadgeService.SETTING_KEY].newValue)) {
+            nextEventBadge.refreshGoogleEvents();
+        } else if (changes[NextEventBadgeService.SETTING_KEY] || changes[STORAGE_KEYS.RECURRING_EVENTS] || changes.language) {
+            nextEventBadge.update();
+        }
+    } else if (areaName === 'local'
+        && changes[`${STORAGE_KEYS.LOCAL_EVENTS_PREFIX}${getFormattedDateFromDate(new Date())}`]) {
+        nextEventBadge.update();
+    }
+});
+
 // Handler for when the extension is installed
 chrome.runtime.onInstalled.addListener(async () => {
     // Set up daily alarm for Google event reminder sync (runs at 00:00 every day)
@@ -45,6 +67,7 @@ chrome.runtime.onInstalled.addListener(async () => {
 
     // Initial sync on install
     await reminderSync.syncAll();
+    await nextEventBadge.refreshGoogleEvents();
 
     // Create context menu for "Changelog"
     // removeAll first: onInstalled also fires on update, where the menu already
@@ -79,6 +102,7 @@ chrome.runtime.onStartup.addListener(async () => {
 
     // Sync reminders on startup
     await reminderSync.syncAll();
+    await nextEventBadge.refreshGoogleEvents();
 });
 
 // Keyboard shortcut handler
@@ -169,7 +193,11 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             const targetDate = request.targetDate ? new Date(request.targetDate) : null;
             const requestId = request.requestId;
             calendarClient.getCalendarEvents(targetDate)
-                .then(events => sendResponse({events, requestId}))
+                .then(events => {
+                    sendResponse({events, requestId});
+                    // Today's events also drive the toolbar icon's countdown
+                    nextEventBadge.cacheGoogleEvents(events, targetDate);
+                })
                 .catch(error => {
                     if (error instanceof AuthenticationError) {
                         logWarn('Event acquisition', 'auth expired');
@@ -505,6 +533,9 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 chrome.alarms.onAlarm.addListener(async (alarm) => {
     if (alarm.name === 'daily_reminder_sync' || alarm.name === 'periodic_reminder_sync') {
         await reminderSync.syncAll();
+        await nextEventBadge.refreshGoogleEvents();
+    } else if (alarm.name === NextEventBadgeService.ALARM_NAME) {
+        await nextEventBadge.update();
     } else if (alarm.name.startsWith(AlarmManager.ALARM_PREFIX) || alarm.name.startsWith(AlarmManager.GOOGLE_ALARM_PREFIX)) {
         await AlarmManager.showReminderNotification(alarm.name);
     }

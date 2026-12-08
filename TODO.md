@@ -38,6 +38,8 @@
 - [ ] 日付欄・カレンダー（`createDateField()` / `createDateCalendar()`）の DOM テスト: 開閉（クリック・↓・Escape はダイアログを閉じない・Tab・外側クリック・スクロール）、矢印・PageUp/Down（Shift で1年）・Enter での選択、`min` より前の日が選べないこと、入力の確定と不正な入力で元の日付に戻ること、変更の通知が1回だけなこと、ヘッダーでの Escape 後のフォーカス戻り。読み取り・書式・月の並びは `tests/lib/date-field.test.js` でカバー済み、操作は実拡張で確認済み（2026-10、Chrome 米国英語/日本語 × 拡張 ja/en × ライト/ダーク × 384/320px）。jsdom 基盤が前提。
 - [ ] 初期設定・チュートリアルの document レベルの Escape ハンドラの DOM テスト（表示していないときの Escape で `_finish()` が走らないこと）。`_isActive()` 単体は `tests/side_panel/onboarding-overlays.test.js` でカバー済み。jsdom 基盤が前提。
 - [ ] 予定モーダルの多言語レイアウト監査の自動化: 実拡張を Playwright で開き、各ステート（ローカル / 毎週 / Google＋詳細 / 不在 / メインなし / エラー / 編集）ではみ出し・折り返し・select の切れを検出する検査を ja / en / 疑似翻訳（+40%）× パネル幅 384 / 320px で回した（2026-09 実施、手元スクリプト）。詳細・Google 編集・削除確認・出欠・繰り返し削除も同様にライト/ダーク込みで確認済み。`scripts/` に取り込んで `npm run` 化するか、jsdom では再現できないため Playwright 前提の別枠テストとして整備する。
+- [ ] 予定ブロックの参加ボタン（`createJoinButton()` / `markJoinSoon()`、`GoogleEventRenderer._addJoinButton()`）の DOM テスト: クリックがダイアログを開かないこと（伝播を止める）、新しいタブで開く属性、`is-join-soon` の付け外し、不在予定には付かないこと。純関数 `isJoinSoon()` は `tests/side_panel/join-button.test.js` でカバー済み、実拡張では Playwright の手元スクリプトで確認済み（2026-12、ja/en × ライト/ダーク × 384/320px）。jsdom 基盤が前提。
+- [ ] `background.js` の次の予定バッジの結線（`getEvents` 応答時のキャッシュ、storage.onChanged での再計算、`next_event_badge` アラーム）のテスト。`NextEventBadgeService` 単体は `tests/services/next-event-badge-service.test.js` でカバー済み、実拡張の SW でバッジ・ツールチップ・設定オフを確認済み（2026-12）。
 - [ ] `_showAuthExpiredBanner()` のDOMテスト（jsdom環境が必要）
 - [ ] `checkGoogleAuthStatus()` の設定ページ分岐テスト（コンポーネントモックが必要）
 - [ ] `buildCalendarErrorResponse()` のテスト（background.js からの export が必要）

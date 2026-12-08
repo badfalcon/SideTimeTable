@@ -6,6 +6,7 @@ import { CurrentTimeLineManager } from '../../current-time-line-manager.js';
 import { getCurrentTime } from '../../../lib/demo-data.js';
 import { formatHourLabel, formatStartTime } from '../../../lib/time-utils.js';
 import { TimelineCalendarFilter } from './timeline-calendar-filter.js';
+import { markJoinSoon } from '../../join-button.js';
 
 export class TimelineComponent extends Component {
     constructor(options = {}) {
@@ -343,6 +344,8 @@ export class TimelineComponent extends Component {
         this.eventsLayer.querySelectorAll('.event[data-end-ms]').forEach((el) => {
             el.classList.toggle('is-past', Number(el.dataset.endMs) <= nowMs);
         });
+        // Join buttons fill in as their calls come up
+        markJoinSoon(this.eventsLayer, nowMs);
     }
 
     /**
