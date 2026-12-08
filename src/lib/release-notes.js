@@ -6,6 +6,24 @@
  */
 export const RELEASE_NOTES = [
     {
+        version: '2.1.0',
+        date: '2026-12-08',
+        highlights: {
+            en: [
+                'Reorder your calendar groups on the settings page by dragging them',
+                'Managing groups is smoother: assign a calendar to several groups in a row, and see why a group could not be saved',
+                'The side panel remembers which calendar groups you folded',
+                'Bug fixes and stability improvements'
+            ],
+            ja: [
+                '設定ページでカレンダーグループをドラッグして並べ替えられるように',
+                'グループの管理がスムーズに。続けて複数のグループに割り当てたり、保存できない理由を確認できるように',
+                'サイドパネルで折りたたんだカレンダーグループを、次に開いたときも閉じたまま表示',
+                'バグ修正と安定性の向上'
+            ]
+        }
+    },
+    {
         version: '2.0.1',
         date: '2026-11-30',
         highlights: {
