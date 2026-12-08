@@ -2072,5 +2072,13 @@
   "nextEventBadgeHelp": {
     "message": "1時間前から「15分」のように表示します。サイドパネルを閉じていても更新されます。",
     "description": "次の予定バッジ設定の説明"
+  },
+  "joinButtonLabel": {
+    "message": "ビデオ会議の予定に「参加」ボタンを表示",
+    "description": "設定：ビデオ会議のある予定ブロックに参加ボタンを表示する"
+  },
+  "joinButtonHelp": {
+    "message": "Meet・Zoom・Teams・Webex にタイムラインからワンクリックで参加できます。",
+    "description": "参加ボタン設定の説明"
   }
 }

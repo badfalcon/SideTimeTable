@@ -2072,5 +2072,13 @@
   "nextEventBadgeHelp": {
     "message": "From an hour before, like “15m”. Works with the side panel closed.",
     "description": "Hint for the next event badge setting"
+  },
+  "joinButtonLabel": {
+    "message": "Join button on events with a video call",
+    "description": "Setting: show the Join button on event blocks that have a video call"
+  },
+  "joinButtonHelp": {
+    "message": "Opens Meet, Zoom, Teams or Webex in one click from the timeline.",
+    "description": "Hint for the join button setting"
   }
 }

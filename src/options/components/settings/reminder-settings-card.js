@@ -21,13 +21,15 @@ export class ReminderSettingsCard extends CardComponent {
         this.reminderMinutesSelect = null;
         this.syncIntervalSelect = null;
         this.nextEventBadgeToggle = null;
+        this.joinButtonToggle = null;
 
         // Current settings values
         this.settings = {
             googleEventReminder: false,
             reminderMinutes: 5,
             reminderSyncInterval: 60,
-            showNextEventBadge: true
+            showNextEventBadge: true,
+            showJoinButton: true
         };
 
         // Available sync interval options (in minutes)
@@ -114,6 +116,16 @@ export class ReminderSettingsCard extends CardComponent {
             control: this.nextEventBadgeToggle
         }).row);
 
+        this.joinButtonToggle = createSwitch('join-button-toggle', this.settings.showJoinButton);
+        form.appendChild(createSettingRow({
+            labelKey: 'joinButtonLabel',
+            labelFallback: 'Join button on events with a video call',
+            labelFor: 'join-button-toggle',
+            hintKey: 'joinButtonHelp',
+            hintFallback: 'Opens Meet, Zoom, Teams or Webex in one click from the timeline.',
+            control: this.joinButtonToggle
+        }).row);
+
         return form;
     }
 
@@ -145,6 +157,12 @@ export class ReminderSettingsCard extends CardComponent {
                 this._handleSettingsChange();
             });
         }
+
+        if (this.joinButtonToggle) {
+            this.joinButtonToggle.addEventListener('change', () => {
+                this._handleSettingsChange();
+            });
+        }
     }
 
     /**
@@ -156,6 +174,7 @@ export class ReminderSettingsCard extends CardComponent {
         this.settings.reminderMinutes = parseInt(this.reminderMinutesSelect.value, 10);
         this.settings.reminderSyncInterval = parseInt(this.syncIntervalSelect.value, 10);
         this.settings.showNextEventBadge = this.nextEventBadgeToggle.checked;
+        this.settings.showJoinButton = this.joinButtonToggle.checked;
 
         if (this.onSettingsChange) {
             this.onSettingsChange(this.settings);
@@ -194,6 +213,13 @@ export class ReminderSettingsCard extends CardComponent {
                 this.nextEventBadgeToggle.checked = settings.showNextEventBadge;
             }
         }
+
+        if (settings.showJoinButton !== undefined) {
+            this.settings.showJoinButton = settings.showJoinButton;
+            if (this.joinButtonToggle) {
+                this.joinButtonToggle.checked = settings.showJoinButton;
+            }
+        }
     }
 
     /**
@@ -204,9 +230,14 @@ export class ReminderSettingsCard extends CardComponent {
         this.settings.reminderMinutes = 5;
         this.settings.reminderSyncInterval = 60;
         this.settings.showNextEventBadge = true;
+        this.settings.showJoinButton = true;
 
         if (this.nextEventBadgeToggle) {
             this.nextEventBadgeToggle.checked = true;
+        }
+
+        if (this.joinButtonToggle) {
+            this.joinButtonToggle.checked = true;
         }
 
         if (this.googleReminderToggle) {

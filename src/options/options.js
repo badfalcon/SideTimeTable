@@ -241,7 +241,8 @@ class OptionsPageManager {
                 googleEventReminder: settings.googleEventReminder || false,
                 reminderMinutes: settings.reminderMinutes || 5,
                 reminderSyncInterval: settings.reminderSyncInterval || DEFAULT_SETTINGS.reminderSyncInterval,
-                showNextEventBadge: settings.showNextEventBadge !== false
+                showNextEventBadge: settings.showNextEventBadge !== false,
+                showJoinButton: settings.showJoinButton !== false
             });
 
             // Load the memo settings
@@ -506,7 +507,8 @@ class OptionsPageManager {
                 googleEventReminder: reminderSettings.googleEventReminder,
                 reminderMinutes: reminderSettings.reminderMinutes,
                 reminderSyncInterval: reminderSettings.reminderSyncInterval,
-                showNextEventBadge: reminderSettings.showNextEventBadge
+                showNextEventBadge: reminderSettings.showNextEventBadge,
+                showJoinButton: reminderSettings.showJoinButton
             };
 
             await saveSettings(updatedSettings);
@@ -517,6 +519,10 @@ class OptionsPageManager {
                 settings: reminderSettings
             });
 
+            // The join button is drawn by the side panel
+            if (reminderSettings.showJoinButton !== currentSettings.showJoinButton) {
+                this._reloadSidePanel();
+            }
         } catch (error) {
             logError('Reminder settings save', error);
         }

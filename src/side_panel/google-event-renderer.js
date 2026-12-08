@@ -101,6 +101,7 @@ export class GoogleEventRenderer {
      * @param {boolean} config.useGoogleCalendarColors - Whether to apply Google Calendar colors
      * @param {number} config.maxWidth - Maximum width for the event element
      * @param {Function} [config.onEventClick] - Callback when event is clicked
+     * @param {boolean} [config.showJoinButton=true] - Whether to add the join button
      * @returns {Promise<{element: HTMLElement, startTime: Date, endTime: Date}>}
      */
     async createTimedEventElement(event, options = {}, config = {}) {
@@ -158,7 +159,7 @@ export class GoogleEventRenderer {
         await this._setEventContentWithLocale(eventDiv, startDate, endDate, title, event, options);
 
         // A video call is one click away from the block
-        if (!options.isOutOfOffice) {
+        if (!options.isOutOfOffice && config.showJoinButton !== false) {
             this._addJoinButton(eventDiv, event, title, startDate, endDate, config.currentTargetDate);
         }
 
