@@ -789,6 +789,70 @@ body {
     transition: none; /* override .event */
 }
 
+/* Moving and resizing a block by dragging (EventDragController). The bottom
+   edge is a resize grip on blocks that can be changed. */
+.event-resize-handle {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 6px;
+    cursor: ns-resize;
+}
+
+.event.is-draggable:hover .event-resize-handle::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    width: 16px;
+    height: 2px;
+    margin-left: -8px;
+    border-radius: var(--side-calendar-radius-pill);
+    background: currentColor;
+    opacity: 0.45;
+}
+
+.event.is-dragging {
+    z-index: 30 !important; /* above the inline lane z-index */
+    box-shadow: var(--side-calendar-shadow-popover);
+    filter: none;
+    opacity: 0.92;
+}
+
+.event.is-saving {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+body.event-moving,
+body.event-moving * {
+    cursor: grabbing !important;
+    user-select: none;
+}
+
+body.event-resizing,
+body.event-resizing * {
+    cursor: ns-resize !important;
+    user-select: none;
+}
+
+/* The new time, in a pill just above the block being dragged */
+.event-drag-time {
+    position: absolute;
+    z-index: 31;
+    transform: translateY(calc(-100% - 4px));
+    padding: 2px 8px;
+    border-radius: var(--side-calendar-radius-pill);
+    background: var(--side-calendar-accent-color);
+    color: #ffffff;
+    font-size: var(--side-calendar-font-caption);
+    line-height: 16px;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: var(--side-calendar-shadow-float);
+}
+
 /* "Back to today": floats at the bottom of the visible timeline while another
    day is shown (its top is kept in place by TimelineComponent) */
 .back-to-today-btn {

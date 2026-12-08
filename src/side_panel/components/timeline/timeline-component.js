@@ -6,6 +6,7 @@ import { CurrentTimeLineManager } from '../../current-time-line-manager.js';
 import { getCurrentTime } from '../../../lib/demo-data.js';
 import { formatHourLabel, formatStartTime } from '../../../lib/time-utils.js';
 import { TimelineCalendarFilter } from './timeline-calendar-filter.js';
+import { EventDragController } from '../../event-drag-controller.js';
 import { markJoinSoon } from '../../join-button.js';
 
 export class TimelineComponent extends Component {
@@ -45,6 +46,10 @@ export class TimelineComponent extends Component {
 
         // Drag-to-create callback
         this.onDragCreate = options.onDragCreate || null;
+
+        // Moving / resizing an event block by dragging it
+        this.onEventMove = options.onEventMove || null;
+        this.eventDragController = null;
 
         // "Back to today" pill, shown while another day is displayed
         this.onBackToToday = options.onBackToToday || null;
@@ -92,6 +97,14 @@ export class TimelineComponent extends Component {
 
         // Set up drag-to-create listeners
         this._setupDragListeners();
+
+        if (this.onEventMove) {
+            this.eventDragController = new EventDragController({
+                eventsLayer: this.eventsLayer,
+                scrollContainer: container,
+                onEventMove: this.onEventMove
+            });
+        }
 
         // Set up calendar filter button
         this._setupCalendarFilter(container);
@@ -726,6 +739,8 @@ export class TimelineComponent extends Component {
     destroy() {
         // Clean up drag state
         this._cleanupDrag();
+        this.eventDragController?.destroy();
+        this.eventDragController = null;
         if (this._boundMouseDown) {
             this.eventsLayer?.removeEventListener('mousedown', this._boundMouseDown);
             this._boundMouseDown = null;

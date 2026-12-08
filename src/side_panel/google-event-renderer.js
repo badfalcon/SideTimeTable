@@ -12,6 +12,8 @@ import {
     resolveLocaleSettings,
     EventElementFactory
 } from './event-element-factory.js';
+import { makeEventDraggable } from './event-drag-controller.js';
+import { isEditableGoogleEvent } from '../lib/google/google-event-utils.js';
 import { extractConferenceUrl } from '../lib/google/conference-url-utils.js';
 import { getCurrentTime } from '../lib/demo-data.js';
 import { isSameDay } from '../lib/time-utils.js';
@@ -101,6 +103,7 @@ export class GoogleEventRenderer {
      * @param {boolean} config.useGoogleCalendarColors - Whether to apply Google Calendar colors
      * @param {number} config.maxWidth - Maximum width for the event element
      * @param {Function} [config.onEventClick] - Callback when event is clicked
+     * @param {boolean} [config.draggable] - Let an editable event be moved / resized by dragging
      * @param {boolean} [config.showJoinButton=true] - Whether to add the join button
      * @returns {Promise<{element: HTMLElement, startTime: Date, endTime: Date}>}
      */
@@ -156,7 +159,20 @@ export class GoogleEventRenderer {
         }
 
         // Set the locale-aware time display asynchronously
-        await this._setEventContentWithLocale(eventDiv, startDate, endDate, title, event, options);
+        const [locale, timeFormat] = await this._setEventContentWithLocale(eventDiv, startDate, endDate, title, event, options);
+
+        // The same events the dialog can edit: timed, on one day, not
+        // recurring, on a calendar the user may change
+        if (config.draggable && isEditableGoogleEvent(event)) {
+            makeEventDraggable(eventDiv, {
+                kind: 'google',
+                event,
+                startMin: startDate.getHours() * 60 + startDate.getMinutes(),
+                endMin: endDate.getHours() * 60 + endDate.getMinutes(),
+                locale,
+                timeFormat
+            });
+        }
 
         // A video call is one click away from the block
         if (!options.isOutOfOffice && config.showJoinButton !== false) {
@@ -199,6 +215,7 @@ export class GoogleEventRenderer {
      * @param {string} summary - The event title
      * @param {Object} event - The full event information
      * @param {Object} options - Rendering options (isOutOfOffice)
+     * @returns {Promise<[string, string]>} The locale and time format used
      * @private
      */
     async _setEventContentWithLocale(eventDiv, startDate, endDate, summary, event, options = {}) {
@@ -217,5 +234,6 @@ export class GoogleEventRenderer {
         eventDiv.innerHTML = '';
         eventDiv.appendChild(EventElementFactory.createEventBody(parts));
         eventDiv.title = EventElementFactory.buildTooltip(parts);
+        return [locale, timeFormat];
     }
 }

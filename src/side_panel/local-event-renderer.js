@@ -13,6 +13,7 @@ import {
     resolveLocaleSettings,
     EventElementFactory
 } from './event-element-factory.js';
+import { makeEventDraggable } from './event-drag-controller.js';
 
 export class LocalEventRenderer {
 
@@ -23,6 +24,7 @@ export class LocalEventRenderer {
      * @param {Date} config.currentTargetDate - The date currently being displayed
      * @param {number} config.maxWidth - Maximum width for the event element
      * @param {Function|null} config.onEventClick - Callback for event clicks
+     * @param {boolean} [config.draggable] - Let a non-recurring event be moved / resized by dragging
      * @returns {Promise<{element: HTMLElement, startTime: Date, endTime: Date, eventId: string}>}
      */
     async createEventElement(event, config = {}) {
@@ -58,7 +60,20 @@ export class LocalEventRenderer {
         const isRecurring = event.isRecurringInstance || (event.recurrence && event.recurrence.type !== RECURRENCE_TYPES.NONE);
 
         // Set locale-aware time display asynchronously
-        await this._setLocalEventContentWithLocale(eventDiv, startTime, endTime, title, isRecurring);
+        const [locale, timeFormat] = await this._setLocalEventContentWithLocale(eventDiv, startTime, endTime, title, isRecurring);
+
+        // Dragging changes this day's event only; a recurring event's times
+        // belong to the whole series, so it is changed in its dialog instead.
+        if (config.draggable && !isRecurring) {
+            makeEventDraggable(eventDiv, {
+                kind: 'local',
+                event,
+                startMin: startDate.getHours() * 60 + startDate.getMinutes(),
+                endMin: endDate.getHours() * 60 + endDate.getMinutes(),
+                locale,
+                timeFormat
+            });
+        }
 
         // Setup the edit functionality
         this._setupEventEdit(eventDiv, event, config.onEventClick);
@@ -73,6 +88,7 @@ export class LocalEventRenderer {
      * @param {string} endTime - The end time (HH:mm format)
      * @param {string} title - The event title
      * @param {boolean} isRecurring - Whether this is a recurring event
+     * @returns {Promise<[string, string]>} The locale and time format used
      * @private
      */
     async _setLocalEventContentWithLocale(eventDiv, startTime, endTime, title, isRecurring = false) {
@@ -89,6 +105,7 @@ export class LocalEventRenderer {
         eventDiv.innerHTML = '';
         eventDiv.appendChild(EventElementFactory.createEventBody(parts));
         eventDiv.title = EventElementFactory.buildTooltip(parts);
+        return [locale, timeFormat];
     }
 
     /**
