@@ -631,19 +631,21 @@ body {
     margin-left: 5px;
 }
 
-/* Join button: top right of a block whose event has a video call. Outlined
-   in the block's text colour; filled in from shortly before the start until
-   the end (is-join-soon), gone once the event has ended. */
+/* Join button: top right of a block whose event has a video call, on the
+   title's first line — the same top and height as that line, so it reads as
+   part of the text rather than floating above it. Outlined in the block's
+   text colour; filled in from shortly before the start until the end
+   (is-join-soon), gone once the event has ended. */
 .event-join {
     position: absolute;
-    top: 3px;
+    top: 3px; /* The block's top padding */
     right: 4px;
     display: inline-flex;
     align-items: center;
     gap: 3px;
     box-sizing: border-box;
-    height: 18px;
-    padding: 0 6px;
+    height: 15px; /* One line of block text */
+    padding: 0 5px;
     border: 1px solid currentColor;
     border-radius: var(--side-calendar-radius-pill);
     background-color: color-mix(in srgb, var(--side-calendar-timeline-background-color) 65%, transparent);
@@ -718,11 +720,14 @@ body {
     width: 20px;
 }
 
-/* Blocks of a single line: a smaller button, centred */
-.event.event-one-line .event-join {
-    top: 50%;
+/* Shorter blocks have less top padding (and micro ones a shorter line) */
+.event.event-compact .event-join {
+    top: 1px;
+}
+
+.event.event-micro .event-join {
+    top: 1px; /* No padding, but the single line sits 1px down in the 15px block */
     height: 14px;
-    transform: translateY(-50%);
 }
 
 .event.event-one-line.has-join:not(.is-past) .event-body {
