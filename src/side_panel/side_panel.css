@@ -632,8 +632,9 @@ body {
 }
 
 /* Join button: top right of a block whose event has a video call, on the
-   title's first line — the same top and height as that line, so it reads as
-   part of the text rather than floating above it. Outlined in the block's
+   title's first line — as tall as the title's letters (not the 15px line,
+   which left it sticking out below them), so it reads as part of the text
+   rather than floating over it. Outlined in the block's
    text colour; filled in from shortly before the start until the end
    (is-join-soon), gone once the event has ended. */
 .event-join {
@@ -644,7 +645,7 @@ body {
     align-items: center;
     gap: 3px;
     box-sizing: border-box;
-    height: 15px; /* One line of block text */
+    height: 13px; /* The title's letters: 12px bold, inked about 3.5–16px down */
     padding: 0 5px;
     border: 1px solid currentColor;
     border-radius: var(--side-calendar-radius-pill);
@@ -671,6 +672,11 @@ body {
 
 .event-join-icon {
     font-size: 0.9em;
+}
+
+/* 10px so the label sits inside the 13px pill with room above and below */
+.event-join-label {
+    font-size: 10px;
 }
 
 /* Coming up: the accent fill, the same as the header's add button, so a call
@@ -726,8 +732,12 @@ body {
 }
 
 .event.event-micro .event-join {
-    top: 1px; /* No padding, but the single line sits 1px down in the 15px block */
-    height: 14px;
+    top: 0; /* No padding; the 11px letters ink from about 1px to 11px down */
+    height: 11px;
+}
+
+.event.event-micro .event-join-icon {
+    font-size: 8px;
 }
 
 .event.event-one-line.has-join:not(.is-past) .event-body {
