@@ -50,7 +50,7 @@ describe('NextEventBadgeService', () => {
         global.fetch = jest.fn((url) => Promise.resolve({
             json: () => Promise.resolve(url.includes('/ja/') ? MESSAGES.ja : {})
         }));
-        client = { getCalendarEvents: jest.fn().mockResolvedValue([]) };
+        client = { getPrimaryCalendarEvents: jest.fn().mockResolvedValue([]) };
         service = new NextEventBadgeService(client);
     });
 
@@ -87,16 +87,40 @@ describe('NextEventBadgeService', () => {
 
     test('Google events from another day, or after disconnecting, are ignored', async () => {
         await chrome.storage.sync.set({ googleIntegrated: true });
-        await service.cacheGoogleEvents(
-            [{ summary: 'x', start: { dateTime: iso(10, 0) }, end: { dateTime: iso(11, 0) } }],
-            new Date(2026, 11, 9)
-        );
-        expect(chrome.action.setBadgeText).not.toHaveBeenCalled();
+        await chrome.storage.local.set({ nextEventBadgeGoogleCache: {
+            date: '2026-12-07',
+            entries: [{ start: new Date(2026, 11, 8, 10).getTime(), end: new Date(2026, 11, 8, 11).getTime(), title: 'x' }]
+        } });
+        await service.update();
+        expect(chrome.action.setBadgeText).toHaveBeenLastCalledWith({ text: '' });
 
         await service.cacheGoogleEvents([{ summary: 'x', start: { dateTime: iso(10, 0) }, end: { dateTime: iso(11, 0) } }]);
+        expect(chrome.action.setBadgeText).toHaveBeenLastCalledWith({ text: '15m' });
         await chrome.storage.sync.set({ googleIntegrated: false });
         await service.update();
         expect(chrome.action.setBadgeText).toHaveBeenLastCalledWith({ text: '' });
+    });
+
+    test('a panel load refreshes from the primary calendar, at most once a minute, and only for today', async () => {
+        await chrome.storage.sync.set({ googleIntegrated: true });
+        client.getPrimaryCalendarEvents.mockResolvedValue([
+            { summary: 'Mine', start: { dateTime: iso(10, 0) }, end: { dateTime: iso(10, 30) } }
+        ]);
+
+        await service.refreshAfterPanelLoad(new Date(2026, 11, 9));
+        expect(client.getPrimaryCalendarEvents).not.toHaveBeenCalled();
+
+        await service.refreshAfterPanelLoad(null);
+        expect(client.getPrimaryCalendarEvents).toHaveBeenCalledTimes(1);
+        expect(chrome.action.setBadgeText).toHaveBeenLastCalledWith({ text: '15m' });
+
+        jest.advanceTimersByTime(30 * 1000);
+        await service.refreshAfterPanelLoad(new Date(2026, 11, 8));
+        expect(client.getPrimaryCalendarEvents).toHaveBeenCalledTimes(1);
+
+        jest.advanceTimersByTime(31 * 1000);
+        await service.refreshAfterPanelLoad(new Date(2026, 11, 8));
+        expect(client.getPrimaryCalendarEvents).toHaveBeenCalledTimes(2);
     });
 
     test('nothing within the hour: no badge, wake when the next event comes into the window', async () => {
@@ -126,20 +150,20 @@ describe('NextEventBadgeService', () => {
 
     test('refreshGoogleEvents fetches only when connected', async () => {
         await service.refreshGoogleEvents();
-        expect(client.getCalendarEvents).not.toHaveBeenCalled();
+        expect(client.getPrimaryCalendarEvents).not.toHaveBeenCalled();
 
         await chrome.storage.sync.set({ googleIntegrated: true });
-        client.getCalendarEvents.mockResolvedValue([
+        client.getPrimaryCalendarEvents.mockResolvedValue([
             { summary: 'Sync', start: { dateTime: iso(10, 0) }, end: { dateTime: iso(10, 30) } }
         ]);
         await service.refreshGoogleEvents();
-        expect(client.getCalendarEvents).toHaveBeenCalled();
+        expect(client.getPrimaryCalendarEvents).toHaveBeenCalled();
         expect(chrome.action.setBadgeText).toHaveBeenLastCalledWith({ text: '15m' });
     });
 
     test('an expired sign-in still updates the badge from what is known', async () => {
         await chrome.storage.sync.set({ googleIntegrated: true });
-        client.getCalendarEvents.mockRejectedValue(new AuthenticationError('expired'));
+        client.getPrimaryCalendarEvents.mockRejectedValue(new AuthenticationError('expired'));
         await service.refreshGoogleEvents();
         expect(chrome.action.setBadgeText).toHaveBeenLastCalledWith({ text: '' });
     });
