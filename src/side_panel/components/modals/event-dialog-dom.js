@@ -221,6 +221,32 @@ export function createCloseButton(owner, onClose) {
 }
 
 /**
+ * An icon-only button for the detail header (beside close), such as
+ * "Duplicate". Its name is the aria-label and the tooltip.
+ * @param {Object} owner - Component that tracks the listener
+ * @param {Object} spec
+ * @param {string} [spec.id]
+ * @param {string} spec.msgKey
+ * @param {string} spec.fallback
+ * @param {string} spec.iconClass
+ * @param {Function} [spec.onClick]
+ * @returns {HTMLButtonElement}
+ */
+export function createDetailIconButton(owner, { id, msgKey, fallback, iconClass, onClick }) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    if (id) button.id = id;
+    button.className = 'event-detail-icon-btn';
+    button.setAttribute('data-localize-aria-label', `__MSG_${msgKey}__`);
+    button.setAttribute('aria-label', msg(msgKey, fallback));
+    button.setAttribute('data-localize-title', `__MSG_${msgKey}__`);
+    button.title = msg(msgKey, fallback);
+    button.appendChild(createIcon(iconClass));
+    if (onClick) owner.addEventListener(button, 'click', onClick);
+    return button;
+}
+
+/**
  * A footer button.
  * @param {Object} owner - Component that tracks the listener
  * @param {Object} spec

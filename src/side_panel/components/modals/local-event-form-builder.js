@@ -13,7 +13,7 @@
 import { DEFAULT_SETTINGS, RECURRENCE_TYPES } from '../../../lib/constants.js';
 import { loadSettings } from '../../../lib/storage/settings-storage.js';
 import { GuestField } from './guest-field.js';
-import { createDateField } from '../../../lib/ui/date-field.js';
+import { createDateField, fromYmd, toYmd } from '../../../lib/ui/date-field.js';
 import {
     applyDurationPreset,
     createButton,
@@ -76,6 +76,24 @@ export class LocalEventFormBuilder {
         this.sourceGoogleBtn = null;
         this.googleHiddenHint = null;
         this.currentSource = 'local';
+        // Where a filled-in create (a copy, or a move to Google) wants to
+        // start once the Google calendars are known: setGoogleAvailability()
+        // runs after the dialog opens and would otherwise put it back on local.
+        this.preferredSource = 'local';
+        this.preferredCalendarId = null;
+
+        // The day the new event goes on (create only)
+        this.dateRow = null;
+        this.dateInput = null;
+
+        // "Keep the local event" when moving one to Google
+        this.keepLocalRow = null;
+        this.keepLocalCheckbox = null;
+        this.moveRecurringHint = null;
+        this.isMoving = false;
+        this.isMovingRecurring = false;
+        // Filled in from another event (a copy or a move)
+        this.isPrefilled = false;
 
         // Event type (default / outOfOffice) elements — a property of a Google
         // event, so its row only shows under the Google destination
@@ -316,6 +334,48 @@ export class LocalEventFormBuilder {
         this.allDayCheckbox = allDay.input;
         this.allDayRow.hidden = true;
         parentElement.appendChild(this.allDayRow);
+    }
+
+    /**
+     * Build the date row (create only): the day the new event goes on. It
+     * starts on the day being viewed; a copy can be put on another day.
+     * @param {HTMLElement} parentElement
+     * @private
+     */
+    _buildDateRow(parentElement) {
+        const row = createRow('fas fa-calendar-day');
+        row.appendChild(createHiddenLabel('eventDate', 'eventDate', 'Date'));
+        this.dateInput = createDateField({
+            id: 'eventDate',
+            className: 'event-form-field event-date-input'
+        });
+        row.appendChild(this.dateInput);
+        row.hidden = true;
+        parentElement.appendChild(row);
+        this.dateRow = row;
+    }
+
+    /**
+     * Build the "Keep the local event" toggle shown when a local event is
+     * being moved to Google. Off by default: a move removes the local one
+     * once the Google event is made, so the day does not show it twice.
+     * @param {HTMLElement} parentElement
+     * @private
+     */
+    _buildKeepLocalRow(parentElement) {
+        const keep = this._createCheckRow('keepLocalEvent', 'fas fa-laptop', 'keepLocalEvent', 'Keep the local event too');
+        this.keepLocalRow = keep.row;
+        this.keepLocalCheckbox = keep.input;
+        this.keepLocalRow.hidden = true;
+        parentElement.appendChild(this.keepLocalRow);
+
+        this.moveRecurringHint = createHint(
+            'moveRecurringHint',
+            "Only this day's occurrence moves. The rest of the series stays local."
+        );
+        this.moveRecurringHint.classList.add('event-form-hint-indented');
+        this.moveRecurringHint.hidden = true;
+        parentElement.appendChild(this.moveRecurringHint);
     }
 
     /**
@@ -688,6 +748,7 @@ export class LocalEventFormBuilder {
         this._buildSourceToggle(body);
         this._buildEventTypeRow(body);
         this._buildTitleField(body);
+        this._buildDateRow(body);
         this._buildAllDayRow(body);
         this._buildTimeRow(body);
 
@@ -701,6 +762,7 @@ export class LocalEventFormBuilder {
         this._buildDescriptionField(body);
         this._buildReminderRow(body);
         this._buildGoogleAdvanced(body);
+        this._buildKeepLocalRow(body);
 
         // Validation failures land here rather than after the footer.
         this.errorContainer = document.createElement('div');
@@ -756,12 +818,17 @@ export class LocalEventFormBuilder {
     /**
      * Set the dialog heading for the mode being shown. The attribute is updated
      * alongside the text so a later re-localization keeps the right one.
-     * @param {string} mode - 'create' or 'edit'
+     * @param {string} mode - 'create', 'edit', 'duplicate' or 'move'
      */
     setDialogTitle(mode) {
         if (!this.editTitleElement) return;
-        const msgKey = mode === 'edit' ? 'eventDialogTitleEdit' : 'eventDialogTitleCreate';
-        const fallback = mode === 'edit' ? 'Edit event' : 'Create event';
+        const titles = {
+            create: ['eventDialogTitleCreate', 'Create event'],
+            edit: ['eventDialogTitleEdit', 'Edit event'],
+            duplicate: ['eventDialogTitleDuplicate', 'Duplicate event'],
+            move: ['eventDialogTitleMoveToGoogle', 'Move to Google Calendar']
+        };
+        const [msgKey, fallback] = titles[mode] || titles.create;
         this.editTitleElement.setAttribute('data-localize', `__MSG_${msgKey}__`);
         this.editTitleElement.textContent = window.getLocalizedMessage(msgKey) || fallback;
     }
@@ -805,11 +872,13 @@ export class LocalEventFormBuilder {
                     : cal.summary;
                 this.calendarSelect.appendChild(option);
             });
-            this.calendarSelect.value = primary ? primary.id : writable[0].id;
+            const preferred = writable.find(cal => cal.id === this.preferredCalendarId);
+            this.calendarSelect.value = (preferred || primary || writable[0]).id;
         }
 
-        // Always reset to local when (re)configuring
-        this.setSource('local');
+        // Back to the destination the dialog was opened for (local for a
+        // plain create or an edit), or local when Google is not on offer
+        this.setSource(available ? this.preferredSource : 'local');
     }
 
     /**
@@ -827,12 +896,13 @@ export class LocalEventFormBuilder {
         setPressed(this.typeDefaultBtn, !isOoo);
         setPressed(this.typeOooBtn, isOoo);
 
-        // The event type only applies to Google events
+        // The event type only applies to Google events, and not to a copy
+        // or a move, which carry over an event that is not an absence
         if (this.eventTypeRow) {
-            this.eventTypeRow.hidden = !isGoogle;
+            this.eventTypeRow.hidden = !isGoogle || this.isPrefilled;
         }
         if (this.oooPrimaryHint) {
-            this.oooPrimaryHint.hidden = !(isGoogle && !this.primaryCalendar);
+            this.oooPrimaryHint.hidden = !(isGoogle && !this.primaryCalendar) || this.isPrefilled;
         }
         if (this.oooDestinationNote) {
             const showNote = isOoo && !!this.primaryCalendar;
@@ -873,6 +943,15 @@ export class LocalEventFormBuilder {
             const fallback = isOoo ? 'Out of office' : 'Title';
             this.titleInput.setAttribute('data-localize-placeholder', `__MSG_${msgKey}__`);
             this.titleInput.placeholder = window.getLocalizedMessage(msgKey) || fallback;
+        }
+
+        // Moving a local event: whether to keep it applies only while the
+        // destination is Google (choosing Local makes it a plain copy)
+        if (this.keepLocalRow) {
+            this.keepLocalRow.hidden = !(this.isMoving && isGoogle);
+        }
+        if (this.moveRecurringHint) {
+            this.moveRecurringHint.hidden = !(this.isMoving && this.isMovingRecurring && isGoogle);
         }
 
         // Local-only fields are hidden when creating a Google event
@@ -1025,6 +1104,11 @@ export class LocalEventFormBuilder {
             if (options.onValidateTimes) options.onValidateTimes();
         });
 
+        // The recurrence end date cannot be before the event's day
+        this.modal.addEventListener(this.dateInput, 'change', () => {
+            if (this.dateInput.value) this.endDateInput.min = this.dateInput.value;
+        });
+
         // Recurrence select change
         this.modal.addEventListener(this.recurrenceSelect, 'change', () => {
             this.updateRecurrenceOptions();
@@ -1097,6 +1181,12 @@ export class LocalEventFormBuilder {
         }
         this.updateRecurrenceOptions();
 
+        // An edit keeps the event on its day
+        if (this.dateRow) this.dateRow.hidden = true;
+        this.setMoving(null);
+        this.preferredSource = 'local';
+        this.preferredCalendarId = null;
+
         this.setDialogTitle('edit');
     }
 
@@ -1155,7 +1245,7 @@ export class LocalEventFormBuilder {
      * @param {string} defaultStartTime - Default start time
      * @param {string} defaultEndTime - Default end time
      */
-    resetForCreate(defaultStartTime = '', defaultEndTime = '') {
+    resetForCreate(defaultStartTime = '', defaultEndTime = '', date = new Date()) {
         this.titleInput.value = '';
         this.descriptionInput.value = '';
         this.startTimeInput.value = defaultStartTime;
@@ -1170,8 +1260,16 @@ export class LocalEventFormBuilder {
         if (this.autoDeclineCheckbox) this.autoDeclineCheckbox.checked = false;
         this.guestField?.reset();
         this.setAdvancedExpanded(false); // collapse the accordion
+        this.preferredSource = 'local';
+        this.preferredCalendarId = null;
+        this.isPrefilled = false;
+        this.setMoving(null);
         // Resets the event type, the all-day state and the time row along with it
         this.setSource('local');
+
+        // The new event goes on the day being viewed unless another is picked
+        if (this.dateInput) this.dateInput.value = toYmd(date);
+        if (this.dateRow) this.dateRow.hidden = false;
 
         // Reset recurrence
         this.recurrenceSelect.value = RECURRENCE_TYPES.NONE;
@@ -1182,6 +1280,67 @@ export class LocalEventFormBuilder {
         this.updateRecurrenceOptions();
 
         this.setDialogTitle('create');
+    }
+
+    /**
+     * Fill the create form from an existing event (a copy, or a move to
+     * Google). Call after resetForCreate(). The destination applies once
+     * setGoogleAvailability() reports the calendars.
+     * @param {Object} prefill - From prefillFromLocalEvent / prefillFromGoogleEvent
+     * @param {Object} [options]
+     * @param {string} [options.source] - 'local' or 'google'
+     * @param {string|null} [options.calendarId] - Google calendar to start on
+     */
+    applyPrefill(prefill, { source = 'local', calendarId = null } = {}) {
+        this.titleInput.value = prefill.title || '';
+        this.descriptionInput.value = prefill.description || '';
+        this.startTimeInput.value = prefill.startTime || '';
+        this.endTimeInput.value = prefill.endTime || '';
+        this.reminderCheckbox.checked = prefill.reminder !== false;
+        this._syncDurationFromTimes();
+        if (prefill.date && this.dateInput) this.dateInput.value = prefill.date;
+
+        if (this.locationInput) this.locationInput.value = prefill.location || '';
+        if (this.meetCheckbox) this.meetCheckbox.checked = !!prefill.addMeet;
+        if (Array.isArray(prefill.guests) && prefill.guests.length > 0) {
+            this.guestField?.setGuests(prefill.guests);
+        }
+        // Show what was carried over rather than tuck it in the accordion
+        if (prefill.location || prefill.addMeet) this.setAdvancedExpanded(true);
+
+        this.preferredSource = source === 'google' ? 'google' : 'local';
+        this.preferredCalendarId = calendarId || null;
+        this.isPrefilled = true;
+        this._applyFieldVisibility();
+    }
+
+    /**
+     * Mark the form as moving a local event to Google (shows "Keep the local
+     * event"), or not.
+     * @param {Object|null} event - The local event being moved, or null
+     */
+    setMoving(event) {
+        this.isMoving = !!event;
+        this.isMovingRecurring = !!(event && (event.isRecurringInstance || event.recurrence));
+        if (this.keepLocalCheckbox) this.keepLocalCheckbox.checked = false;
+        this._applyFieldVisibility();
+    }
+
+    /**
+     * Whether the local event being moved should stay as well.
+     * @returns {boolean}
+     */
+    shouldKeepLocal() {
+        return !!this.keepLocalCheckbox?.checked;
+    }
+
+    /**
+     * The day picked for the new event.
+     * @returns {Date|null} Local midnight, or null when the field is empty or
+     *   holds no date
+     */
+    getDate() {
+        return this.dateInput ? fromYmd(this.dateInput.value) : null;
     }
 
     /**

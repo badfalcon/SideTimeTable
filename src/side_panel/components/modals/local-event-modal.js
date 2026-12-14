@@ -10,6 +10,7 @@ import {
     createDeleteButton,
     createDeleteConfirmFooter,
     createDetailHeader,
+    createDetailIconButton,
     createDetailRow,
     createFooterSpacer,
     getDisplayPrefs,
@@ -21,6 +22,7 @@ import { formatDateTimeRange } from '../../../lib/time-utils.js';
 import { buildGoogleEventResource } from '../../../lib/google/google-event-utils.js';
 import { buildAttendees } from '../../../lib/google/guest-utils.js';
 import { buildRequestId } from '../../../lib/google/request-dedupe.js';
+import { toYmd } from '../../../lib/ui/date-field.js';
 
 export class LocalEventModal extends ModalComponent {
     constructor(options = {}) {
@@ -40,6 +42,8 @@ export class LocalEventModal extends ModalComponent {
         this.viewActionFooter = null;
         this.viewEditButton = null;
         this.viewDeleteButton = null;
+        this.viewDuplicateButton = null;
+        this.viewMoveButton = null;
 
         // Delete confirmation footers (one per mode, swapped in for the
         // mode's own footer)
@@ -67,6 +71,13 @@ export class LocalEventModal extends ModalComponent {
         this.onDelete = options.onDelete || null;
         this.onCancel = options.onCancel || null;
         this.onDeleteSeries = options.onDeleteSeries || null;
+        // Copy the event, or move it to Google: (event, {toGoogle}) => void
+        this.onDuplicate = options.onDuplicate || null;
+        // Whether a Google calendar can be written to: () => Promise<boolean>
+        this.canMoveToGoogle = options.canMoveToGoogle || null;
+
+        // The local event a create is moving to Google, if any
+        this.moveFrom = null;
 
         // Edit mode (create/edit/view)
         this.mode = 'create';
@@ -115,6 +126,14 @@ export class LocalEventModal extends ModalComponent {
         header.swatch.classList.add('is-local');
         this.viewTitleElement = header.title;
         this.viewCloseButton = header.closeButton;
+        this.viewDuplicateButton = createDetailIconButton(this, {
+            id: 'localEventDuplicateButton',
+            msgKey: 'duplicateEvent',
+            fallback: 'Duplicate',
+            iconClass: 'fas fa-copy',
+            onClick: () => this._handleDuplicate(false)
+        });
+        header.trailing.appendChild(this.viewDuplicateButton);
         this.viewContent.appendChild(header.header);
 
         const body = document.createElement('div');
@@ -139,6 +158,17 @@ export class LocalEventModal extends ModalComponent {
         });
         this.viewActionFooter.appendChild(this.viewDeleteButton);
         this.viewActionFooter.appendChild(createFooterSpacer());
+        // Shown once a writable Google calendar is known to exist
+        this.viewMoveButton = createButton(this, {
+            id: 'localEventMoveToGoogleButton',
+            variant: 'secondary',
+            msgKey: 'moveToGoogle',
+            fallback: 'Move to Google',
+            iconClass: 'fab fa-google',
+            onClick: () => this._handleDuplicate(true)
+        });
+        this.viewMoveButton.hidden = true;
+        this.viewActionFooter.appendChild(this.viewMoveButton);
         this.viewEditButton = createButton(this, {
             id: 'localEventViewEditButton',
             variant: 'secondary',
@@ -237,6 +267,16 @@ export class LocalEventModal extends ModalComponent {
 
         this.show();
         this._localizeModal();
+
+        // "Move to Google" only when there is a calendar to move it to
+        this.viewMoveButton.hidden = true;
+        if (this.canMoveToGoogle) {
+            Promise.resolve(this.canMoveToGoogle()).then((available) => {
+                if (this.mode === 'view' && this.currentEvent === event) {
+                    this.viewMoveButton.hidden = !available;
+                }
+            }).catch(() => {});
+        }
 
         // Write the time in the stored language / 12-24h setting once read
         refreshDisplayPrefs().then((changed) => {
@@ -337,6 +377,18 @@ export class LocalEventModal extends ModalComponent {
     // ========== Edit Mode ==========
 
     /**
+     * Copy the event shown, or move it to Google: the controller opens the
+     * create form filled in from it.
+     * @param {boolean} toGoogle
+     * @private
+     */
+    _handleDuplicate(toGoogle) {
+        const event = this.currentEvent;
+        if (!event || !this.onDuplicate) return;
+        this.onDuplicate(event, { toGoogle });
+    }
+
+    /**
      * Save processing
      * @private
      */
@@ -400,6 +452,10 @@ export class LocalEventModal extends ModalComponent {
             isRecurringInstance: this.currentEvent?.isRecurringInstance || false,
             originalId: this.currentEvent?.originalId || null
         };
+        if (this.mode === 'create') {
+            // The day picked in the form (the day being viewed unless changed)
+            eventData.date = this.formBuilder.getDate();
+        }
 
         if (this.onSave) {
             this.onSave(eventData, this.mode);
@@ -426,7 +482,7 @@ export class LocalEventModal extends ModalComponent {
             return;
         }
 
-        const date = this._getCurrentDate ? this._getCurrentDate() : new Date();
+        const date = this.formBuilder.getDate() || (this._getCurrentDate ? this._getCurrentDate() : new Date());
         const isOutOfOffice = this.formBuilder.getEventType() === 'outOfOffice';
         // Out of office can only be created on the primary calendar; the picker
         // is hidden in that mode, so the resolved primary is used directly.
@@ -480,7 +536,9 @@ export class LocalEventModal extends ModalComponent {
         this._setSaving(true);
         let succeeded;
         try {
-            succeeded = await this.onSaveGoogle(eventResource, calendarId, requestId, { sendUpdates });
+            // A move removes the local event once the Google one exists
+            const moveFrom = this.moveFrom && !this.formBuilder.shouldKeepLocal() ? this.moveFrom : null;
+            succeeded = await this.onSaveGoogle(eventResource, calendarId, requestId, { sendUpdates, date, moveFrom });
         } catch (error) {
             // The controller handler already catches and returns a boolean, so
             // this is defensive: never let a rejection escape as an unhandled
@@ -532,6 +590,11 @@ export class LocalEventModal extends ModalComponent {
      * @private
      */
     _getStartDateForRecurrence() {
+        // A new event starts on the day picked in the form
+        const picked = this.mode === 'create' ? this.formBuilder.getDate() : null;
+        if (picked) {
+            return toYmd(picked);
+        }
         // Use injected date getter
         if (this._getCurrentDate) {
             const date = this._getCurrentDate();
@@ -658,6 +721,7 @@ export class LocalEventModal extends ModalComponent {
         this.deleteDialog.remove();
         // Abandoned submission: the next creation is a new logical request
         this._googleCreateSeed = null;
+        this.moveFrom = null;
         super.hide();
     }
 
@@ -694,6 +758,13 @@ export class LocalEventModal extends ModalComponent {
         if (!isOutOfOffice && !this.titleInput.value.trim()) {
             this._showError(window.getLocalizedMessage('pleaseEnterTitle'));
             this.titleInput.focus();
+            return false;
+        }
+
+        // Date check (create only: an edit keeps the event's day)
+        if (this.mode === 'create' && !this.formBuilder.getDate()) {
+            this._showError(window.getLocalizedMessage('pleaseEnterDate') || 'Enter a date.');
+            this.formBuilder.dateInput?.focus();
             return false;
         }
 
@@ -804,10 +875,19 @@ export class LocalEventModal extends ModalComponent {
      * Display in create new mode
      * @param {string} defaultStartTime Default start time
      * @param {string} defaultEndTime Default end time
+     * @param {Array} [writableCalendars]
+     * @param {Object} [options] - A form filled in from another event
+     * @param {Object} [options.prefill] - From prefillFromLocalEvent / prefillFromGoogleEvent
+     * @param {string} [options.purpose] - 'create', 'duplicate' or 'move' (the heading)
+     * @param {string} [options.source] - Destination to start on once Google is known
+     * @param {string|null} [options.calendarId] - Google calendar to start on
+     * @param {Object|null} [options.moveFrom] - The local event being moved to Google
      */
-    showCreate(defaultStartTime = '', defaultEndTime = '', writableCalendars = []) {
+    showCreate(defaultStartTime = '', defaultEndTime = '', writableCalendars = [], options = {}) {
+        const { prefill = null, purpose = 'create', source = 'local', calendarId = null, moveFrom = null } = options;
         this.mode = 'create';
         this.currentEvent = null;
+        this.moveFrom = moveFrom;
 
         // Create the element if it doesn't exist
         if (!this.element) {
@@ -820,7 +900,13 @@ export class LocalEventModal extends ModalComponent {
         this._showDeleteConfirm(false);
 
         // Reset form via formBuilder
-        this.formBuilder.resetForCreate(defaultStartTime, defaultEndTime);
+        const viewedDate = this._getCurrentDate ? this._getCurrentDate() : new Date();
+        this.formBuilder.resetForCreate(defaultStartTime, defaultEndTime, viewedDate);
+        if (prefill) {
+            this.formBuilder.applyPrefill(prefill, { source, calendarId });
+        }
+        this.formBuilder.setMoving(moveFrom);
+        this.formBuilder.setDialogTitle(purpose);
         // The calendar greys out end dates before the event's day (saving
         // refuses them)
         this.endDateInput.min = this._getStartDateForRecurrence();
