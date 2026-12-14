@@ -15,11 +15,11 @@ SideTimeTable は、今日の予定を Chrome のサイドパネルにタイム�
 
 【主な機能】
 
-• 予定の作成・編集：パネルから予定を作成・編集・削除。ドラッグで移動や長さの変更、複製もできます。ゲスト招待、Google Meetリンクの追加、不在予定の作成、出欠の回答にも対応
-• 複数のカレンダー：仕事用と個人用などをまとめて表示し、グループをワンタップで切り替え。グループは色分けや並べ替えも可能
-• ローカル予定：単発・繰り返し（毎日・毎週・毎月・平日）の予定を追加。タイムラインをドラッグしてすぐ作成。あとから Google カレンダーへ移すことも可能
-• 会議に遅れない：予定の前にデスクトップ通知（クリックでその予定へ移動）。予定の「参加」ボタンからそのまま会議へ入れて、ツールバーのアイコンには次の予定までの時間を表示
-• 自分好みに：メモ欄、カラーテーマ（色覚対応プリセット付き）、ダークモード、作業時間、12/24時間表記、キーボード操作、日本語・英語
+• 予定の作成・編集：パネルから予定を作成・編集・削除。ドラッグで移動や長さの変更も。ゲスト招待、Google Meetリンクの追加、不在予定の作成、出欠の回答にも対応
+• 複数のカレンダー：仕事用と個人用などをまとめて表示し、グループをワンタップで切り替え
+• ローカル予定：単発・繰り返し（毎日・毎週・毎月・平日）の予定を追加。タイムラインをドラッグしてすぐ作成
+• 会議に遅れない：予定の前にデスクトップ通知。予定の「参加」ボタンから会議へ、アイコンには次の予定までの時間
+• 自分好みに：メモ欄、カラーテーマ（色覚対応プリセット付き）、ダークモード、作業時間、12/24時間表記、日本語・英語
 
 【プライバシー】
 
@@ -44,11 +44,11 @@ On busy meeting days, your next event and your free time stay in view without sw
 
 [Key Features]
 
-• Create and edit events: Create, edit, and delete events from the panel. Drag to move or resize them, or duplicate them. Invite guests, add Google Meet links, create out-of-office events, and RSVP
-• Multiple calendars: Show work and personal ones together, switch between groups in one tap, and colour and reorder your groups
-• Local events: Add one-off or recurring events (daily, weekly, monthly, weekdays), or drag on the timeline to create one. Move them to Google Calendar later if you like
-• Never late for a meeting: Desktop notifications before events (click one to jump to the event), a Join button on the event to enter the call, and the time until your next event on the toolbar icon
-• Make it yours: Memo panel, color themes (with color-vision presets), dark mode, work hours, 12/24-hour time, keyboard shortcuts, English and Japanese
+• Create and edit events: Create, edit, and delete events from the panel. Drag to move or resize them. Invite guests, add Google Meet links, create out-of-office events, and RSVP
+• Multiple calendars: Show work and personal ones together and switch between groups in one tap
+• Local events: Add one-off or recurring events (daily, weekly, monthly, weekdays), or drag on the timeline to create one
+• Never late for a meeting: Desktop notifications before events, a Join button on the event, and the time until your next event on the toolbar icon
+• Make it yours: Memo panel, color themes (with color-vision presets), dark mode, work hours, 12/24-hour time, English and Japanese
 
 [Privacy]
 
