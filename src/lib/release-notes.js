@@ -6,6 +6,24 @@
  */
 export const RELEASE_NOTES = [
     {
+        version: '2.2.0',
+        date: '2026-12-14',
+        highlights: {
+            en: [
+                'Join video calls from the event itself, and see how long until your next event on the toolbar icon',
+                'Drag an event to move it, or drag its edge to change how long it lasts',
+                'Switch between calendar groups in one tap under the header, and give each group a colour',
+                'Duplicate events, move local events to Google Calendar, and change days with the keyboard (← → / T / N)'
+            ],
+            ja: [
+                '予定から会議に「参加」でき、ツールバーのアイコンで次の予定までの時間がわかるように',
+                '予定をドラッグして移動、端をドラッグして長さを変更できるように',
+                'ヘッダー下のボタンでカレンダーグループをワンタップで切り替え、グループに色を付けられるように',
+                '予定の複製やローカル予定の Google カレンダーへの移動、キーボード操作（← → / T / N）に対応'
+            ]
+        }
+    },
+    {
         version: '2.1.0',
         date: '2026-12-08',
         highlights: {
