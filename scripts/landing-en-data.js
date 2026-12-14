@@ -75,6 +75,7 @@ const EN = {
     'demo.try': 'Try it in the panel',
     'demo.noSettings': 'The demo has no settings page. See the settings in the screenshots.',
     'demo.seeShots': 'Screenshots',
+    'demo.noLinks': 'The demo events are made up, so links to meetings and calendars do not open.',
     'demo.scenarioLabel': 'Whose day',
     'demo.scenarioDev': 'Dev team',
     'demo.scenarioSales': 'Sales',

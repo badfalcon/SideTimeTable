@@ -349,8 +349,11 @@
     <div class="demo-side-body">
         <div class="demo-side-loading" aria-hidden="true"></div>
         <p class="demo-toast" role="status" hidden="">
-            <span>The demo has no settings page. See the settings in the screenshots.</span>
-            <a href="#screenshots">Screenshots</a>
+            <span class="demo-toast-msg" data-notice="settings">
+                <span>The demo has no settings page. See the settings in the screenshots.</span>
+                <a href="#screenshots">Screenshots</a>
+            </span>
+            <span class="demo-toast-msg" data-notice="link">The demo events are made up, so links to meetings and calendars do not open.</span>
         </p>
         <iframe class="demo-side-frame" data-src="../demo/?lang=en" title="SideTimeTable demo"></iframe>
     </div>
@@ -554,8 +557,10 @@ window.addEventListener('message', (e) => {
     if (e.source !== demoFrame.contentWindow || !e.data || e.data.type !== 'sidetimetable-demo') return;
     if (e.data.ready) demoSide.classList.add('is-ready');
     if (e.data.escape) setDemoOpen(false);
-    // The panel's settings button: there is no settings page in the demo
-    if (e.data.notice === 'settings') {
+    // What the demo cannot do: open the settings page, or follow a link out
+    // of made-up events
+    if (e.data.notice === 'settings' || e.data.notice === 'link') {
+        demoToast.querySelectorAll('[data-notice]').forEach((m) => { m.hidden = m.dataset.notice !== e.data.notice; });
         demoToast.hidden = false;
         clearTimeout(demoToastTimer);
         demoToastTimer = setTimeout(() => { demoToast.hidden = true; }, 6000);

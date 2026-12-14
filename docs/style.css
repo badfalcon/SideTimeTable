@@ -1232,6 +1232,15 @@ html.demo-open .demo-launcher { display: none; }
 
 .demo-toast[hidden] { display: none; }
 
+.demo-toast-msg {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+}
+
+.demo-toast-msg[hidden] { display: none; }
+
 .demo-toast a {
     color: inherit;
     font-weight: 600;

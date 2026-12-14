@@ -167,7 +167,8 @@
             setBadgeText: function () {}, setBadgeTextColor: function () {},
             setBadgeBackgroundColor: function () {}, setTitle: function () {}
         },
-        tabs: { create: function (opts) { if (opts && opts.url) window.open(opts.url, '_blank', 'noopener'); } },
+        // Links out of the demo (the store review page) are not opened
+        tabs: { create: function () { tellParent({ notice: 'link' }); return Promise.resolve(); } },
         identity: {}
     };
 
@@ -239,6 +240,24 @@
             setTimeout(function () { SHOW[e.data.show](controller); }, 60);
         }
     });
+
+    // The demo's meetings, calendars and guests are made up: links out of the
+    // panel (join a meeting, open in Google Calendar, mail a guest) do not
+    // open, and the landing page says why
+    function blockLink(e) {
+        const link = e.target && e.target.closest && e.target.closest('a[href]');
+        if (!link) return;
+        const href = link.getAttribute('href');
+        if (!href || href.charAt(0) === '#') return;
+        e.preventDefault();
+        if (e.type === 'click') tellParent({ notice: 'link' });
+    }
+    document.addEventListener('click', blockLink, true);
+    document.addEventListener('auxclick', blockLink, true);
+    window.open = function () {
+        tellParent({ notice: 'link' });
+        return null;
+    };
 
     // Escape with nothing open in the panel closes the demo, as it does with
     // the focus on the landing page

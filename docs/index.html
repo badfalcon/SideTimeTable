@@ -377,8 +377,11 @@
     <div class="demo-side-body">
         <div class="demo-side-loading" aria-hidden="true"></div>
         <p class="demo-toast" role="status" hidden>
-            <span data-i18n="demo.noSettings">デモでは設定ページは開きません。設定画面は「実際の画面」で見られます。</span>
-            <a href="#screenshots" data-i18n="demo.seeShots">実際の画面へ</a>
+            <span class="demo-toast-msg" data-notice="settings">
+                <span data-i18n="demo.noSettings">デモでは設定ページは開きません。設定画面は「実際の画面」で見られます。</span>
+                <a href="#screenshots" data-i18n="demo.seeShots">実際の画面へ</a>
+            </span>
+            <span class="demo-toast-msg" data-notice="link" data-i18n="demo.noLinks">デモの予定は架空のものなので、会議やカレンダーへのリンクは開きません。</span>
         </p>
         <iframe class="demo-side-frame" data-src="demo/?lang=ja" title="SideTimeTable のデモ" data-i18n-title="demo.panelLabel"></iframe>
     </div>
@@ -582,8 +585,10 @@ window.addEventListener('message', (e) => {
     if (e.source !== demoFrame.contentWindow || !e.data || e.data.type !== 'sidetimetable-demo') return;
     if (e.data.ready) demoSide.classList.add('is-ready');
     if (e.data.escape) setDemoOpen(false);
-    // The panel's settings button: there is no settings page in the demo
-    if (e.data.notice === 'settings') {
+    // What the demo cannot do: open the settings page, or follow a link out
+    // of made-up events
+    if (e.data.notice === 'settings' || e.data.notice === 'link') {
+        demoToast.querySelectorAll('[data-notice]').forEach((m) => { m.hidden = m.dataset.notice !== e.data.notice; });
         demoToast.hidden = false;
         clearTimeout(demoToastTimer);
         demoToastTimer = setTimeout(() => { demoToast.hidden = true; }, 6000);
