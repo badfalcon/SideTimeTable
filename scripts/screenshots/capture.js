@@ -29,7 +29,9 @@ const ROOT = path.resolve(__dirname, '..', '..');
 // Demo-mode configuration. FIXED_* pin what the screenshots display; the date
 // is a Wednesday so both locales show a plain weekday.
 const FIXED_DATE = '2026-07-15';
-const FIXED_TIME = '10:25';
+// 10:38 puts the 10:45 interview inside its join window, so its "Join" button
+// shows filled in.
+const FIXED_TIME = '10:38';
 const DEMO_SCENARIO = 'dev_team';
 // Teammates from the dev_team scenario, invited in the Google create dialog
 const DEMO_GUESTS = ['jordan@team.com', 'sam@team.com', 'jamie@team.com'];
@@ -235,6 +237,8 @@ async function capture(lang, { rawDir, landingUrl }) {
         await backdrop.setViewportSize({ width: PAGE_W, height: CONTENT_H });
         await backdrop.goto(lang === 'ja' ? landingUrl : new URL('en/index.html', landingUrl).href, { waitUntil: 'load' });
         await backdrop.waitForTimeout(1500); // hero entrance animations finish
+        // The demo launcher floats over the page; the screenshot already shows the panel
+        await backdrop.addStyleTag({ content: '.demo-launcher { display: none !important; }' });
         await backdrop.screenshot({ path: out('landing'), animations: 'disabled' });
         await backdrop.goto(changelogUrl, { waitUntil: 'load' });
         await backdrop.waitForSelector('h1', { timeout: 10000 });
