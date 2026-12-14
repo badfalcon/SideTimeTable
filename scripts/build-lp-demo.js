@@ -12,7 +12,8 @@
  *   vendor/fontawesome/   the vendored icon font
  *   locales/{en,ja}/      the message files (GitHub Pages skips "_locales")
  *
- * Run after changing the side panel, before publishing the landing page:
+ * The demo need not match each release: rebuild when the side panel's look
+ * has changed enough to be worth showing:
  *   npm run build:lp-demo
  *
  * The extension's own build (dist/, manifest.json) is not touched.

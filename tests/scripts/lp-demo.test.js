@@ -1,7 +1,7 @@
 /**
  * The landing page's hands-on demo (docs/demo/, built by
  * scripts/build-lp-demo.js): every file its page loads is there, and it was
- * built for the current version. Rebuild with `npm run build:lp-demo`.
+ * built with the demo data. Rebuild with `npm run build:lp-demo`.
  */
 const fs = require('fs');
 const path = require('path');
@@ -36,12 +36,6 @@ describe('landing page demo (docs/demo/)', () => {
     test('is built with the demo data', () => {
         // The production stub has no demo scenarios; the demo data does
         expect(read(path.join(DEMO, 'side_panel.bundle.js'))).toContain('sales_team');
-    });
-
-    test('is built for the current version (run `npm run build:lp-demo` if this fails)', () => {
-        const { version } = JSON.parse(read(path.join(ROOT, 'manifest.prod.json')));
-        expect(read(path.join(DEMO, 'chrome-shim.js'))).toContain(`const VERSION = '${version}';`);
-        expect(html).toContain(`side_panel.bundle.js?v=${version}`);
     });
 
     test('is kept out of search results', () => {
