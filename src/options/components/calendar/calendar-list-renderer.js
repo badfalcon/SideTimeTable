@@ -12,6 +12,7 @@
  * group's checkbox in the same column.
  */
 import { createButton, createIcon, createIconButton, createNotice, msg, msgWith } from '../base/settings-dom.js';
+import { groupColorHex } from '../../../lib/google/group-colors.js';
 
 /** Id of the hidden text that tells how to move a group (the handles point to it) */
 export const GROUP_REORDER_HINT_ID = 'calendar-group-reorder-hint';
@@ -140,6 +141,15 @@ export class CalendarListRenderer {
             header.appendChild(this.createDragHandle(group));
         }
         header.appendChild(collapseIcon);
+        const colorHex = groupColorHex(group);
+        if (colorHex) {
+            // The group's colour (data, like a calendar's own colour)
+            const dot = document.createElement('span');
+            dot.className = 'group-color-dot';
+            dot.setAttribute('aria-hidden', 'true');
+            dot.style.setProperty('--group-color', colorHex);
+            header.appendChild(dot);
+        }
         header.appendChild(nameSpan);
         header.appendChild(createCount(fullGroupIds.length));
         header.appendChild(actions);

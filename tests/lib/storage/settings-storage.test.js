@@ -104,6 +104,16 @@ describe('settings-storage', () => {
             expect(result).toEqual([]);
         });
 
+        test('keeps a palette colour and drops an unknown one', async () => {
+            await saveCalendarGroups([
+                { id: 'g1', name: 'A', calendarIds: [], color: 'teal' },
+                { id: 'g2', name: 'B', calendarIds: [], color: '#ff0000' }
+            ]);
+            const result = await loadCalendarGroups();
+            expect(result[0].color).toBe('teal');
+            expect(result[1]).not.toHaveProperty('color');
+        });
+
         test('sanitizes malformed group data', async () => {
             // Directly save malformed data via StorageHelper
             await saveCalendarGroups([

@@ -61,6 +61,8 @@ export class TimelineComponent extends Component {
         // header) or over the timeline's top-right corner otherwise
         this.onCalendarChange = options.onCalendarChange || null;
         this.getFilterMount = options.getFilterMount || null;
+        // Where the group view chips go (a row under the header), if anywhere
+        this.getViewBarMount = options.getViewBarMount || null;
         this.onManageCalendars = options.onManageCalendars || null;
         this.calendarFilter = null;
 
@@ -192,6 +194,11 @@ export class TimelineComponent extends Component {
             this.calendarFilter.mountIn(mount);
         } else {
             this.calendarFilter.attachTo(container);
+        }
+        // The group view chips under the header
+        const viewBar = this.getViewBarMount?.();
+        if (viewBar) {
+            this.calendarFilter.mountViewBar(viewBar);
         }
     }
 

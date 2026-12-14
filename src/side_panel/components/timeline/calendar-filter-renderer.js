@@ -15,6 +15,7 @@
  */
 
 import { calendarMatchesSearch } from '../../../lib/google/calendar-search.js';
+import { groupColorHex } from '../../../lib/google/group-colors.js';
 
 // The search box only earns its place once the list no longer fits at a glance
 export const SEARCH_MIN_CALENDARS = 9;
@@ -302,7 +303,7 @@ export class CalendarFilterRenderer {
      * which shows every match.
      * @private
      */
-    _createGroupHeader(name, groupId, searching) {
+    _createGroupHeader(name, groupId, searching, colorHex = null) {
         const header = document.createElement('div');
         header.className = 'timeline-calendar-filter-group-header';
         header.dataset.groupId = groupId;
@@ -323,6 +324,14 @@ export class CalendarFilterRenderer {
         nameSpan.textContent = name;
 
         toggle.appendChild(collapseIcon);
+        if (colorHex) {
+            // The group's colour, set in Settings (data, like a calendar's)
+            const dot = document.createElement('span');
+            dot.className = 'group-color-dot';
+            dot.setAttribute('aria-hidden', 'true');
+            dot.style.setProperty('--group-color', colorHex);
+            toggle.appendChild(dot);
+        }
         toggle.appendChild(nameSpan);
         toggle.addEventListener('click', () => {
             const body = header.nextElementSibling;
@@ -352,7 +361,7 @@ export class CalendarFilterRenderer {
      * @private
      */
     _renderGroupSection(group, calendars, allCalendars, selectedIds, searching = false) {
-        const { header, collapsed } = this._createGroupHeader(group.name, group.id, searching);
+        const { header, collapsed } = this._createGroupHeader(group.name, group.id, searching, groupColorHex(group));
 
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox';

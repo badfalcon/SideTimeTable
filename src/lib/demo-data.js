@@ -1024,12 +1024,14 @@ const _DEMO_CALENDAR_GROUPS = {
     dev_team: [
         {
             id: 'group_demo_members',
+            color: 'blue',
             name: ['Team Members', 'チームメンバー'],
             calendarIds: ['jordan@team.com', 'sam@team.com', 'jamie@team.com', 'casey@team.com'],
             collapsed: false
         },
         {
             id: 'group_demo_shared',
+            color: 'orange',
             name: ['Shared Calendars', '共有カレンダー'],
             calendarIds: ['eng-team@team.com', 'product@team.com', 'research@team.com'],
             collapsed: false
@@ -1038,12 +1040,14 @@ const _DEMO_CALENDAR_GROUPS = {
     sales_team: [
         {
             id: 'group_demo_sales',
+            color: 'green',
             name: ['Sales Team', '営業チーム'],
             calendarIds: ['mike@sales.com', 'tom@sales.com', 'lisa@sales.com', 'emma@sales.com'],
             collapsed: false
         },
         {
             id: 'group_demo_mkt',
+            color: 'pink',
             name: ['Marketing', 'マーケティング'],
             calendarIds: ['mkt@sales.com'],
             collapsed: false
@@ -1052,12 +1056,14 @@ const _DEMO_CALENDAR_GROUPS = {
     manager: [
         {
             id: 'group_demo_eng',
+            color: 'teal',
             name: ['Engineering', '開発部'],
             calendarIds: ['alex@eng.com', 'riley@eng.com', 'morgan@eng.com', 'jamie@eng.com'],
             collapsed: false
         },
         {
             id: 'group_demo_org',
+            color: 'purple',
             name: ['Organization', '組織'],
             calendarIds: ['hr@eng.com', 'company@eng.com'],
             collapsed: false
