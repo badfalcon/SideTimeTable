@@ -3,8 +3,8 @@
  * Calendar visibility toggling. It sits in the header (mountIn), or pinned to
  * the timeline's top-right corner (attachTo) when no header slot is given.
  * Supports calendar groups for batch toggling, and group views: "All" and a
- * chip per group that shows only that group, at the top of the popover and,
- * when a slot is given (mountViewBar), in a row under the header.
+ * chip per group that shows only that group, in a row under the header
+ * (mountViewBar).
  */
 import { Component } from '../base/component.js';
 import { sendMessage } from '../../../lib/chrome-messaging.js';
@@ -76,7 +76,6 @@ export class TimelineCalendarFilter extends Component {
             onGroupToggle: (group, calendars, checked) => this._handleGroupToggle(group, calendars, checked),
             isGroupCollapsed: (groupId) => this.collapsedGroupIds.has(groupId),
             onGroupCollapse: (groupId, collapsed) => this._handleGroupCollapse(groupId, collapsed),
-            onViewSelect: (viewId) => this._applyView(viewId),
             onManageClick: this.onManageCalendars
                 ? () => {
                     this._close();
@@ -621,14 +620,10 @@ export class TimelineCalendarFilter extends Component {
     }
 
     /**
-     * Bring the chips in the popover and under the header up to date with
-     * the selection.
+     * Bring the chips under the header up to date with the selection.
      * @private
      */
     _refreshViewChips() {
-        if (this.isOpen && this.calendarList) {
-            this.renderer?.renderViewChips(this.dropdown, this.calendars, this.selectedIds, this.calendarGroups);
-        }
         this._renderViewBar();
     }
 

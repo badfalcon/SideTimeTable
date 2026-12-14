@@ -1,7 +1,7 @@
 /**
  * Group view chips: "All" and one chip per group, each showing only that
- * group's calendars with one tap. The same row sits under the header and at
- * the top of the calendar filter; the chip matching the current selection is
+ * group's calendars with one tap, in a row under the header. The chip
+ * matching the current selection is
  * marked (aria-pressed), and none is when the selection was made by hand.
  */
 

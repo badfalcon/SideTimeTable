@@ -4203,9 +4203,8 @@ body.event-resizing * {
 }
 
 /* ── Group views ──────────────────────────────────────────────────────
-   "All" and a chip per group, each showing only that group with one tap.
-   A row under the header (scrolls sideways when it does not fit) and the
-   same chips at the top of the calendar filter (wrapping). The pressed
+   "All" and a chip per group, each showing only that group with one tap,
+   in a row under the header (scrolls sideways when it does not fit). The pressed
    chip is tinted with the group's colour (data, set in Settings), or the
    accent colour for "All" and groups without one. */
 .header-group-bar {
@@ -4243,12 +4242,6 @@ body.event-resizing * {
 
 .group-view-chips.is-in-bar {
     width: max-content;
-}
-
-.group-view-chips.is-in-filter {
-    flex-wrap: wrap;
-    flex-shrink: 0;
-    padding: 2px 10px 8px;
 }
 
 .group-view-chip {
