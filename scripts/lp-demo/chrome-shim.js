@@ -24,6 +24,12 @@
     const lang = params.get('lang') === 'en' ? 'en' : 'ja';
     const dark = params.get('theme') === 'dark';
 
+    function tellParent(data) {
+        if (window.parent === window) return;
+        const message = { type: 'sidetimetable-demo' };
+        Object.keys(data).forEach(function (k) { message[k] = data[k]; });
+        window.parent.postMessage(message, location.origin);
+    }
     const clone = function (value) { return value === undefined ? undefined : JSON.parse(JSON.stringify(value)); };
     const done = function (cb, value) {
         if (typeof cb === 'function') { setTimeout(function () { cb(value); }, 0); return undefined; }
@@ -141,7 +147,8 @@
             },
             onMessage: noopEvent,
             onInstalled: noopEvent,
-            openOptionsPage: function () {},
+            // No settings page in the demo: the landing page says so
+            openOptionsPage: function () { tellParent({ notice: 'settings' }); },
             setUninstallURL: function () {}
         },
         alarms: {
@@ -229,6 +236,23 @@
         }
     });
 
+    // Escape with nothing open in the panel closes the demo, as it does with
+    // the focus on the landing page
+    function overlayOpen() {
+        const modalShown = Array.prototype.some.call(document.querySelectorAll('.modal'), function (m) {
+            return m.style.display === 'block';
+        });
+        let popoverShown = false;
+        try { popoverShown = !!document.querySelector(':popover-open'); } catch (_e) { /* no popover API */ }
+        return modalShown || popoverShown
+            || !!document.querySelector('.timeline-calendar-filter-btn[aria-expanded="true"]');
+    }
+    window.addEventListener('keydown', function (e) {
+        // Only a real key press: closeOverlays() sends its own Escape
+        if (e.key !== 'Escape' || !e.isTrusted || overlayOpen()) return;
+        tellParent({ escape: true });
+    }, true);
+
     // The outline the landing page's pointers draw
     const spotStyle = document.createElement('style');
     spotStyle.textContent = '.' + SPOT_CLASS + '{outline:2px solid var(--side-calendar-accent-color);'
@@ -244,7 +268,7 @@
             tries++;
             if (document.querySelector('.google-event, .local-event') || tries > 100) {
                 clearInterval(timer);
-                window.parent.postMessage({ type: 'sidetimetable-demo', ready: true }, location.origin);
+                tellParent({ ready: true });
             }
         }, 100);
     }

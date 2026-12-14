@@ -369,6 +369,10 @@
     </div>
     <div class="demo-side-body">
         <div class="demo-side-loading" aria-hidden="true"></div>
+        <p class="demo-toast" role="status" hidden>
+            <span data-i18n="demo.noSettings">デモでは設定ページは開きません。設定画面は「実際の画面」で見られます。</span>
+            <a href="#screenshots" data-i18n="demo.seeShots">実際の画面へ</a>
+        </p>
         <iframe class="demo-side-frame" data-src="demo/?lang=ja" title="SideTimeTable のデモ" data-i18n-title="demo.panelLabel"></iframe>
     </div>
 </aside>
@@ -565,10 +569,20 @@ demoSide.querySelector('[data-demo-close]').addEventListener('click', () => setD
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !demoSide.hidden && !document.querySelector('dialog[open]')) setDemoOpen(false);
 });
+const demoToast = demoSide.querySelector('.demo-toast');
+let demoToastTimer = null;
 window.addEventListener('message', (e) => {
     if (e.source !== demoFrame.contentWindow || !e.data || e.data.type !== 'sidetimetable-demo') return;
     if (e.data.ready) demoSide.classList.add('is-ready');
+    if (e.data.escape) setDemoOpen(false);
+    // The panel's settings button: there is no settings page in the demo
+    if (e.data.notice === 'settings') {
+        demoToast.hidden = false;
+        clearTimeout(demoToastTimer);
+        demoToastTimer = setTimeout(() => { demoToast.hidden = true; }, 6000);
+    }
 });
+demoToast.querySelector('a').addEventListener('click', () => { demoToast.hidden = true; });
 const demoThemeButtons = [...demoSide.querySelectorAll('[data-demo-theme]')];
 demoThemeButtons.forEach((button) => {
     button.addEventListener('click', () => {

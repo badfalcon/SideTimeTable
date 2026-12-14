@@ -73,6 +73,8 @@ const EN = {
     'demo.closeDemo': 'Close the demo',
     'demo.heroNote': 'That is the real SideTimeTable on the right, with sample events. Think of this page as the tab you are working in: open an event, or step to another day.',
     'demo.try': 'Try it in the panel',
+    'demo.noSettings': 'The demo has no settings page. See the settings in the screenshots.',
+    'demo.seeShots': 'Screenshots',
 
     'features.title': 'What the side panel does',
     'features.sub': 'Check, add and note down today’s plans without leaving the tab you are in',
