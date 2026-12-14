@@ -4215,6 +4215,19 @@ body.event-resizing * {
     scrollbar-width: none;
 }
 
+/* More chips hidden on a side: that edge fades out */
+.header-group-bar.can-scroll-left {
+    mask-image: linear-gradient(to right, transparent, #000 28px);
+}
+
+.header-group-bar.can-scroll-right {
+    mask-image: linear-gradient(to left, transparent, #000 28px);
+}
+
+.header-group-bar.can-scroll-left.can-scroll-right {
+    mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+}
+
 .header-group-bar::-webkit-scrollbar {
     display: none;
 }
@@ -4258,7 +4271,7 @@ body.event-resizing * {
     cursor: pointer;
 }
 
-.group-view-chip:hover:not(:disabled) {
+.group-view-chip:hover:not(:disabled):not([aria-pressed="true"]) {
     background: var(--side-calendar-subtle-bg-hover);
     color: var(--side-calendar-panel-text-color);
 }

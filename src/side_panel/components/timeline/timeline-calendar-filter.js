@@ -16,7 +16,7 @@ import { isDemoMode, getDemoCalendarGroups, getDemoCalendars } from '../../../li
 import { CalendarFilterRenderer, UNGROUPED_FILTER_ID } from './calendar-filter-renderer.js';
 import { toggleGroupSelection } from '../../../lib/google/calendar-group-selection.js';
 import { selectionForView } from '../../../lib/google/group-view.js';
-import { createGroupViewChips } from './group-view-chips.js';
+import { createGroupViewChips, attachChipScroller, revealPressedChip } from './group-view-chips.js';
 
 export class TimelineCalendarFilter extends Component {
     constructor(options = {}) {
@@ -47,6 +47,7 @@ export class TimelineCalendarFilter extends Component {
         this.refreshBtn = null;
         // The row of group view chips under the header (mountViewBar)
         this.viewBar = null;
+        this._viewBarScroller = null;
         this._authReady = null;
         this._viewBarLoading = null;
         this._boundOnStorageChanged = null;
@@ -645,6 +646,8 @@ export class TimelineCalendarFilter extends Component {
         }
         this.viewBar = slot;
         this.viewBar.hidden = true;
+        // Too many groups for one line: faded edges, wheel scrolls sideways
+        this._viewBarScroller = attachChipScroller(slot);
 
         if (!this._boundOnStorageChanged && chrome?.storage?.onChanged) {
             this._boundOnStorageChanged = (changes, areaName) => {
@@ -732,6 +735,9 @@ export class TimelineCalendarFilter extends Component {
             onSelect: (viewId) => this._applyView(viewId),
             className: 'is-in-bar'
         }));
+        // Keep the chosen group in view, then refresh the faded edges
+        revealPressedChip(bar);
+        this._viewBarScroller?.update();
     }
 
     /**
@@ -764,6 +770,10 @@ export class TimelineCalendarFilter extends Component {
         if (this._boundOnStorageChanged) {
             chrome?.storage?.onChanged?.removeListener(this._boundOnStorageChanged);
             this._boundOnStorageChanged = null;
+        }
+        if (this._viewBarScroller) {
+            this._viewBarScroller.destroy();
+            this._viewBarScroller = null;
         }
         if (this.viewBar) {
             this.viewBar.innerHTML = '';
