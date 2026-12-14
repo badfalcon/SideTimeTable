@@ -4201,3 +4201,112 @@ body.event-resizing * {
     opacity: 0.45;
     cursor: default;
 }
+
+/* ── Group views ──────────────────────────────────────────────────────
+   "All" and a chip per group, each showing only that group with one tap,
+   in a row under the header (scrolls sideways when it does not fit). The pressed
+   chip is tinted with the group's colour (data, set in Settings), or the
+   accent colour for "All" and groups without one. */
+.header-group-bar {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0 8px 6px;
+    scrollbar-width: none;
+}
+
+/* More chips hidden on a side: that edge fades out */
+.header-group-bar.can-scroll-left {
+    mask-image: linear-gradient(to right, transparent, #000 28px);
+}
+
+.header-group-bar.can-scroll-right {
+    mask-image: linear-gradient(to left, transparent, #000 28px);
+}
+
+.header-group-bar.can-scroll-left.can-scroll-right {
+    mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+}
+
+.header-group-bar::-webkit-scrollbar {
+    display: none;
+}
+
+.header-group-bar[hidden] {
+    display: none;
+}
+
+.group-view-chips {
+    display: flex;
+    gap: 6px;
+}
+
+.group-view-chips.is-in-bar {
+    width: max-content;
+}
+
+.group-view-chip {
+    --chip-color: var(--group-color, var(--side-calendar-accent-color));
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 160px;
+    height: 26px;
+    margin: 0;
+    padding: 0 10px;
+    border: 1px solid var(--side-calendar-border-color);
+    border-radius: var(--side-calendar-radius-pill);
+    background: transparent;
+    color: var(--side-calendar-secondary-text-color);
+    font-family: inherit;
+    font-size: var(--side-calendar-font-small);
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.group-view-chip:hover:not(:disabled):not([aria-pressed="true"]) {
+    background: var(--side-calendar-subtle-bg-hover);
+    color: var(--side-calendar-panel-text-color);
+}
+
+.group-view-chip:focus-visible {
+    outline: 2px solid var(--side-calendar-accent-color);
+    outline-offset: 1px;
+}
+
+.group-view-chip[aria-pressed="true"] {
+    border-color: var(--chip-color);
+    background: color-mix(in srgb, var(--chip-color) 16%, transparent);
+    color: var(--side-calendar-panel-text-color);
+    font-weight: 600;
+    cursor: default;
+}
+
+.group-view-chip:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.group-view-chip-dot {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--group-color);
+}
+
+.group-view-chip-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* The group's colour beside its name in the calendar filter */
+.timeline-calendar-filter-group-toggle .group-color-dot {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    margin-right: -4px;
+    border-radius: 50%;
+    background: var(--group-color);
+}
