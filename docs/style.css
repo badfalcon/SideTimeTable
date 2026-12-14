@@ -1023,7 +1023,16 @@ html[lang="en"] .hero-title {
 :root { --demo-w: 360px; }
 
 html.demo-open body { margin-right: var(--demo-w); }
-html.demo-open .navbar { inset-inline-end: var(--demo-w); }
+html.demo-open .navbar { inset-inline-end: calc(var(--demo-w) + var(--demo-sbw, 0px)); }
+
+/* With the demo open the page scrolls in <body>, so its scrollbar sits to
+   the left of the panel */
+html.demo-scroll { overflow: hidden; height: 100%; }
+html.demo-scroll body {
+    height: 100%;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+}
 
 .demo-launcher {
     position: fixed;
@@ -1064,7 +1073,14 @@ html.demo-open .demo-launcher { display: none; }
     box-shadow: -8px 0 24px rgba(31, 27, 22, 0.06);
 }
 
-.demo-side[hidden] { display: none; }
+/* Closed, the panel stays laid out off screen, so the timeline keeps its
+   scroll position for the next open */
+.demo-side[hidden] {
+    display: flex;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(100%);
+}
 
 /* Chrome's own side panel header: the extension, then the controls */
 .demo-side-bar {
@@ -1338,5 +1354,6 @@ html.demo-open .when-demo-closed { display: none; }
     .hero-content,
     .hero-visual,
     .hero-demo-arrow { animation: none; }
-    html { scroll-behavior: auto; }
+    html,
+    html.demo-scroll body { scroll-behavior: auto; }
 }

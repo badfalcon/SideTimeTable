@@ -425,14 +425,27 @@ const morphGhost = (ghost, from, to, toFull) => {
 const slideMargin = (open) => {
     if (window.innerWidth <= 768) return;
     const w = demoWidth();
+    const nav = getComputedStyle(document.getElementById('navbar')).right;
     const opts = { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
-    const [from, to] = open ? ['0px', w] : [w, '0px'];
-    document.body.animate({ marginRight: [from, to] }, opts);
-    document.getElementById('navbar').animate({ right: [from, to] }, opts);
+    document.body.animate({ marginRight: open ? ['0px', w] : [w, '0px'] }, opts);
+    document.getElementById('navbar').animate({ right: open ? ['0px', nav] : [nav, '0px'] }, opts);
 };
+// With the demo open the page scrolls inside <body> rather than the window,
+// so its scrollbar sits beside the panel, as a tab's does beside Chrome's
+// side panel. The scroll position carries over each way.
+const root = document.documentElement;
+const pageScrollY = () => (root.classList.contains('demo-scroll') ? document.body.scrollTop : window.scrollY);
 const setOpenState = (open) => {
+    const y = pageScrollY();
     demoSide.hidden = !open;
-    document.documentElement.classList.toggle('demo-open', open);
+    root.classList.toggle('demo-open', open);
+    root.classList.toggle('demo-scroll', open);
+    if (open) {
+        document.body.scrollTo({ top: y, behavior: 'instant' });
+        root.style.setProperty('--demo-sbw', (document.body.offsetWidth - document.body.clientWidth) + 'px');
+    } else {
+        window.scrollTo({ top: y, behavior: 'instant' });
+    }
     demoOpeners.forEach((b) => b.setAttribute('aria-expanded', String(open)));
 };
 
@@ -542,9 +555,9 @@ demoThemeButtons.forEach((button) => {
 
 // Scroll-based navbar effect
 const navbar = document.getElementById('navbar');
-window.addEventListener('scroll', () => {
-    navbar.classList.toggle('scrolled', window.scrollY > 8);
-}, { passive: true });
+const onPageScroll = () => navbar.classList.toggle('scrolled', pageScrollY() > 8);
+window.addEventListener('scroll', onPageScroll, { passive: true });
+document.body.addEventListener('scroll', onPageScroll, { passive: true });
 
 // Screenshots: a lightbox over the five shots
 const shots = [...document.querySelectorAll('.shot img')];
