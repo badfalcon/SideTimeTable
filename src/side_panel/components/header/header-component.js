@@ -31,6 +31,7 @@ export class HeaderComponent extends Component {
         this.syncButton = null;
         this.settingsButton = null;
         this.filterSlot = null;
+        this.groupBarSlot = null;
 
         // Language of the date label ('ja' / 'en'), resolved asynchronously
         this.locale = document.documentElement.lang === 'ja' ? 'ja' : 'en';
@@ -79,6 +80,13 @@ export class HeaderComponent extends Component {
 
         wrapper.appendChild(header);
 
+        // The group view chips ("All / Work / Family"), filled by the
+        // calendar filter; hidden until there are groups
+        this.groupBarSlot = document.createElement('div');
+        this.groupBarSlot.className = 'header-group-bar';
+        this.groupBarSlot.hidden = true;
+        wrapper.appendChild(this.groupBarSlot);
+
         // Setup the event listeners
         this._setupEventListeners();
 
@@ -125,6 +133,17 @@ export class HeaderComponent extends Component {
             this.createElement();
         }
         return this.filterSlot;
+    }
+
+    /**
+     * Where the group view chips go (a row under the header).
+     * @returns {HTMLElement|null}
+     */
+    getGroupBarSlot() {
+        if (!this.element) {
+            this.createElement();
+        }
+        return this.groupBarSlot;
     }
 
     /**

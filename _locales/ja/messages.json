@@ -2080,5 +2080,61 @@
   "joinButtonHelp": {
     "message": "Meet・Zoom・Teams・Webex にタイムラインからワンクリックで参加できます。",
     "description": "参加ボタン設定の説明"
+  },
+  "groupColorLabel": {
+    "message": "色",
+    "description": "グループのダイアログの色選択の見出し"
+  },
+  "groupColorNone": {
+    "message": "色なし",
+    "description": "グループの色の選択肢「なし」"
+  },
+  "groupColorRed": {
+    "message": "赤",
+    "description": "グループの色の名前"
+  },
+  "groupColorOrange": {
+    "message": "オレンジ",
+    "description": "グループの色の名前"
+  },
+  "groupColorYellow": {
+    "message": "黄",
+    "description": "グループの色の名前"
+  },
+  "groupColorGreen": {
+    "message": "緑",
+    "description": "グループの色の名前"
+  },
+  "groupColorTeal": {
+    "message": "青緑",
+    "description": "グループの色の名前"
+  },
+  "groupColorBlue": {
+    "message": "青",
+    "description": "グループの色の名前"
+  },
+  "groupColorPurple": {
+    "message": "紫",
+    "description": "グループの色の名前"
+  },
+  "groupColorPink": {
+    "message": "ピンク",
+    "description": "グループの色の名前"
+  },
+  "groupViewAll": {
+    "message": "すべて",
+    "description": "すべてのカレンダーを表示するグループ表示チップ"
+  },
+  "groupViewBarLabel": {
+    "message": "グループで表示を切り替え",
+    "description": "グループ表示チップの列の読み上げ名"
+  },
+  "groupViewAllHint": {
+    "message": "すべてのカレンダーを表示",
+    "description": "「すべて」チップのツールチップ"
+  },
+  "groupViewOnlyHint": {
+    "message": "「$1」だけを表示",
+    "description": "グループ表示チップのツールチップ。$1 はグループ名"
   }
 }

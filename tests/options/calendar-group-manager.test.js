@@ -68,7 +68,7 @@ describe('CalendarGroupManager', () => {
         showError = jest.fn();
         nameInput = { focus: jest.fn() };
         manager._buildGroupModal = jest.fn((editingGroup, allCalendars, onClose, onSubmit) => {
-            submitHandler = (name, checkboxes) => onSubmit(name, checkboxes, editingGroup);
+            submitHandler = (name, checkboxes, color) => onSubmit(name, checkboxes, editingGroup, color);
             return {
                 overlay: { remove: jest.fn() },
                 nameInput,
@@ -190,6 +190,56 @@ describe('CalendarGroupManager', () => {
             expect(calendarGroups.map(g => g.name)).toEqual(['Second try']);
             const stored = await loadCalendarGroups();
             expect(stored.map(g => g.name)).toEqual(['Second try']);
+            setSpy.mockRestore();
+            errorSpy.mockRestore();
+        });
+    });
+
+    // ---------------------------------------------------------------
+    // SPEC: a group's colour (chosen in the dialog) is saved with it
+    // ---------------------------------------------------------------
+    describe('group colour', () => {
+        it('saves the colour chosen for a new group', async () => {
+            const calendarGroups = [];
+            manager.handleAddGroup(ALL_CALENDARS, calendarGroups);
+            await submitHandler('Team', [], 'green');
+
+            expect(calendarGroups[0].color).toBe('green');
+            expect((await loadCalendarGroups())[0].color).toBe('green');
+        });
+
+        it('saves no colour when "None" is chosen', async () => {
+            const calendarGroups = [];
+            manager.handleAddGroup(ALL_CALENDARS, calendarGroups);
+            await submitHandler('Team', [], null);
+
+            expect(calendarGroups[0]).not.toHaveProperty('color');
+        });
+
+        it('changes and removes an existing group\'s colour', async () => {
+            const group = { id: 'group_1', name: 'Team', calendarIds: [], collapsed: false, color: 'red' };
+            const calendarGroups = [group];
+
+            manager.handleStartRenameGroup('group_1', calendarGroups, ALL_CALENDARS);
+            await submitHandler('Team', [], 'blue');
+            expect(group.color).toBe('blue');
+
+            manager.handleStartRenameGroup('group_1', calendarGroups, ALL_CALENDARS);
+            await submitHandler('Team', [], null);
+            expect(group).not.toHaveProperty('color');
+            expect((await loadCalendarGroups())[0]).not.toHaveProperty('color');
+        });
+
+        it('puts the old colour back when the edit cannot be saved', async () => {
+            const group = { id: 'group_1', name: 'Team', calendarIds: [], collapsed: false, color: 'red' };
+            const errorSpy = jest.spyOn(console, 'error').mockImplementation();
+            const setSpy = jest.spyOn(chrome.storage.sync, 'set');
+            setSpy.mockImplementationOnce(() => { throw new Error('quota'); });
+
+            manager.handleStartRenameGroup('group_1', [group], ALL_CALENDARS);
+            await submitHandler('Team', [], 'blue');
+
+            expect(group.color).toBe('red');
             setSpy.mockRestore();
             errorSpy.mockRestore();
         });
