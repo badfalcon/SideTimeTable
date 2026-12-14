@@ -39,12 +39,12 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
 });
 
 // The toolbar icon's countdown to the next event follows the setting, the
-// Google connection, the calendars shown and today's local events.
+// Google connection and today's local events.
 chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName === 'sync') {
         if (changes.googleIntegrated && !changes.googleIntegrated.newValue) {
             nextEventBadge.clearGoogleEvents();
-        } else if (changes.selectedCalendars || changes.googleIntegrated
+        } else if (changes.googleIntegrated
             || (changes[NextEventBadgeService.SETTING_KEY] && changes[NextEventBadgeService.SETTING_KEY].newValue)) {
             nextEventBadge.refreshGoogleEvents();
         } else if (changes[NextEventBadgeService.SETTING_KEY] || changes[STORAGE_KEYS.RECURRING_EVENTS] || changes.language) {
@@ -195,8 +195,9 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             calendarClient.getCalendarEvents(targetDate)
                 .then(events => {
                     sendResponse({events, requestId});
-                    // Today's events also drive the toolbar icon's countdown
-                    nextEventBadge.cacheGoogleEvents(events, targetDate);
+                    // The panel loading today is a cue to bring the toolbar
+                    // icon's countdown (primary calendar only) up to date
+                    nextEventBadge.refreshAfterPanelLoad(targetDate);
                 })
                 .catch(error => {
                     if (error instanceof AuthenticationError) {

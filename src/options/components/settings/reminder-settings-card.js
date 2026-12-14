@@ -112,7 +112,7 @@ export class ReminderSettingsCard extends CardComponent {
             labelFallback: 'Count down to the next event on the toolbar icon',
             labelFor: 'next-event-badge-toggle',
             hintKey: 'nextEventBadgeHelp',
-            hintFallback: 'From an hour before, like "15m". Works with the side panel closed.',
+            hintFallback: 'Your primary calendar and local events, from an hour before, like "15m". Works with the side panel closed.',
             control: this.nextEventBadgeToggle
         }).row);
 
