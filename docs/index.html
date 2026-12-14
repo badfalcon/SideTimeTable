@@ -413,7 +413,7 @@
 // this page is the tab being worked in, and the side panel is the real one.
 // Closing, the screen shrinks back into the drawn window.
 const demoSide = document.getElementById('demo-side');
-const demoFrame = demoSide.querySelector('.demo-side-frame');
+let demoFrame = demoSide.querySelector('.demo-side-frame');
 const demoOpeners = [...document.querySelectorAll('[data-demo-open]')];
 const heroWindow = document.querySelector('.hero-visual .window');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -600,7 +600,12 @@ demoScenarioButtons.forEach((button) => {
         url.searchParams.set('scenario', button.dataset.demoScenario);
         if (demoSide.classList.contains('is-dark')) url.searchParams.set('theme', 'dark');
         demoSide.classList.remove('is-ready');
-        demoFrame.contentWindow.location.replace(url.href);
+        // A fresh frame rather than navigating this one, which would add a
+        // step to the page's history
+        const next = demoFrame.cloneNode(false);
+        next.setAttribute('src', url.href);
+        demoFrame.replaceWith(next);
+        demoFrame = next;
     });
 });
 const demoThemeButtons = [...demoSide.querySelectorAll('[data-demo-theme]')];
