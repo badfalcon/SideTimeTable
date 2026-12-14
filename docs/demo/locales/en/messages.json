@@ -1,0 +1,2084 @@
+{
+  "appName": {
+    "message": "SideTimeTable - Side Panel Timeline for Google Calendar",
+    "description": "The extension's name in the Web Store and in Chrome (75 characters max)"
+  },
+  "appDesc": {
+    "message": "See your day as a timeline in Chrome's side panel. View, create, and edit Google Calendar events and get reminders.",
+    "description": "The description of the application"
+  },
+  "timelineTitle": {
+    "message": "Timeline",
+    "description": "Title of the timeline page"
+  },
+  "addEvent": {
+    "message": "Add event",
+    "description": "Tooltip for add event button"
+  },
+  "settings": {
+    "message": "Settings",
+    "description": "Tooltip for settings button"
+  },
+  "clickToSelectDate": {
+    "message": "Click to select date",
+    "description": "Tooltip for date picker input"
+  },
+  "eventDialogTitle": {
+    "message": "Create/edit event",
+    "description": "Title of event dialog"
+  },
+  "eventDialogTitleCreate": {
+    "message": "Create event",
+    "description": "Header of the event dialog in create mode"
+  },
+  "eventDialogTitleEdit": {
+    "message": "Edit event",
+    "description": "Header of the event dialog in edit mode"
+  },
+  "openInGoogleCalendar": {
+    "message": "Open in Google Calendar",
+    "description": "Icon button in the event details header that opens the event in Google Calendar"
+  },
+  "guestCountOne": {
+    "message": "1 guest",
+    "description": "Guest summary in the event details, exactly one guest"
+  },
+  "guestCountMany": {
+    "message": "$1 guests",
+    "description": "Guest summary in the event details; $1 is the number of guests"
+  },
+  "guestSummaryYes": {
+    "message": "$1 yes",
+    "description": "Guest breakdown: how many accepted ($1)"
+  },
+  "guestSummaryNo": {
+    "message": "$1 no",
+    "description": "Guest breakdown: how many declined ($1)"
+  },
+  "guestSummaryMaybe": {
+    "message": "$1 maybe",
+    "description": "Guest breakdown: how many answered maybe ($1)"
+  },
+  "guestSummaryAwaiting": {
+    "message": "$1 awaiting",
+    "description": "Guest breakdown: how many have not answered ($1)"
+  },
+  "oooDeclineNewOnly": {
+    "message": "Decline only new conflicting invitations",
+    "description": "Out-of-office details: only new invitations are declined"
+  },
+  "googleEditElsewhereLead": {
+    "message": "Guests, repeat and Meet:",
+    "description": "Google edit form hint, before the link to Google Calendar"
+  },
+  "googleEditElsewhereLink": {
+    "message": "edit in Google Calendar",
+    "description": "Google edit form hint: link to the event in Google Calendar"
+  },
+  "localDeleteConfirm": {
+    "message": "Delete this event? This can't be undone.",
+    "description": "Inline confirmation before deleting a local event"
+  },
+  "localEventSaveFailed": {
+    "message": "Couldn't save the event.",
+    "description": "Alert when saving a local event fails"
+  },
+  "localEventDeleteFailed": {
+    "message": "Couldn't delete the event.",
+    "description": "Alert when deleting a local event fails"
+  },
+  "reminderSyncFailed": {
+    "message": "Couldn't sync reminders.",
+    "description": "Alert when the manual reminder sync fails"
+  },
+  "deleteScopeLegend": {
+    "message": "What to delete",
+    "description": "Accessible name of the choice in the recurring delete dialog"
+  },
+  "deleteScopeThis": {
+    "message": "This event",
+    "description": "Recurring delete dialog: delete only the occurrence on screen"
+  },
+  "deleteScopeThisDetail": {
+    "message": "Only $1",
+    "description": "Recurring delete dialog: which occurrence; $1 is its date, e.g. \"Thu, Sep 25\""
+  },
+  "deleteScopeThisDetailNoDate": {
+    "message": "Only this occurrence",
+    "description": "Recurring delete dialog: which occurrence, when its date is unknown"
+  },
+  "deleteScopeAll": {
+    "message": "All events",
+    "description": "Recurring delete dialog: delete every occurrence"
+  },
+  "deleteScopeAllDetail": {
+    "message": "Every occurrence in this series",
+    "description": "Recurring delete dialog: what \"All events\" covers"
+  },
+  "eventTitlePlaceholder": {
+    "message": "Title",
+    "description": "Placeholder of the event title input"
+  },
+  "addDescription": {
+    "message": "Add a note",
+    "description": "Placeholder of the event description field"
+  },
+  "addLocation": {
+    "message": "Add a location",
+    "description": "Placeholder of the event location field"
+  },
+  "guests": {
+    "message": "Guests",
+    "description": "Accessible name of the guests field and chip list when creating a Google event"
+  },
+  "addGuests": {
+    "message": "Add guests",
+    "description": "Placeholder of the guest address field when creating a Google event"
+  },
+  "guestSuggestHeading": {
+    "message": "From your recent events",
+    "description": "Heading over guest suggestions, which come from attendees of events already loaded"
+  },
+  "removeGuest": {
+    "message": "Remove $1",
+    "description": "Accessible name of a guest chip's remove button; $1 is the guest's name or address"
+  },
+  "guestInvalidEmail": {
+    "message": "“$1” is not an email address",
+    "description": "Shown under the guests when an entry is not an email address; $1 is what was typed"
+  },
+  "guestFixInvalid": {
+    "message": "Fix or remove the guest addresses marked in red.",
+    "description": "Save blocked because a guest entry is not an email address"
+  },
+  "notifyGuests": {
+    "message": "Email invitations to guests",
+    "description": "Checkbox: whether Google emails the guests an invitation (sendUpdates)"
+  },
+  "notifyGuestsHint": {
+    "message": "When off, the event is added without sending email.",
+    "description": "Explains the invitation checkbox being off"
+  },
+  "duration": {
+    "message": "Duration",
+    "description": "Label of the duration picker next to the time inputs"
+  },
+  "duration15m": {
+    "message": "15m",
+    "description": "Duration preset"
+  },
+  "duration30m": {
+    "message": "30m",
+    "description": "Duration preset"
+  },
+  "duration45m": {
+    "message": "45m",
+    "description": "Duration preset"
+  },
+  "duration1h": {
+    "message": "1h",
+    "description": "Duration preset"
+  },
+  "duration90m": {
+    "message": "1h 30m",
+    "description": "Duration preset"
+  },
+  "duration2h": {
+    "message": "2h",
+    "description": "Duration preset"
+  },
+  "duration3h": {
+    "message": "3h",
+    "description": "Duration preset"
+  },
+  "durationCustom": {
+    "message": "Custom",
+    "description": "Duration option shown when the times do not match a preset"
+  },
+  "recurrenceWeekdaysGroup": {
+    "message": "Days of the week",
+    "description": "Accessible name of the weekday chip group"
+  },
+  "eventTitle": {
+    "message": "Title:",
+    "description": "Label for event title input"
+  },
+  "eventDescription": {
+    "message": "Description:",
+    "description": "Label for event description input"
+  },
+  "startTime": {
+    "message": "Start time:",
+    "description": "Label for start time input"
+  },
+  "endTime": {
+    "message": "End time:",
+    "description": "Label for end time input"
+  },
+  "save": {
+    "message": "Save",
+    "description": "Save button text"
+  },
+  "delete": {
+    "message": "Delete",
+    "description": "Delete button text"
+  },
+  "cancel": {
+    "message": "Cancel",
+    "description": "Cancel button text"
+  },
+  "remindMeBefore": {
+    "message": "Notify me before the event",
+    "description": "Placeholder label of the reminder checkbox on the event form, shown until the lead time setting is read (then remindMinutesBefore / remindHourBefore replace it)"
+  },
+  "remindMinutesBefore": {
+    "message": "Notify me $1 min before",
+    "description": "Reminder checkbox on the event form; $1 is the lead time in minutes from the options page (reminderMinutes)"
+  },
+  "remindHourBefore": {
+    "message": "Notify me 1 hour before",
+    "description": "Reminder checkbox on the event form when the lead time setting is 60 minutes"
+  },
+  "oooCreatedOnPrimary": {
+    "message": "Created on your primary calendar, “$1”",
+    "description": "Note under the event type when Out of office is chosen; $1 is the primary calendar's name"
+  },
+  "eventReminder": {
+    "message": "Event reminder",
+    "description": "Title for reminder notification"
+  },
+  "startsInMinutes": {
+    "message": "$EVENT_TITLE$ starts in $MINUTES$ minutes ($START_TIME$)",
+    "description": "Notification message for event reminder",
+    "placeholders": {
+      "event_title": {
+        "content": "$1",
+        "example": "Meeting"
+      },
+      "minutes": {
+        "content": "$2",
+        "example": "5"
+      },
+      "start_time": {
+        "content": "$3",
+        "example": "14:30"
+      }
+    }
+  },
+  "eventStartingNow": {
+    "message": "$EVENT_TITLE$ is starting now ($START_TIME$)",
+    "description": "Notification message when the event is starting now",
+    "placeholders": {
+      "event_title": {
+        "content": "$1",
+        "example": "Meeting"
+      },
+      "start_time": {
+        "content": "$2",
+        "example": "14:30"
+      }
+    }
+  },
+  "startsInOneMinute": {
+    "message": "$EVENT_TITLE$ starts in 1 minute ($START_TIME$)",
+    "description": "Notification message for event reminder when one minute remains",
+    "placeholders": {
+      "event_title": {
+        "content": "$1",
+        "example": "Meeting"
+      },
+      "start_time": {
+        "content": "$2",
+        "example": "14:30"
+      }
+    }
+  },
+  "openSideTimeTable": {
+    "message": "Open SideTimeTable",
+    "description": "Notification button text to open side panel"
+  },
+  "joinMeet": {
+    "message": "Join Meet",
+    "description": "Notification button text to join Google Meet"
+  },
+  "dismissNotification": {
+    "message": "Dismiss",
+    "description": "Notification button text to dismiss"
+  },
+  "fillAllFields": {
+    "message": "Please fill in all fields",
+    "description": "Error message when required fields are empty"
+  },
+  "errorPrefix": {
+    "message": "Error: ",
+    "description": "Error message prefix"
+  },
+  "eventSaved": {
+    "message": "Event saved successfully",
+    "description": "Success message when event is saved"
+  },
+  "eventUpdated": {
+    "message": "Event updated successfully",
+    "description": "Success message when event is updated"
+  },
+  "eventDeleted": {
+    "message": "Event deleted successfully",
+    "description": "Success message when event is deleted"
+  },
+  "confirmDeleteEvent": {
+    "message": "Are you sure you want to delete this event?",
+    "description": "Confirmation message for event deletion"
+  },
+  "newDayReset": {
+    "message": "New day detected. Resetting previous day's events",
+    "description": "Message when events are reset for new day"
+  },
+  "notAuthorized": {
+    "message": "Google Calendar integration is not authorized",
+    "description": "Message when Google Calendar integration is not authorized"
+  },
+  "settingsSaved": {
+    "message": "Settings have been saved",
+    "description": "Message displayed when settings are saved"
+  },
+  "optionsTitle": {
+    "message": "SideTimeTable settings",
+    "description": "Title of the options page"
+  },
+  "googleCalendarCardTitle": {
+    "message": "Google Calendar",
+    "description": "Options page: title of the Google connection card"
+  },
+  "googleDisconnect": {
+    "message": "Disconnect",
+    "description": "Options page: button that disconnects Google Calendar"
+  },
+  "googleConnectedHint": {
+    "message": "View, create and edit events, and reply to invitations.",
+    "description": "Options page: under the 'Connected' status"
+  },
+  "googleNotConnectedHint": {
+    "message": "Connect to show, create and edit your Google Calendar events.",
+    "description": "Options page: under the 'Not connected' status"
+  },
+  "googleResetAuthLabel": {
+    "message": "Reset Google connection",
+    "description": "Options page: name of the row that resets the Google sign-in"
+  },
+  "googleResetAuthHint": {
+    "message": "If connecting fails with an error from Google, clear the sign-in Chrome keeps for this extension and sign in again.",
+    "description": "Options page: explanation under \"Reset Google connection\""
+  },
+  "googleResetAuth": {
+    "message": "Reset",
+    "description": "Options page: button that resets the Google sign-in"
+  },
+  "confirmGoogleResetAuth": {
+    "message": "Reset the Google connection?\n\nChrome forgets the Google sign-in it keeps for this extension, and you sign in again. Your local events and settings stay.",
+    "description": "Options page: confirmation before resetting the Google sign-in"
+  },
+  "googleResetAuthDone": {
+    "message": "The Google connection was reset. Sign in with Google to connect again.",
+    "description": "Options page: notice after the Google sign-in was reset"
+  },
+  "googleResetAuthFailed": {
+    "message": "Could not reset the Google connection.",
+    "description": "Options page: notice when resetting the Google sign-in failed"
+  },
+  "workHoursLabel": {
+    "message": "Work hours",
+    "description": "Options page: work hours setting"
+  },
+  "workHoursHint": {
+    "message": "Shown as a band on the timeline.",
+    "description": "Options page: explains the work hours setting"
+  },
+  "breakTimeLabel": {
+    "message": "Break",
+    "description": "Options page: break time setting"
+  },
+  "breakTimeHint": {
+    "message": "Shows the same break on the timeline every day.",
+    "description": "Options page: explains the break time switch"
+  },
+  "browserLanguageIs": {
+    "message": "Your browser's language is $1.",
+    "description": "Options page: under the language setting; $1 is e.g. 'English (en-US)'"
+  },
+  "shortcutOpenPanel": {
+    "message": "Open the side panel",
+    "description": "Options page: the keyboard shortcut row"
+  },
+  "shortcutUrlCopied": {
+    "message": "URL copied. Paste it into the address bar to open it.",
+    "description": "Options page: shown after copying the shortcut settings URL"
+  },
+  "integration": {
+    "message": "Integration",
+    "description": "Title of the integration section"
+  },
+  "googleIntegration": {
+    "message": "Show your Google Calendar events in the side panel.",
+    "description": "Google Calendar integration description"
+  },
+  "notIntegrated": {
+    "message": "Not connected",
+    "description": "Label when Google Calendar is not integrated"
+  },
+  "integrated": {
+    "message": "Connected",
+    "description": "Label when Google Calendar is integrated"
+  },
+  "displaySettings": {
+    "message": "Display",
+    "description": "Nav tab label for display settings (time & color)"
+  },
+  "generalSettings": {
+    "message": "General",
+    "description": "Nav tab label for general settings (language & shortcut)"
+  },
+  "developerSettingsTab": {
+    "message": "Developer",
+    "description": "Nav tab label for developer settings"
+  },
+  "timeSettings": {
+    "message": "Time",
+    "description": "Section title for time settings"
+  },
+  "workHours": {
+    "message": "Work hours:",
+    "description": "Label for work hours input"
+  },
+  "fixed": {
+    "message": "Fixed",
+    "description": "Label for fixed break time checkbox"
+  },
+  "colorSettings": {
+    "message": "Color settings",
+    "description": "Section title for color settings"
+  },
+  "colorThemeSettings": {
+    "message": "Color theme",
+    "description": "Title for colour theme selection card"
+  },
+  "colorThemeDescription": {
+    "message": "Choose the colours of the side panel.",
+    "description": "Subtitle for colour theme selection card"
+  },
+  "useGoogleCalendarColorsLabel": {
+    "message": "Use Google Calendar colors",
+    "description": "Label for toggle to use per-calendar colors from Google Calendar"
+  },
+  "useGoogleCalendarColorsHelp": {
+    "message": "When off, every Google event uses the theme colour.",
+    "description": "Help text for Google Calendar colors toggle"
+  },
+  "timelineBackgroundColor": {
+    "message": "Timeline background",
+    "description": "Label for timeline (body) background color input"
+  },
+  "panelBackgroundColor": {
+    "message": "Header/memo background",
+    "description": "Label for header and memo panel background color input"
+  },
+  "googleEventDefaultColor": {
+    "message": "Google event default",
+    "description": "Label for default Google event color input"
+  },
+  "workTimeColor": {
+    "message": "Work time color",
+    "description": "Label for work time color input"
+  },
+  "localEventColor": {
+    "message": "Local event color",
+    "description": "Label for local event color input"
+  },
+  "breakTimeColor": {
+    "message": "Break time color",
+    "description": "Label for break time color input"
+  },
+  "currentTimeLineColor": {
+    "message": "Current time line color",
+    "description": "Label for current time line color input"
+  },
+  "calendarSelection": {
+    "message": "Calendar management",
+    "description": "Title of the calendar management section"
+  },
+  "calendarSelectionDescription": {
+    "message": "Choose the calendars shown in the side panel, and groups to switch together.",
+    "description": "Description for calendar selection and color settings"
+  },
+  "refreshCalendars": {
+    "message": "Refresh calendar list",
+    "description": "Label for calendar list refresh button"
+  },
+  "searchCalendars": {
+    "message": "Search calendars",
+    "description": "Placeholder text for calendar search input"
+  },
+  "noSearchResults": {
+    "message": "No search results found.",
+    "description": "Message when calendar search returns no results"
+  },
+  "noCalendarsFound": {
+    "message": "No calendars found.",
+    "description": "Message when no calendars are found"
+  },
+  "resetToDefault": {
+    "message": "Reset all settings",
+    "description": "Text for reset to default button"
+  },
+  "confirmResetSettings": {
+    "message": "Reset settings to default?",
+    "description": "Confirmation message for settings reset"
+  },
+  "settingsReset": {
+    "message": "Settings have been reset to default",
+    "description": "Message when settings are reset to default"
+  },
+  "resetting": {
+    "message": "Resetting...",
+    "description": "Text shown while resetting settings"
+  },
+  "resetFailed": {
+    "message": "Failed to reset settings",
+    "description": "Error message when settings reset fails"
+  },
+  "clickToToday": {
+    "message": "Click to go to today",
+    "description": "Tooltip for date display click action"
+  },
+  "shortcutSettings": {
+    "message": "Keyboard shortcut",
+    "description": "Section title for keyboard shortcut"
+  },
+  "shortcutDescription": {
+    "message": "Keyboard shortcut to open the side panel.",
+    "description": "Description for keyboard shortcut"
+  },
+  "currentShortcut": {
+    "message": "Current shortcut:",
+    "description": "Label for current shortcut display"
+  },
+  "configureShortcuts": {
+    "message": "Change",
+    "description": "Button text to configure shortcuts"
+  },
+  "shortcutHelp": {
+    "message": "Change it in Chrome's keyboard shortcuts for extensions.",
+    "description": "Help text for shortcut configuration"
+  },
+  "languageSettings": {
+    "message": "Language",
+    "description": "Section title for language settings"
+  },
+  "languageDescription": {
+    "message": "Choose your preferred display language for the extension.",
+    "description": "Description for language settings section"
+  },
+  "selectLanguage": {
+    "message": "Display language",
+    "description": "Label for language selection dropdown"
+  },
+  "languageAuto": {
+    "message": "Auto (browser language)",
+    "description": "Option for automatic language detection"
+  },
+  "languageEnglish": {
+    "message": "English",
+    "description": "Option for English language"
+  },
+  "languageJapanese": {
+    "message": "Japanese (日本語)",
+    "description": "Option for Japanese language"
+  },
+  "languageHelp": {
+    "message": "Takes effect when the page reloads.",
+    "description": "Help text for language change"
+  },
+  "languageDetected": {
+    "message": "Detected language",
+    "description": "Text for detected language"
+  },
+  "languageChangeConfirm": {
+    "message": "Language setting has been changed. The extension needs to be reloaded to apply the changes. Reload now?",
+    "description": "Confirmation message for language change"
+  },
+  "noShortcutSet": {
+    "message": "Not set",
+    "description": "Placeholder when no shortcut is set"
+  },
+  "toggleSidePanelShortcut": {
+    "message": "Open side panel",
+    "description": "Description for open side panel shortcut command"
+  },
+  "demo_event_summary_morning_meeting": {
+    "message": "Weekly Team Meeting",
+    "description": "Demo event: morning meeting title"
+  },
+  "demo_event_description_morning_meeting": {
+    "message": "Roadmap updates, sprint goals, and blockers.",
+    "description": "Demo event: morning meeting description"
+  },
+  "demo_event_location_meeting_room_a": {
+    "message": "Conf Room A",
+    "description": "Demo event: Meeting Room A"
+  },
+  "demo_event_calendar_main": {
+    "message": "My Calendar",
+    "description": "Demo event: main calendar name"
+  },
+  "demo_event_summary_project_work": {
+    "message": "Roadmap Planning",
+    "description": "Demo event: project work title"
+  },
+  "demo_event_description_project_work": {
+    "message": "Deep work: Q3 feature prioritization.",
+    "description": "Demo event: project work description"
+  },
+  "demo_event_calendar_work": {
+    "message": "Work",
+    "description": "Demo event: work calendar name"
+  },
+  "demo_event_summary_lunch_meeting": {
+    "message": "Client Lunch",
+    "description": "Demo event: lunch meeting title"
+  },
+  "demo_event_description_lunch_meeting": {
+    "message": "Lunch with Acme Corp — discuss renewal.",
+    "description": "Demo event: lunch meeting description"
+  },
+  "demo_event_location_restaurant_xyz": {
+    "message": "The Trident",
+    "description": "Demo event: Restaurant name"
+  },
+  "demo_event_calendar_business": {
+    "message": "Clients",
+    "description": "Demo event: business calendar name"
+  },
+  "demo_event_summary_short_call": {
+    "message": "Design Check-in",
+    "description": "Demo event: short call title"
+  },
+  "demo_event_description_short_call": {
+    "message": "Quick sync with Jamie on landing page copy.",
+    "description": "Demo event: short call description"
+  },
+  "demo_event_summary_design_review": {
+    "message": "Design Review",
+    "description": "Demo event: design review title"
+  },
+  "demo_event_description_design_review": {
+    "message": "Sprint 14 — review onboarding flow Figma.",
+    "description": "Demo event: design review description"
+  },
+  "demo_event_location_online": {
+    "message": "Zoom",
+    "description": "Demo event: online"
+  },
+  "demo_event_summary_overlap_a": {
+    "message": "1:1 with Jordan",
+    "description": "Demo event: overlap event A title"
+  },
+  "demo_event_description_overlap_a": {
+    "message": "Biweekly 1:1 with lead engineer.",
+    "description": "Demo event: overlap event A description"
+  },
+  "demo_event_location_meeting_room_b": {
+    "message": "Conf Room B",
+    "description": "Demo event: Meeting Room B"
+  },
+  "demo_event_calendar_test": {
+    "message": "Team",
+    "description": "Demo event: test calendar name"
+  },
+  "demo_event_summary_overlap_b": {
+    "message": "Vendor Demo",
+    "description": "Demo event: overlap event B title"
+  },
+  "demo_event_description_overlap_b": {
+    "message": "Amplitude analytics platform demo.",
+    "description": "Demo event: overlap event B description"
+  },
+  "demo_event_calendar_private": {
+    "message": "Personal",
+    "description": "Demo event: private calendar name"
+  },
+  "demo_event_summary_overlap_c": {
+    "message": "Sprint Retrospective",
+    "description": "Demo event: overlap event C title"
+  },
+  "demo_event_description_overlap_c": {
+    "message": "What went well? What to improve?",
+    "description": "Demo event: overlap event C description"
+  },
+  "demo_event_calendar_overlap1": {
+    "message": "Engineering",
+    "description": "Demo event: overlap calendar 1 name"
+  },
+  "demo_event_summary_overlap_d": {
+    "message": "Customer Interview",
+    "description": "Demo event: overlap event D title"
+  },
+  "demo_event_description_overlap_d": {
+    "message": "User research: onboarding flow feedback.",
+    "description": "Demo event: overlap event D description"
+  },
+  "demo_event_location_cafe": {
+    "message": "Blue Bottle Coffee",
+    "description": "Demo event: cafe"
+  },
+  "demo_event_calendar_overlap2": {
+    "message": "Research",
+    "description": "Demo event: overlap calendar 2 name"
+  },
+  "demo_event_summary_morning_overlap_a": {
+    "message": "Candidate Screen",
+    "description": "Demo event: morning overlap A title"
+  },
+  "demo_event_description_morning_overlap_a": {
+    "message": "30-min phone screen — senior iOS role.",
+    "description": "Demo event: morning overlap A description"
+  },
+  "demo_event_calendar_morning1": {
+    "message": "Recruiting",
+    "description": "Demo event: morning calendar 1 name"
+  },
+  "demo_event_summary_morning_overlap_b": {
+    "message": "Backlog Grooming",
+    "description": "Demo event: morning overlap B title"
+  },
+  "demo_event_description_morning_overlap_b": {
+    "message": "Refine and estimate upcoming sprint tickets.",
+    "description": "Demo event: morning overlap B description"
+  },
+  "demo_event_location_meeting_room_c": {
+    "message": "Conf Room C",
+    "description": "Demo event: Meeting Room C"
+  },
+  "demo_event_calendar_morning2": {
+    "message": "Product",
+    "description": "Demo event: morning calendar 2 name"
+  },
+  "demo_event_summary_morning_overlap_c": {
+    "message": "Incident Check",
+    "description": "Demo event: morning overlap C title"
+  },
+  "demo_event_description_morning_overlap_c": {
+    "message": "Urgent: production outage status update.",
+    "description": "Demo event: morning overlap C description"
+  },
+  "demo_event_calendar_morning3": {
+    "message": "Company",
+    "description": "Demo event: morning calendar 3 name"
+  },
+  "demo_event_summary_evening_review": {
+    "message": "Sprint Wrap-up Drinks",
+    "description": "Demo event: evening review title"
+  },
+  "demo_event_description_evening_review": {
+    "message": "End-of-sprint celebration at the bar!",
+    "description": "Demo event: evening review description"
+  },
+  "demo_local_event_title_morning_routine": {
+    "message": "Morning Run",
+    "description": "Demo local event: morning routine"
+  },
+  "demo_local_event_title_focus_time": {
+    "message": "No-Meeting Block",
+    "description": "Demo local event: focus time"
+  },
+  "demo_local_event_title_exercise": {
+    "message": "Gym",
+    "description": "Demo local event: exercise time"
+  },
+  "demo_local_event_title_reading_time": {
+    "message": "Evening Reading",
+    "description": "Demo local event: reading time"
+  },
+  "demo_memo_content": {
+    "message": "📋 Today's TODO\n· Finish customer discovery notes\n· Update roadmap doc before design review\n· Follow up with Acme Corp after lunch\n\n💡 Notes\n· Figma comments need response by EOD\n· Check sprint capacity with Jordan",
+    "description": "Demo memo: sample memo content"
+  },
+  "preview": {
+    "message": "Preview",
+    "description": "Preview label for color settings"
+  },
+  "colorPresets": {
+    "message": "Color presets",
+    "description": "Color presets section title"
+  },
+  "presetDefault": {
+    "message": "Default",
+    "description": "Default color preset name"
+  },
+  "presetMonochrome": {
+    "message": "Monochrome",
+    "description": "Monochrome color preset name"
+  },
+  "presetPastel": {
+    "message": "Pastel",
+    "description": "Pastel color preset name"
+  },
+  "presetVivid": {
+    "message": "Vivid",
+    "description": "Vivid color preset name"
+  },
+  "presetProtanopia": {
+    "message": "Protanopia",
+    "description": "Protanopia (red-blind) color preset name"
+  },
+  "presetDeuteranopia": {
+    "message": "Deuteranopia",
+    "description": "Deuteranopia (green-blind) color preset name"
+  },
+  "presetDark": {
+    "message": "Dark",
+    "description": "Dark color preset name"
+  },
+  "presetTritanopia": {
+    "message": "Tritanopia",
+    "description": "Tritanopia (blue-blind) color preset name"
+  },
+  "signInWithGoogle": {
+    "message": "Sign in with Google",
+    "description": "Google sign in button text"
+  },
+  "disconnectGoogle": {
+    "message": "Disconnect Google",
+    "description": "Google disconnect button text"
+  },
+  "connectingStatus": {
+    "message": "Connecting...",
+    "description": "Status text while connecting to Google"
+  },
+  "disconnectingStatus": {
+    "message": "Disconnecting...",
+    "description": "Status text while disconnecting from Google"
+  },
+  "manualRevokeTitle": {
+    "message": "Additional steps are required for complete disconnection",
+    "description": "Title of the manual revoke notification after disconnecting Google"
+  },
+  "manualRevokeDescription": {
+    "message": "We have removed the token from the extension, but to completely disconnect, please manually revoke permission in your Google account settings.",
+    "description": "Description of the manual revoke notification"
+  },
+  "openGoogleAccountSettings": {
+    "message": "Open Google Account settings",
+    "description": "Button text to open Google account settings for manual revoke"
+  },
+  "to": {
+    "message": "to",
+    "description": "Time range separator (e.g., 9:00 to 18:00)"
+  },
+  "previousDay": {
+    "message": "Previous day",
+    "description": "Previous day button tooltip"
+  },
+  "nextDay": {
+    "message": "Next day",
+    "description": "Next day button tooltip"
+  },
+  "backToToday": {
+    "message": "Back to today",
+    "description": "Button over the timeline while another day is shown; returns to today"
+  },
+  "noTitle": {
+    "message": "No title",
+    "description": "Default text when event has no title"
+  },
+  "outOfOffice": {
+    "message": "Out of office",
+    "description": "Label for out of office events from Google Calendar"
+  },
+  "noTimeInfo": {
+    "message": "No time information",
+    "description": "Text when event time information is missing"
+  },
+  "allDay": {
+    "message": "All day",
+    "description": "Label for all-day events"
+  },
+  "multiDayProgress": {
+    "message": "Day $1/$2",
+    "description": "Day progress for multi-day all-day events (e.g. Day 2/3)",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "2"
+      },
+      "2": {
+        "content": "$2",
+        "example": "3"
+      }
+    }
+  },
+  "allDayDateRange": {
+    "message": "$1 – $2 ($3 days)",
+    "description": "Date range displayed in modal for multi-day all-day events",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "06/01"
+      },
+      "2": {
+        "content": "$2",
+        "example": "06/03"
+      },
+      "3": {
+        "content": "$3",
+        "example": "3"
+      }
+    }
+  },
+  "timeInfoError": {
+    "message": "Time information error",
+    "description": "Error message for time formatting issues"
+  },
+  "joinGoogleMeet": {
+    "message": "Join Google Meet",
+    "description": "Link text to join Google Meet"
+  },
+  "joinVideoConference": {
+    "message": "Join video conference",
+    "description": "Link text to join other video conference"
+  },
+  "attendees": {
+    "message": "Attendees",
+    "description": "Label for attendees list"
+  },
+  "accepted": {
+    "message": "Accepted",
+    "description": "Status when attendee accepted invitation"
+  },
+  "declined": {
+    "message": "Declined",
+    "description": "Status when attendee declined invitation"
+  },
+  "tentative": {
+    "message": "Tentative",
+    "description": "Status when attendee tentatively accepted"
+  },
+  "noResponse": {
+    "message": "No response",
+    "description": "Status when attendee has not responded"
+  },
+  "organizer": {
+    "message": "Organizer",
+    "description": "Label for event organizer"
+  },
+  "pleaseEnterTitle": {
+    "message": "Please enter a title",
+    "description": "Error when event title is empty"
+  },
+  "pleaseEnterStartTime": {
+    "message": "Please enter a start time",
+    "description": "Error when start time is missing"
+  },
+  "pleaseEnterEndTime": {
+    "message": "Please enter an end time",
+    "description": "Error when end time is missing"
+  },
+  "endTimeMustBeLater": {
+    "message": "End time must be later than start time",
+    "description": "Error when end time is before start time"
+  },
+  "initializationError": {
+    "message": "Error occurred during initialization",
+    "description": "Error message when initialization fails"
+  },
+  "reminderSettings": {
+    "message": "Reminders",
+    "description": "Title for reminder settings card"
+  },
+  "reminderDescription": {
+    "message": "Chrome notifications before events start, even with the side panel closed.",
+    "description": "Description for reminder settings card"
+  },
+  "googleEventReminderLabel": {
+    "message": "Notify me about Google Calendar events",
+    "description": "Label for Google event reminder toggle"
+  },
+  "googleEventReminderHelp": {
+    "message": "Events on your primary calendar.",
+    "description": "Help text for Google event reminder feature"
+  },
+  "reminderTimeLabel": {
+    "message": "When to notify",
+    "description": "Label for reminder time selection"
+  },
+  "reminderTimeHelp": {
+    "message": "Used for both Google and local events.",
+    "description": "Help text for reminder time setting"
+  },
+  "reminderTime1Min": {
+    "message": "1 minute before",
+    "description": "1 minute reminder option"
+  },
+  "reminderTime3Min": {
+    "message": "3 minutes before",
+    "description": "3 minutes reminder option"
+  },
+  "reminderTime5Min": {
+    "message": "5 minutes before",
+    "description": "5 minutes reminder option"
+  },
+  "reminderTime10Min": {
+    "message": "10 minutes before",
+    "description": "10 minutes reminder option"
+  },
+  "reminderTime15Min": {
+    "message": "15 minutes before",
+    "description": "15 minutes reminder option"
+  },
+  "reminderTime30Min": {
+    "message": "30 minutes before",
+    "description": "30 minutes reminder option"
+  },
+  "reminderTime60Min": {
+    "message": "1 hour before",
+    "description": "1 hour reminder option"
+  },
+  "reminderSyncIntervalLabel": {
+    "message": "Check for changes",
+    "description": "Label for the reminder sync interval setting"
+  },
+  "reminderSyncIntervalHelp": {
+    "message": "Picks up new and changed events so reminders stay current.",
+    "description": "Help text for the reminder sync interval setting"
+  },
+  "syncInterval15Min": {
+    "message": "Every 15 minutes",
+    "description": "Sync interval option: 15 minutes"
+  },
+  "syncInterval30Min": {
+    "message": "Every 30 minutes",
+    "description": "Sync interval option: 30 minutes"
+  },
+  "syncInterval60Min": {
+    "message": "Every hour",
+    "description": "Sync interval option: 1 hour"
+  },
+  "syncInterval120Min": {
+    "message": "Every 2 hours",
+    "description": "Sync interval option: 2 hours"
+  },
+  "syncInterval360Min": {
+    "message": "Every 6 hours",
+    "description": "Sync interval option: 6 hours"
+  },
+  "syncReminders": {
+    "message": "Sync reminders",
+    "description": "Tooltip for sync reminders button"
+  },
+  "recurrence": {
+    "message": "Recurrence:",
+    "description": "Label for recurrence setting"
+  },
+  "recurrenceNone": {
+    "message": "Does not repeat",
+    "description": "No recurrence option"
+  },
+  "recurrenceDaily": {
+    "message": "Daily",
+    "description": "Daily recurrence option"
+  },
+  "recurrenceWeekdays": {
+    "message": "Every weekday (Mon-Fri)",
+    "description": "Weekdays recurrence option"
+  },
+  "recurrenceWeekly": {
+    "message": "Weekly",
+    "description": "Weekly recurrence option"
+  },
+  "recurrenceMonthly": {
+    "message": "Monthly",
+    "description": "Monthly recurrence option"
+  },
+  "recurrenceEndDate": {
+    "message": "End date:",
+    "description": "Label for recurrence end date"
+  },
+  "noEndDate": {
+    "message": "No end date",
+    "description": "No end date checkbox label"
+  },
+  "endDatePlaceholder": {
+    "message": "End date",
+    "description": "Placeholder of the recurrence end date field"
+  },
+  "previousMonth": {
+    "message": "Previous month",
+    "description": "Calendar button: show the previous month"
+  },
+  "nextMonth": {
+    "message": "Next month",
+    "description": "Calendar button: show the next month"
+  },
+  "chooseDate": {
+    "message": "Choose a date",
+    "description": "Name of the calendar opened from the header date"
+  },
+  "daySun": {
+    "message": "Sun",
+    "description": "Sunday abbreviation"
+  },
+  "dayMon": {
+    "message": "Mon",
+    "description": "Monday abbreviation"
+  },
+  "dayTue": {
+    "message": "Tue",
+    "description": "Tuesday abbreviation"
+  },
+  "dayWed": {
+    "message": "Wed",
+    "description": "Wednesday abbreviation"
+  },
+  "dayThu": {
+    "message": "Thu",
+    "description": "Thursday abbreviation"
+  },
+  "dayFri": {
+    "message": "Fri",
+    "description": "Friday abbreviation"
+  },
+  "daySat": {
+    "message": "Sat",
+    "description": "Saturday abbreviation"
+  },
+  "deleteRecurringTitle": {
+    "message": "Delete recurring event",
+    "description": "Title for delete recurring event dialog"
+  },
+  "endDateMustBeLater": {
+    "message": "End date must be on or after start date",
+    "description": "Error when recurrence end date is before start date"
+  },
+  "whatsNewTitle": {
+    "message": "What's New",
+    "description": "Title of the What's New modal"
+  },
+  "whatsNewConfirm": {
+    "message": "Got it",
+    "description": "Confirm button in What's New modal"
+  },
+  "whatsNewDescription": {
+    "message": "Recent updates and new features.",
+    "description": "Subtitle for What's New card in options page"
+  },
+  "whatsNewContextMenu": {
+    "message": "What's New",
+    "description": "Context menu item for What's New"
+  },
+  "whatsNewDontShowAgain": {
+    "message": "Don't show this again on updates",
+    "description": "Checkbox label inside What's New modal to opt out of auto-display on future version updates"
+  },
+  "whatsNewSettings": {
+    "message": "What's new",
+    "description": "Title of the What's New auto-show settings card on the options page"
+  },
+  "whatsNewSettingsDescription": {
+    "message": "Control whether the What's New modal appears on version updates.",
+    "description": "Subtitle of the What's New auto-show settings card on the options page"
+  },
+  "whatsNewAutoShowLabel": {
+    "message": "Show what's new after updates",
+    "description": "Toggle label for enabling the What's New modal on version updates"
+  },
+  "whatsNewAutoShowHelp": {
+    "message": "When the extension updates, a short tour of the new features opens.",
+    "description": "Help text for the What's New auto-show toggle"
+  },
+  "changelogTitle": {
+    "message": "Changelog",
+    "description": "Title of the Changelog page"
+  },
+  "changelogDescription": {
+    "message": "What changed in each version of SideTimeTable",
+    "description": "Subtitle for Changelog page"
+  },
+  "changelogLatest": {
+    "message": "Latest",
+    "description": "Label next to the newest version on the changelog page"
+  },
+  "changelogContextMenu": {
+    "message": "Changelog",
+    "description": "Context menu item for Changelog"
+  },
+  "tutorialWelcomeTitle": {
+    "message": "Welcome to SideTimeTable",
+    "description": "Tutorial: welcome step title"
+  },
+  "tutorialWelcomeDesc": {
+    "message": "Let us show you around. We'll walk through the main features step by step.",
+    "description": "Tutorial: welcome step description"
+  },
+  "tutorialAddEventTitle": {
+    "message": "Add an event",
+    "description": "Tutorial: add event step title"
+  },
+  "tutorialAddEventDesc": {
+    "message": "Tap this button to create a new local event. You can set a title, time, and recurrence options.",
+    "description": "Tutorial: add event step description"
+  },
+  "tutorialDateNavTitle": {
+    "message": "Date navigation",
+    "description": "Tutorial: date navigation step title"
+  },
+  "tutorialDateNavDesc": {
+    "message": "Use the arrows to move between days. Click the date to open a calendar picker for quick navigation.",
+    "description": "Tutorial: date navigation step description"
+  },
+  "tutorialSyncTitle": {
+    "message": "Sync events",
+    "description": "Tutorial: sync step title"
+  },
+  "tutorialSyncDesc": {
+    "message": "Fetch and update your Google Calendar events. Available when Google Calendar is connected.",
+    "description": "Tutorial: sync step description"
+  },
+  "tutorialSettingsTitle": {
+    "message": "Settings",
+    "description": "Tutorial: settings step title"
+  },
+  "tutorialSettingsDesc": {
+    "message": "Customize work hours, colors, language, and Google Calendar integration in the settings page.",
+    "description": "Tutorial: settings step description"
+  },
+  "tutorialTimelineTitle": {
+    "message": "Timeline",
+    "description": "Tutorial: timeline step title"
+  },
+  "tutorialTimelineDesc": {
+    "message": "Your daily schedule is displayed on a 24-hour timeline. The red line marks the current time.",
+    "description": "Tutorial: timeline step description"
+  },
+  "tutorialMemoTitle": {
+    "message": "Memo",
+    "description": "Tutorial: memo step title"
+  },
+  "tutorialMemoDesc": {
+    "message": "Use the memo panel at the bottom to jot down quick notes. It saves automatically and persists across sessions. You can enable Markdown rendering in Settings.",
+    "description": "Tutorial: memo step description"
+  },
+  "tutorialFinishTitle": {
+    "message": "You're all set",
+    "description": "Tutorial: finish step title"
+  },
+  "tutorialFinishDesc": {
+    "message": "That covers the basics. Enjoy using SideTimeTable.",
+    "description": "Tutorial: finish step description"
+  },
+  "tutorialNext": {
+    "message": "Next",
+    "description": "Tutorial: next button"
+  },
+  "tutorialPrev": {
+    "message": "Back",
+    "description": "Tutorial: back button"
+  },
+  "tutorialSkip": {
+    "message": "Skip",
+    "description": "Tutorial: skip button"
+  },
+  "tutorialDone": {
+    "message": "Done",
+    "description": "Tutorial: done button"
+  },
+  "helpTutorial": {
+    "message": "Tutorial",
+    "description": "Help button tooltip"
+  },
+  "setupLanguageTitle": {
+    "message": "Choose your language",
+    "description": "Initial setup: language step title"
+  },
+  "setupLanguageDesc": {
+    "message": "Select the language for the extension interface.",
+    "description": "Initial setup: language step description"
+  },
+  "setupLanguageAuto": {
+    "message": "Auto-detect (browser language)",
+    "description": "Initial setup: auto language option"
+  },
+  "setupLanguageEn": {
+    "message": "English",
+    "description": "Initial setup: English option"
+  },
+  "setupLanguageJa": {
+    "message": "Japanese (日本語)",
+    "description": "Initial setup: Japanese option"
+  },
+  "setupWorkHoursTitle": {
+    "message": "Set work hours",
+    "description": "Initial setup: work hours step title"
+  },
+  "setupWorkHoursDesc": {
+    "message": "Define your working hours. These will be highlighted on the timeline.",
+    "description": "Initial setup: work hours step description"
+  },
+  "setupWorkStart": {
+    "message": "Start",
+    "description": "Initial setup: work start time label"
+  },
+  "setupWorkEnd": {
+    "message": "End",
+    "description": "Initial setup: work end time label"
+  },
+  "setupGoogleTitle": {
+    "message": "Google Calendar",
+    "description": "Initial setup: Google integration step title"
+  },
+  "setupGoogleDesc": {
+    "message": "Connect Google Calendar to display your events alongside local events.",
+    "description": "Initial setup: Google integration step description"
+  },
+  "setupGoogleToggle": {
+    "message": "Enable Google Calendar",
+    "description": "Initial setup: Google integration toggle label"
+  },
+  "setupGoogleNote": {
+    "message": "You can connect later from Settings. Read-only access is used.",
+    "description": "Initial setup: Google integration note"
+  },
+  "setupGoogleConnect": {
+    "message": "Sign in with Google",
+    "description": "Initial setup: Google connect button"
+  },
+  "setupGoogleDisconnect": {
+    "message": "Disconnect Google",
+    "description": "Initial setup: Google disconnect button"
+  },
+  "setupGoogleConnected": {
+    "message": "Connected",
+    "description": "Initial setup: Google integration status (connected)"
+  },
+  "setupGoogleNotConnected": {
+    "message": "Not connected",
+    "description": "Initial setup: Google integration status (not connected)"
+  },
+  "setupGoogleConnecting": {
+    "message": "Connecting...",
+    "description": "Initial setup: Google integration status (connecting)"
+  },
+  "setupReminderTitle": {
+    "message": "Notifications",
+    "description": "Initial setup: reminder step title"
+  },
+  "setupReminderDesc": {
+    "message": "Get notified before events start so you never miss a meeting.",
+    "description": "Initial setup: reminder step description"
+  },
+  "setupReminderToggle": {
+    "message": "Enable event reminders",
+    "description": "Initial setup: reminder toggle label"
+  },
+  "setupReminderMinutes": {
+    "message": "Remind before",
+    "description": "Initial setup: reminder minutes label"
+  },
+  "setupNext": {
+    "message": "Next",
+    "description": "Initial setup: next button"
+  },
+  "setupBack": {
+    "message": "Back",
+    "description": "Initial setup: back button"
+  },
+  "setupSkipAll": {
+    "message": "Skip",
+    "description": "Initial setup: skip all button"
+  },
+  "setupComplete": {
+    "message": "Done",
+    "description": "Initial setup: complete button"
+  },
+  "replayTutorial": {
+    "message": "Replay tutorial",
+    "description": "Button to replay the onboarding tutorial"
+  },
+  "replayTutorialSuccess": {
+    "message": "Tutorial will show on next open.",
+    "description": "Success message after resetting tutorial"
+  },
+  "replayTutorialFailed": {
+    "message": "Failed to reset tutorial.",
+    "description": "Error message when tutorial reset fails"
+  },
+  "reviewTitle": {
+    "message": "How are you finding SideTimeTable?",
+    "description": "Title of the review request modal"
+  },
+  "reviewMessage": {
+    "message": "Thank you for using SideTimeTable.\nWe'd love to hear about your experience.",
+    "description": "Message body of the review request modal"
+  },
+  "reviewRateNow": {
+    "message": "Write a review",
+    "description": "Button to open the Chrome Web Store review page"
+  },
+  "reviewLater": {
+    "message": "Later",
+    "description": "Button to dismiss the review popup and show it again later"
+  },
+  "reviewNever": {
+    "message": "Don't ask again",
+    "description": "Button to permanently dismiss the review popup"
+  },
+  "reviewAgainTitle": {
+    "message": "Thanks for sticking with SideTimeTable",
+    "description": "Title of the second review request, for people who already pressed Write a review"
+  },
+  "reviewAgainMessage": {
+    "message": "With the recent updates, would you write or update your review?\nStore reviews can be edited anytime.",
+    "description": "Message of the second review request"
+  },
+  "memoSectionTitle": {
+    "message": "Notes",
+    "description": "Title for the memo section at the bottom of the side panel"
+  },
+  "memoPlaceholder": {
+    "message": "Add your notes here...",
+    "description": "Placeholder text for the memo textarea"
+  },
+  "memoSettings": {
+    "message": "Memo",
+    "description": "Title for the memo settings card"
+  },
+  "memoSettingsDescription": {
+    "message": "Configure the memo panel behavior.",
+    "description": "Subtitle for the memo settings card"
+  },
+  "memoMarkdownLabel": {
+    "message": "Show as Markdown",
+    "description": "Label for the Markdown toggle switch"
+  },
+  "memoMarkdownHelp": {
+    "message": "When not editing, the memo is shown as Markdown; click it to edit.",
+    "description": "Help text for the Markdown toggle"
+  },
+  "memoFontSizeLabel": {
+    "message": "Text size",
+    "description": "Label for the memo font size dropdown"
+  },
+  "memoFontSizeDefault": {
+    "message": " (default)",
+    "description": "Default label shown next to the default font size option"
+  },
+  "scrollbarSettings": {
+    "message": "Scrollbar",
+    "description": "Title for the scrollbar settings card"
+  },
+  "scrollbarSettingsDescription": {
+    "message": "Configure the scrollbar appearance.",
+    "description": "Subtitle for the scrollbar settings card"
+  },
+  "thinScrollbarLabel": {
+    "message": "Thin scrollbar",
+    "description": "Label for the thin scrollbar toggle"
+  },
+  "thinScrollbarHelp": {
+    "message": "A narrow scrollbar in the side panel, for a cleaner look.",
+    "description": "Help text for the thin scrollbar toggle"
+  },
+  "rsvpLabel": {
+    "message": "Going?",
+    "description": "Label for the RSVP response buttons"
+  },
+  "rsvpAccept": {
+    "message": "Yes",
+    "description": "Accept button for event RSVP"
+  },
+  "rsvpDecline": {
+    "message": "No",
+    "description": "Decline button for event RSVP"
+  },
+  "rsvpScope": {
+    "message": "This event only",
+    "description": "Under the RSVP label for one occurrence of a recurring event: any answer applies to that occurrence only"
+  },
+  "rsvpTentative": {
+    "message": "Maybe",
+    "description": "Tentative/Maybe button for event RSVP"
+  },
+  "rsvpSuccessFeedback": {
+    "message": "Response sent.",
+    "description": "Feedback message when RSVP response is sent successfully"
+  },
+  "rsvpDeclinedFeedback": {
+    "message": "Declined. Event will be hidden.",
+    "description": "Feedback message when user declines an event"
+  },
+  "rsvpErrorFeedback": {
+    "message": "Failed to send response.",
+    "description": "Feedback message when RSVP response fails"
+  },
+  "close": {
+    "message": "Close",
+    "description": "Close button text"
+  },
+  "detectingLanguage": {
+    "message": "Detecting...",
+    "description": "Status text while detecting browser language"
+  },
+  "loadingStatus": {
+    "message": "Loading...",
+    "description": "Generic loading status text"
+  },
+  "copyToClipboard": {
+    "message": "Copy to clipboard",
+    "description": "Tooltip for copy to clipboard button"
+  },
+  "languageChanged": {
+    "message": "Language setting changed",
+    "description": "Title of language change notification"
+  },
+  "languageReloadRequired": {
+    "message": "A page reload is required to apply the changes.",
+    "description": "Description for language change notification"
+  },
+  "reloadPage": {
+    "message": "Reload page",
+    "description": "Button to reload page after language change"
+  },
+  "screenReaderLoading": {
+    "message": "Loading...",
+    "description": "Screen reader text for loading spinner"
+  },
+  "demoMode": {
+    "message": "Demo mode",
+    "description": "Demo mode toggle label"
+  },
+  "demoModeHelp": {
+    "message": "Display sample data (no API access will be made)",
+    "description": "Demo mode toggle help text"
+  },
+  "demoModeToggleLabel": {
+    "message": "Use demo data",
+    "description": "Developer settings: the demo mode switch"
+  },
+  "demoTimeLabel": {
+    "message": "Current time line position",
+    "description": "Label for demo mode time input"
+  },
+  "demoTimeHelp": {
+    "message": "Time shown by the current time line in demo mode",
+    "description": "Help text for demo mode time input"
+  },
+  "demoScenarioLabel": {
+    "message": "Scenario",
+    "description": "Label for demo mode scenario select"
+  },
+  "demoScenarioHelp": {
+    "message": "Reload the side panel to apply changes.",
+    "description": "Help text for demo mode scenario select"
+  },
+  "demoLanguageLabel": {
+    "message": "Demo language",
+    "description": "Label for demo mode language select"
+  },
+  "demoLanguageHelp": {
+    "message": "Override language used in demo data (for screenshots etc.)",
+    "description": "Help text for demo mode language select"
+  },
+  "demoLanguageAuto": {
+    "message": "Auto (follow extension setting)",
+    "description": "Auto option in demo language select"
+  },
+  "demoModeEnabled": {
+    "message": "Demo mode enabled",
+    "description": "Notification when demo mode is enabled"
+  },
+  "demoModeDisabled": {
+    "message": "Demo mode disabled",
+    "description": "Notification when demo mode is disabled"
+  },
+  "demoLanguageChanged": {
+    "message": "Language changed — reload the side panel to apply.",
+    "description": "Notification when demo language is changed"
+  },
+  "demoScenarioChanged": {
+    "message": "Scenario changed — reload the side panel to apply.",
+    "description": "Notification when demo scenario is changed"
+  },
+  "testNotification": {
+    "message": "Test notification",
+    "description": "Button to test notification"
+  },
+  "forceSyncNow": {
+    "message": "Force sync now",
+    "description": "Button to force sync reminders"
+  },
+  "showDebugInfo": {
+    "message": "Show debug info",
+    "description": "Button to show debug info"
+  },
+  "testNotificationSent": {
+    "message": "Test notification sent. Check your notifications.",
+    "description": "Alert after test notification is sent"
+  },
+  "testNotificationFailed": {
+    "message": "Failed to send test notification: ",
+    "description": "Alert when test notification fails"
+  },
+  "syncCompleted": {
+    "message": "Reminders synced. The logs are in the background console.",
+    "description": "Alert after reminder sync completes"
+  },
+  "syncFailed": {
+    "message": "Failed to sync reminders: ",
+    "description": "Alert when reminder sync fails"
+  },
+  "debugInfoFailed": {
+    "message": "Failed to get debug info: ",
+    "description": "Alert when debug info retrieval fails"
+  },
+  "storageActions": {
+    "message": "Actions",
+    "description": "Title for storage actions section"
+  },
+  "storageViewer": {
+    "message": "Viewer",
+    "description": "Title for storage viewer section"
+  },
+  "storageRefresh": {
+    "message": "Refresh",
+    "description": "Refresh button for storage viewer"
+  },
+  "storageLoading": {
+    "message": "Loading…",
+    "description": "Loading text for storage viewer"
+  },
+  "storageLoadFailed": {
+    "message": "Failed to load storage: ",
+    "description": "Error message when storage loading fails"
+  },
+  "storageCopy": {
+    "message": "Copy",
+    "description": "Copy button tooltip in storage viewer"
+  },
+  "confirmClearLocalEvents": {
+    "message": "Delete all localEvents_* keys?",
+    "description": "Confirmation for clearing local events"
+  },
+  "clearLocalEventsSuccess": {
+    "message": "Local Events deleted.",
+    "description": "Success message after clearing local events"
+  },
+  "confirmClearMemo": {
+    "message": "Delete memoContent / memoCollapsed / memoHeight?",
+    "description": "Confirmation for clearing memo data"
+  },
+  "clearMemoSuccess": {
+    "message": "Memo data deleted.",
+    "description": "Success message after clearing memo data"
+  },
+  "deleteFailed": {
+    "message": "Deletion failed: ",
+    "description": "Error message when deletion fails"
+  },
+  "exportFailed": {
+    "message": "Export failed: ",
+    "description": "Error message when export fails"
+  },
+  "validationEndTimeAfterStart": {
+    "message": "End time must be after start time",
+    "description": "Validation error when end time is before start time"
+  },
+  "validationBreakEndAfterStart": {
+    "message": "Break end time must be after start time",
+    "description": "Validation error when break end time is before break start time"
+  },
+  "validationBreakWithinWork": {
+    "message": "Break time must be within work hours",
+    "description": "Validation error when break time is outside work hours"
+  },
+  "clearLocalEvents": {
+    "message": "Clear local events",
+    "description": "Button label for clearing local events"
+  },
+  "clearMemo": {
+    "message": "Clear memo",
+    "description": "Button label for clearing memo data"
+  },
+  "exportSettings": {
+    "message": "Export settings",
+    "description": "Button label for exporting settings"
+  },
+  "syncStorageLabel": {
+    "message": "Sync storage (settings)",
+    "description": "Label for sync storage section in viewer"
+  },
+  "localStorageLabel": {
+    "message": "Local storage",
+    "description": "Label for local storage section in viewer"
+  },
+  "editEvent": {
+    "message": "Edit",
+    "description": "Edit button label in local event view mode"
+  },
+  "localEventDetailTitle": {
+    "message": "Event details",
+    "description": "Title of local event view mode dialog"
+  },
+  "reminderOn": {
+    "message": "Reminder on",
+    "description": "Reminder enabled status in event view"
+  },
+  "reminderDebugTitle": {
+    "message": "Reminder debug & test",
+    "description": "Title for the reminder debug card in developer settings"
+  },
+  "storageCardTitle": {
+    "message": "Storage",
+    "description": "Title for the storage card in developer settings"
+  },
+  "storageCardSubtitle": {
+    "message": "Inspect and manage Chrome storage data.",
+    "description": "Subtitle for the storage card in developer settings"
+  },
+  "demoModeCardTitle": {
+    "message": "Demo mode",
+    "description": "Title for the demo mode card in developer settings"
+  },
+  "extensionInfoCardTitle": {
+    "message": "Extension info",
+    "description": "Title for the extension info card in developer settings"
+  },
+  "extensionInfoCardSubtitle": {
+    "message": "Information about this extension.",
+    "description": "Subtitle for the extension info card in developer settings"
+  },
+  "extensionIdLabel": {
+    "message": "Extension ID",
+    "description": "Label for extension ID in info card"
+  },
+  "manifestVersionLabel": {
+    "message": "Manifest version",
+    "description": "Label for manifest version in info card"
+  },
+  "versionLabel": {
+    "message": "Version",
+    "description": "Label for version in info card"
+  },
+  "cannotRetrieve": {
+    "message": "Cannot retrieve",
+    "description": "Fallback text when a value cannot be retrieved"
+  },
+  "unknown": {
+    "message": "Unknown",
+    "description": "Fallback text for unknown values"
+  },
+  "storageItems": {
+    "message": "items",
+    "description": "Count label for array items in storage viewer"
+  },
+  "storageKeys": {
+    "message": "keys",
+    "description": "Count label for object keys in storage viewer"
+  },
+  "storageDeeplyNested": {
+    "message": "(deeply nested, truncated)",
+    "description": "Message shown when storage data is too deeply nested"
+  },
+  "storageEmpty": {
+    "message": "(empty)",
+    "description": "Message shown when storage data is empty"
+  },
+  "storageSyncLabel": {
+    "message": "Sync",
+    "description": "Label for sync storage usage"
+  },
+  "storageLocalLabel": {
+    "message": "Local",
+    "description": "Label for local storage usage"
+  },
+  "demoLinkOpen": {
+    "message": "Open",
+    "description": "Button label to open demo mode link"
+  },
+  "demoLinkLabel": {
+    "message": "Open the settings in demo mode",
+    "description": "Developer settings: row that opens this page with ?demo=true"
+  },
+  "calendarFilterTooltip": {
+    "message": "Filter calendars",
+    "description": "Tooltip for the calendar filter button in the timeline"
+  },
+  "calendarFilterTitle": {
+    "message": "Calendars to show",
+    "description": "Title of the calendar filter popover in the side panel header"
+  },
+  "calendarFilterManage": {
+    "message": "Manage calendars in Settings",
+    "description": "Link at the bottom of the calendar filter popover that opens the settings page"
+  },
+  "calendarFilterLoading": {
+    "message": "Loading calendars...",
+    "description": "Loading message shown in the calendar filter dropdown"
+  },
+  "calendarFilterError": {
+    "message": "Failed to load calendars",
+    "description": "Error message shown in the calendar filter dropdown"
+  },
+  "noCalendarsAvailable": {
+    "message": "No calendars found",
+    "description": "Message shown when no calendars are available in the filter"
+  },
+  "calendarFilterSearchPlaceholder": {
+    "message": "Search",
+    "description": "Placeholder text for the search input in the calendar filter"
+  },
+  "calendarFilterRefreshTooltip": {
+    "message": "Refresh calendar list",
+    "description": "Tooltip for the refresh button in the calendar filter"
+  },
+  "addGroup": {
+    "message": "Add group",
+    "description": "Button label to add a new calendar group"
+  },
+  "groupNameRequired": {
+    "message": "Enter a group name.",
+    "description": "Shown in the group dialog when the name is empty"
+  },
+  "groupNameDuplicate": {
+    "message": "A group with this name already exists.",
+    "description": "Shown in the group dialog when another group already has the name"
+  },
+  "groupSaveFailed": {
+    "message": "Could not save. Please try again.",
+    "description": "Shown when saving a calendar group change fails"
+  },
+  "ungrouped": {
+    "message": "Ungrouped",
+    "description": "Label for calendars not assigned to any group"
+  },
+  "deleteGroupConfirm": {
+    "message": "Delete this group? Calendars will be moved to Ungrouped.",
+    "description": "Confirmation message when deleting a calendar group"
+  },
+  "groupNamePlaceholder": {
+    "message": "Enter group name",
+    "description": "Placeholder for group name input"
+  },
+  "editGroup": {
+    "message": "Edit group",
+    "description": "Tooltip for editing a calendar group name"
+  },
+  "deleteGroup": {
+    "message": "Delete group",
+    "description": "Tooltip for deleting a calendar group"
+  },
+  "reorderGroupLabel": {
+    "message": "Move \"$1\"",
+    "description": "Accessible name of a calendar group's move handle; $1 is the group name"
+  },
+  "reorderGroupHint": {
+    "message": "Drag, or use the up and down arrow keys, to reorder",
+    "description": "Tooltip and screen reader hint on a calendar group's move handle"
+  },
+  "groupMovedAnnouncement": {
+    "message": "Moved \"$1\" to position $2 of $3",
+    "description": "Read out after a calendar group is moved; $1 group name, $2 new position, $3 number of groups"
+  },
+  "assignToGroups": {
+    "message": "Assign to groups",
+    "description": "Tooltip for assigning a calendar to groups"
+  },
+  "noGroupsAvailable": {
+    "message": "No groups available",
+    "description": "Message shown when no groups exist for assignment"
+  },
+  "createGroupTitle": {
+    "message": "Create group",
+    "description": "Title for the create group modal"
+  },
+  "editGroupTitle": {
+    "message": "Edit group",
+    "description": "Title for the edit group modal"
+  },
+  "groupNameLabel": {
+    "message": "Group name",
+    "description": "Label for the group name input in create modal"
+  },
+  "selectCalendarsLabel": {
+    "message": "Select calendars",
+    "description": "Label for the calendar selection section in create modal"
+  },
+  "createGroupButton": {
+    "message": "Create",
+    "description": "Button label to create a new group"
+  },
+  "saveGroupButton": {
+    "message": "Save",
+    "description": "Button label to save group changes"
+  },
+  "cancelButton": {
+    "message": "Cancel",
+    "description": "Button label to cancel and close modal"
+  },
+  "noCalendarsToAdd": {
+    "message": "No calendars available. Refresh the calendar list first.",
+    "description": "Message when no calendars are available in the create group modal"
+  },
+  "removeCalendar": {
+    "message": "Remove",
+    "description": "Aria label prefix for removing a calendar from group selection"
+  },
+  "calendarLoadError": {
+    "message": "Failed to load calendar data",
+    "description": "Error message when calendar data fails to load"
+  },
+  "calendarUpdateError": {
+    "message": "Failed to update calendars",
+    "description": "Error message when calendar update fails"
+  },
+  "calendarSaveError": {
+    "message": "Failed to save settings",
+    "description": "Error message when calendar settings fail to save"
+  },
+  "clearSearch": {
+    "message": "Clear search",
+    "description": "Aria label for the clear search button"
+  },
+  "authExpiredMessage": {
+    "message": "Google Calendar authorization has expired. Please reconnect from Settings.",
+    "description": "Banner message when Google Calendar auth token has expired"
+  },
+  "authExpiredReconnect": {
+    "message": "Reconnect",
+    "description": "Button label to re-authenticate with Google Calendar"
+  },
+  "authExpiredStatus": {
+    "message": "Authorization expired — please reconnect",
+    "description": "Status text shown in settings when Google Calendar auth has expired"
+  },
+  "saveDestination": {
+    "message": "Save destination",
+    "description": "Accessible label for the local/Google save-destination toggle"
+  },
+  "destinationLocal": {
+    "message": "Local",
+    "description": "Save-destination toggle option for a local event"
+  },
+  "destinationGoogle": {
+    "message": "Google",
+    "description": "Save-destination toggle option for a Google Calendar event"
+  },
+  "targetCalendar": {
+    "message": "Calendar",
+    "description": "Label for the target calendar picker when creating a Google event"
+  },
+  "eventLocation": {
+    "message": "Location",
+    "description": "Label for the location field when creating a Google event"
+  },
+  "addGoogleMeet": {
+    "message": "Add Google Meet",
+    "description": "Checkbox label to attach a Google Meet video conference to a new event"
+  },
+  "advancedSettings": {
+    "message": "Advanced settings",
+    "description": "Header of the collapsible advanced fields accordion when creating a Google event"
+  },
+  "notification": {
+    "message": "Notification",
+    "description": "Label for the reminder/notification select when creating a Google event"
+  },
+  "reminderDefault": {
+    "message": "Calendar default",
+    "description": "Reminder option that leaves the calendar's default reminders in place"
+  },
+  "minutesBeforeUnit": {
+    "message": " minutes before",
+    "description": "Suffix appended to a number of minutes for a reminder option, e.g. '10 min before'"
+  },
+  "primaryCalendar": {
+    "message": "Primary",
+    "description": "Suffix marking the user's primary Google calendar in the calendar picker"
+  },
+  "googleEventCreateFailed": {
+    "message": "Failed to create Google event. Please try again.",
+    "description": "Error message shown when creating a Google Calendar event fails"
+  },
+  "googleEventUpdateFailed": {
+    "message": "Failed to update Google event. Please try again.",
+    "description": "Error message shown when updating a Google Calendar event fails"
+  },
+  "googleEventDeleteFailed": {
+    "message": "Failed to delete Google event. Please try again.",
+    "description": "Error message shown when deleting a Google Calendar event fails"
+  },
+  "googleDeleteConfirm": {
+    "message": "Delete this event from Google Calendar? This can't be undone.",
+    "description": "Inline confirmation prompt before deleting a Google Calendar event"
+  },
+  "confirmDelete": {
+    "message": "Delete",
+    "description": "Button that confirms the deletion of a Google Calendar event"
+  },
+  "googleDestinationHidden": {
+    "message": "To save to Google, show a writable calendar in the calendar filter first.",
+    "description": "Hint shown in the create modal when writable Google calendars exist but none are displayed"
+  },
+  "eventTypeGroup": {
+    "message": "Event type",
+    "description": "Accessible label for the event type toggle (Event / Out of office)"
+  },
+  "eventTypeDefault": {
+    "message": "Event",
+    "description": "Event type toggle: a regular event"
+  },
+  "autoDeclineInvitations": {
+    "message": "Decline all conflicting invitations",
+    "description": "Out-of-office option: auto-decline conflicting meeting invitations"
+  },
+  "autoDeclineHint": {
+    "message": "Meetings you already accepted are declined too, and organizers are notified.",
+    "description": "Explains the side effect of auto-declining conflicting invitations"
+  },
+  "oooPrimaryOnly": {
+    "message": "Out-of-office events can only be created on your primary calendar. Show it in the calendar filter first.",
+    "description": "Shown when out-of-office cannot be created because the primary calendar is not displayed"
+  },
+  "joinCallShort": {
+    "message": "Join",
+    "description": "Short label of the join button on an event block with a video call"
+  },
+  "nextEventBadgeMinutes": {
+    "message": "$1m",
+    "description": "Toolbar icon badge: minutes until the next event ($1 = minutes). Keep it to about 4 characters"
+  },
+  "nextEventBadgeNow": {
+    "message": "now",
+    "description": "Toolbar icon badge: the next event has just started. Keep it to about 4 characters"
+  },
+  "nextEventTooltip": {
+    "message": "Next: $1 (in $2 min)",
+    "description": "Toolbar icon tooltip ($1 = event title, $2 = minutes until it starts)"
+  },
+  "nextEventTooltipNow": {
+    "message": "Started: $1",
+    "description": "Toolbar icon tooltip when the event has just started ($1 = event title)"
+  },
+  "nextEventBadgeLabel": {
+    "message": "Count down to the next event on the toolbar icon",
+    "description": "Setting: show the time until the next event as a badge on the toolbar icon"
+  },
+  "nextEventBadgeHelp": {
+    "message": "Your primary calendar and local events, from an hour before, like “15m”. Works with the side panel closed.",
+    "description": "Hint for the next event badge setting"
+  },
+  "joinButtonLabel": {
+    "message": "Join button on events with a video call",
+    "description": "Setting: show the Join button on event blocks that have a video call"
+  },
+  "joinButtonHelp": {
+    "message": "Opens Meet, Zoom, Teams or Webex in one click from the timeline.",
+    "description": "Hint for the join button setting"
+  }
+}

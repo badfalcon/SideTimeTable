@@ -17,7 +17,7 @@ const read = (p) => fs.readFileSync(path.join(DOCS, p), 'utf8');
 // Extract data-i18n* keys actually used in a source root page.
 function keysUsedIn(srcHtml) {
     const keys = new Set();
-    const re = /data-i18n(?:-alt|-content)?="([^"]+)"/g;
+    const re = /data-i18n(?:-alt|-content|-title|-aria-label)?="([^"]+)"/g;
     let m;
     while ((m = re.exec(srcHtml)) !== null) keys.add(m[1]);
     return keys;

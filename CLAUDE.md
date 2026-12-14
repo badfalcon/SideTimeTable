@@ -20,6 +20,7 @@ npm run screenshots   # Regenerate landing page / web store screenshots (docs/im
 npm run announce-card # Render the release announcement card images (see scripts/announce-card/README.md — requires Playwright; normally run by the release announcement workflow)
 npm run build:icons   # Regenerate the vendored Font Awesome stylesheet (src/vendor/fontawesome/) — run after adding or changing an fa-* icon (a Jest test guards against forgetting)
 npm run build:landing # Regenerate static English landing pages (docs/en/) + sitemap.xml — run after changing landing page copy or scripts/landing-en-data.js (requires Playwright; a Jest test guards against forgetting)
+npm run build:lp-demo # Rebuild the landing page's hands-on side panel demo (docs/demo/: demo build + scripts/lp-demo/chrome-shim.js in place of chrome.*) — run when the side panel's look has changed enough to be worth showing; it does not have to match each release
 ```
 
 **Quality checks (must run after any code change):**

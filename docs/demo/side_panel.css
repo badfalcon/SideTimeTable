@@ -1,0 +1,4203 @@
+:root {
+    --side-calendar-timeline-background-color: #ffffff;
+    --side-calendar-panel-background-color: #ffffff;
+    --side-calendar-work-time-color: #f1f3f5;
+    --side-calendar-break-time-color: #bcdcfb;
+    --side-calendar-local-event-color: #bbf2b1;
+    --side-calendar-google-event-default-color: #fff0b8;
+    --side-calendar-current-time-line-color: #ff0000;
+    --side-calendar-current-time-line-text-color: #ffffff;
+    /* Computed text colors (auto-set by JS based on background luminance) */
+    --side-calendar-timeline-text-color: #000000;
+    --side-calendar-panel-text-color: #000000;
+    --side-calendar-google-event-default-text-color: #000000;
+    --side-calendar-local-event-text-color: #000000;
+    /* UI chrome colors (borders, shadows, secondary text) */
+    --side-calendar-border-color: #ccc;
+    --side-calendar-border-color-light: #ddd;
+    --side-calendar-border-color-lighter: #eee;
+    --side-calendar-shadow-color: rgba(0, 0, 0, 0.2);
+    --side-calendar-secondary-text-color: #666;
+    --side-calendar-muted-text-color: #888;
+    --side-calendar-hover-color: #007bff;
+    --side-calendar-icon-color: #333;
+    --side-calendar-modal-bg: #fff;
+    --side-calendar-input-bg: #fff;
+    --side-calendar-input-border: #ddd;
+    --side-calendar-extended-zone-bg: rgba(0, 0, 0, 0.04);
+    --side-calendar-hour-line-color: #ccc;
+    --side-calendar-memo-toggle-hover-bg: #ececec;
+    --side-calendar-textarea-bg: #fff;
+    --side-calendar-textarea-border: #ccc;
+    /* Link and accent colors */
+    --side-calendar-link-color: #4285f4;
+    --side-calendar-link-hover-color: #0056b3;
+    /* Subtle background for sections/cards */
+    --side-calendar-subtle-bg: #f8f9fa;
+    --side-calendar-subtle-bg-hover: #e9ecef;
+    /* Button secondary styles */
+    --side-calendar-btn-secondary-bg: #e9ecef;
+    --side-calendar-btn-secondary-text: #333;
+    --side-calendar-btn-secondary-hover-bg: #dee2e6;
+    /* Close hover */
+    --side-calendar-close-hover-color: #000;
+    /* Accent / focus color */
+    --side-calendar-accent-color: #007bff;
+    --side-calendar-accent-hover-color: #0056b3;
+    --side-calendar-accent-shadow: rgba(0, 123, 255, 0.15);
+    /* Destructive actions and validation errors */
+    --side-calendar-danger-color: #b3261e;
+    /* Positive outcomes (an accepted invitation, a sent reply) */
+    --side-calendar-success-color: #1e7e34;
+    /* Toggle switch */
+    --side-calendar-toggle-bg: #ccc;
+    --side-calendar-toggle-knob: #fff;
+    /* Progress dots */
+    --side-calendar-progress-dot-bg: #ddd;
+    /* Success badge */
+    --side-calendar-success-badge-bg: #e8f5e9;
+    --side-calendar-success-badge-border: #a5d6a7;
+    --side-calendar-success-badge-text: #2e7d32;
+    /* Scrollbar */
+    --side-calendar-scrollbar-thumb: #ccc;
+    --side-calendar-scrollbar-track: transparent;
+    /* Modal button colors (light theme defaults) */
+    --side-calendar-modal-btn-bg: #fff;
+    --side-calendar-modal-btn-border: #dee2e6;
+    --side-calendar-modal-btn-text: #495057;
+    --side-calendar-modal-btn-hover-bg: #f0f0f0;
+    --side-calendar-modal-btn-hover-border: #adb5bd;
+    /* Warning banner */
+    --side-calendar-warning-bg: #fff3cd;
+    --side-calendar-warning-border: #ffc107;
+    --side-calendar-warning-text: #664d03;
+    --side-calendar-warning-icon: #e65100;
+    --side-calendar-warning-btn-bg: #e65100;
+    --side-calendar-warning-btn-hover-bg: #bf360c;
+    /* Review request stars */
+    --side-calendar-rating-color: #e8a600;
+    /* Guest initials: one per person, picked from the address. Deep shades,
+       so the white initial stays above 5:1 on every one of them. */
+    --side-calendar-guest-tone-1: #c2185b;
+    --side-calendar-guest-tone-2: #7b1fa2;
+    --side-calendar-guest-tone-3: #2e7d32;
+    --side-calendar-guest-tone-4: #bf360c;
+    --side-calendar-guest-tone-5: #1565c0;
+    --side-calendar-guest-tone-6: #00695c;
+
+    /* Shape, depth and type shared by the panel and every dialog, so the
+       timeline, its popovers and the dialogs read as one interface */
+    --side-calendar-radius-sm: 6px;       /* event blocks, chips, list rows */
+    --side-calendar-radius-md: 8px;       /* buttons, fields, icon buttons */
+    --side-calendar-radius-lg: 12px;      /* dialogs, popovers, cards */
+    --side-calendar-radius-pill: 999px;   /* floating pills, person chips */
+    --side-calendar-shadow-float: 0 2px 8px var(--side-calendar-shadow-color);
+    --side-calendar-shadow-popover: 0 6px 20px var(--side-calendar-shadow-color);
+    --side-calendar-shadow-dialog: 0 12px 32px var(--side-calendar-shadow-color);
+    --side-calendar-font-caption: 11px;   /* hints, time axis, meta lines */
+    --side-calendar-font-small: 12px;     /* labels, chips, event titles */
+    --side-calendar-font-body: 13px;      /* fields, lists, buttons */
+    --side-calendar-font-title: 14px;     /* dialog titles, the date */
+    --side-calendar-font-large: 15px;     /* an event's own title */
+    --side-calendar-icon-button-size: 32px;
+}
+
+[data-theme="dark"] {
+    --side-calendar-danger-color: #ef9a9a;
+    --side-calendar-success-color: #81c995;
+    --side-calendar-rating-color: #fdd663;
+    /* Same deep shades: lighter ones would drop the white initial below 4.5:1 */
+    --side-calendar-guest-tone-1: #c2185b;
+    --side-calendar-guest-tone-2: #7b1fa2;
+    --side-calendar-guest-tone-3: #2e7d32;
+    --side-calendar-guest-tone-4: #bf360c;
+    --side-calendar-guest-tone-5: #1565c0;
+    --side-calendar-guest-tone-6: #00695c;
+}
+
+html {
+    height: 100%;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: var(--side-calendar-timeline-background-color);
+    color: var(--side-calendar-timeline-text-color);
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+    margin: 0;
+    scrollbar-color: var(--side-calendar-scrollbar-thumb) var(--side-calendar-scrollbar-track);
+}
+
+#side-panel-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+}
+
+/* Auth expired banner */
+.auth-expired-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background-color: var(--side-calendar-warning-bg);
+    border-bottom: 1px solid var(--side-calendar-warning-border);
+    color: var(--side-calendar-warning-text);
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+.auth-expired-banner > i {
+    color: var(--side-calendar-warning-icon);
+    flex-shrink: 0;
+}
+
+.auth-expired-banner > span {
+    flex: 1;
+    line-height: 1.4;
+}
+
+.auth-expired-reconnect-btn {
+    background-color: var(--side-calendar-warning-btn-bg);
+    color: #fff;
+    border: none;
+    border-radius: var(--side-calendar-radius-md);
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.auth-expired-reconnect-btn:hover {
+    background-color: var(--side-calendar-warning-btn-hover-bg);
+}
+
+.auth-expired-dismiss-btn {
+    background: none;
+    border: none;
+    color: var(--side-calendar-warning-text);
+    cursor: pointer;
+    padding: 2px 4px;
+    font-size: 14px;
+    flex-shrink: 0;
+    opacity: 0.7;
+}
+
+.auth-expired-dismiss-btn:hover {
+    opacity: 1;
+}
+
+/* All-day events section (between header and timeline). The chips line up
+   with the event column below (the time axis is 40px wide). */
+.all-day-events-section {
+    flex: 0 0 auto;
+    padding: 5px 8px 5px 40px;
+    background: var(--side-calendar-panel-background-color);
+    border-bottom: 1px solid var(--side-calendar-border-color-lighter);
+    max-height: 80px;
+    overflow-y: auto;
+}
+
+.all-day-events-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+/* Same colour grammar as the timed blocks (see .event) */
+.all-day-event-chip {
+    --event-color: var(--side-calendar-google-event-default-color);
+    --event-tint: 60%;
+    --event-ink-mix: 40%;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 0 8px;
+    border-radius: var(--side-calendar-radius-sm);
+    background-color: color-mix(in srgb, var(--event-color) var(--event-tint), var(--side-calendar-panel-background-color));
+    color: color-mix(in oklab, var(--event-color) var(--event-ink-mix), var(--side-calendar-panel-text-color));
+    font-size: var(--side-calendar-font-small);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.all-day-event-chip:hover {
+    filter: brightness(0.96);
+}
+
+[data-theme="dark"] .all-day-event-chip:hover {
+    filter: brightness(1.15);
+}
+
+.all-day-event-chip-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.all-day-event-chip-days {
+    flex-shrink: 0;
+    font-size: var(--side-calendar-font-caption);
+    font-weight: 400;
+    opacity: 0.75;
+}
+
+.all-day-event-chip-ooo {
+    background-image: repeating-linear-gradient(
+        135deg,
+        transparent 0 6px,
+        color-mix(in srgb, var(--event-color) 25%, transparent) 6px 8px
+    );
+}
+
+.side-time-table {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+#sideTimeTableHeaderWrapper{
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 100;
+    background-color: var(--side-calendar-panel-background-color);
+    color: var(--side-calendar-panel-text-color);
+    border-bottom: 1px solid var(--side-calendar-border-color-lighter);
+}
+
+/* Three columns: buttons, date, buttons. The date stays centred while the
+   side columns have room, and moves over rather than covering the buttons
+   when they do not (a 320px panel in English). */
+#sideTimeTableHeader{
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    column-gap: 8px;
+    height: 44px;
+    box-sizing: border-box;
+    padding: 0 6px 0 8px;
+    background-color: var(--side-calendar-panel-background-color);
+    width: 100%;
+}
+
+#sideTimeTableHeader > .action-buttons:first-child {
+    justify-self: start;
+}
+
+#sideTimeTableHeader > .action-buttons:last-child {
+    justify-self: end;
+}
+
+.action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+#dateNavigation {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+/* Every header control is the same quiet icon button; only "add" is filled */
+.header-icon-btn {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--side-calendar-icon-button-size);
+    height: var(--side-calendar-icon-button-size);
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: var(--side-calendar-radius-md);
+    background: transparent;
+    color: var(--side-calendar-secondary-text-color);
+    font-size: 15px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.header-icon-btn:hover:not(:disabled) {
+    background: var(--side-calendar-subtle-bg-hover);
+    color: var(--side-calendar-panel-text-color);
+}
+
+.header-icon-btn:focus-visible,
+.header-date-btn:focus-visible {
+    outline: 2px solid var(--side-calendar-accent-color);
+    outline-offset: -2px;
+}
+
+.header-icon-btn:disabled,
+.header-date-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.header-nav-btn {
+    width: 28px;
+    font-size: 13px;
+}
+
+.header-add-btn {
+    width: 30px;
+    height: 30px;
+    margin-right: 2px;
+    border-radius: 50%;
+    background: var(--side-calendar-accent-hover-color);
+    color: #ffffff;
+    font-size: 14px;
+}
+
+.header-add-btn:hover:not(:disabled) {
+    background: var(--side-calendar-accent-color);
+    color: #ffffff;
+}
+
+.header-add-btn:focus-visible {
+    outline-offset: 2px;
+}
+
+/* Dark: white on the lighter dark-theme blue is too faint (see the dialogs'
+   primary button) */
+[data-theme="dark"] .header-add-btn,
+[data-theme="dark"] .header-add-btn:hover:not(:disabled) {
+    background: var(--side-calendar-accent-color);
+    color: #0f1b2e;
+}
+
+.header-icon-btn.is-syncing {
+    color: var(--side-calendar-accent-color);
+}
+
+.header-date {
+    position: relative;
+}
+
+.header-date-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    margin: 0;
+    padding: 0 6px;
+    border: none;
+    border-radius: var(--side-calendar-radius-md);
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: var(--side-calendar-font-title);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.header-date-btn:hover:not(:disabled) {
+    background: var(--side-calendar-subtle-bg-hover);
+}
+
+.header-date-btn.is-today {
+    color: var(--side-calendar-accent-hover-color);
+}
+
+[data-theme="dark"] .header-date-btn.is-today {
+    color: var(--side-calendar-accent-color);
+}
+
+.header-filter-slot {
+    display: contents;
+}
+
+/* In a narrow panel (Chrome's minimum is 320px) the date would sit right
+   against the refresh button, and the tutorial's highlight around it would
+   touch the button too; a slightly smaller date buys the gap back. */
+@media (max-width: 360px) {
+    #sideTimeTableHeader {
+        column-gap: 10px;
+    }
+
+    #dateNavigation {
+        gap: 0;
+    }
+
+    .header-date-btn {
+        padding: 0 4px;
+    }
+}
+
+
+.side-time-table-base {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1500px; /* Height for 24h + 30min top zone + 30min bottom zone */
+    z-index: 10;
+}
+
+.side-time-table-events {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1500px; /* Height for 24h + 30min top zone + 30min bottom zone */
+    z-index: 20;
+}
+
+.timeline-extended-zone {
+    position: absolute;
+    left: 0;
+    right: 0;
+    background-color: var(--side-calendar-extended-zone-bg);
+    pointer-events: none;
+}
+
+.work-time-background {
+    position: absolute;
+    left: 40px;
+    right: 0;
+    z-index: 1;
+    background-color: var(--side-calendar-work-time-color);
+    pointer-events: none;
+}
+
+/* Event blocks: a tint of the event's colour, with the text in a deep shade
+   of the same hue (the colour mixed toward the text colour, so it darkens in
+   light themes and lightens in dark ones). The colour is carried by the
+   block as a whole — no accent stripe — and many colours side by side stay
+   calm and readable.
+
+   Theme and local colours are fills (pastels in light themes, deep tones in
+   dark ones), so they are shown strongly and the text keeps more of the text
+   colour. A Google calendar's own colour is a strong one: a light tint, and
+   more of the colour in the text. */
+.event {
+    --event-color: var(--side-calendar-google-event-default-color);
+    --event-tint: 60%;
+    --event-ink-mix: 40%;
+    position: absolute;
+    left: 40px; /* Matches LAYOUT_CONSTANTS.BASE_LEFT */
+    /* width is set by EventLayoutManager */
+    box-sizing: border-box;
+    padding: 3px 6px;
+    border-radius: var(--side-calendar-radius-sm);
+    background-color: color-mix(in srgb, var(--event-color) var(--event-tint), var(--side-calendar-timeline-background-color));
+    color: color-mix(in oklab, var(--event-color) var(--event-ink-mix), var(--side-calendar-timeline-text-color));
+    z-index: 21;
+    overflow: hidden;
+    font-size: var(--side-calendar-font-small);
+    line-height: 15px;
+    cursor: pointer;
+    transition: left 0.2s ease-out, width 0.2s ease-out;
+}
+
+.event.has-calendar-color,
+.all-day-event-chip.has-calendar-color {
+    --event-tint: 20%;
+    --event-ink-mix: 62%;
+}
+
+[data-theme="dark"] .event,
+[data-theme="dark"] .all-day-event-chip {
+    --event-tint: 85%;
+    --event-ink-mix: 25%;
+}
+
+[data-theme="dark"] .event.has-calendar-color,
+[data-theme="dark"] .all-day-event-chip.has-calendar-color {
+    --event-tint: 30%;
+    /* Dark blues and purples need more of the light text colour to read */
+    --event-ink-mix: 40%;
+}
+
+.event:hover {
+    filter: brightness(0.97);
+}
+
+[data-theme="dark"] .event:hover {
+    filter: brightness(1.15);
+}
+
+.event.no-transition {
+    transition: none !important;
+}
+
+.local-event {
+    --event-color: var(--side-calendar-local-event-color);
+}
+
+/* Out of office: hatched, with the plane in front of the title */
+.google-event-ooo {
+    --event-color: var(--side-calendar-ooo-color, #9e9e9e);
+    background-image: repeating-linear-gradient(
+        135deg,
+        transparent 0 7px,
+        color-mix(in srgb, var(--event-color) 28%, transparent) 7px 9px
+    );
+}
+
+/* Ended events on today's timeline step back */
+.event.is-past {
+    opacity: 0.55;
+}
+
+/* Title, time and place in one clamped box: the title wraps when there is
+   room (by phrase in Japanese) and the rest is cut at the block's last line.
+   --event-lines is set per block from its height. */
+.event-body {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--event-lines, 2);
+    overflow: hidden;
+    word-break: auto-phrase;
+    overflow-wrap: break-word;
+    hyphens: auto;
+}
+
+.event-body > span {
+    display: block;
+}
+
+.event-title {
+    font-weight: 600;
+}
+
+.event-title-icon {
+    margin-right: 4px;
+    font-size: 0.85em;
+    opacity: 0.8;
+}
+
+.event-meta {
+    /* Same colour as the title: the size and weight set it apart, so the
+       small text keeps the title's contrast */
+    overflow: hidden;
+    font-size: var(--side-calendar-font-caption);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Narrow lanes: the start time only */
+.event .event-body > .event-time-start,
+.event .event-body > .event-time-place,
+.event.narrow-display .event-body > .event-time-range {
+    display: none;
+}
+
+/* Wide lanes: time and place share one line, leaving the title more room */
+.event.wide-display .event-body > .event-time-place {
+    display: block;
+}
+
+.event.wide-display .event-body:has(> .event-time-place) > .event-time-range,
+.event.wide-display .event-body > .event-location {
+    display: none;
+}
+
+.event.narrow-display .event-body > .event-time-start {
+    display: block;
+}
+
+/* Blocks of a single line (30 minutes or less): title, then start time */
+.event.event-one-line .event-body {
+    display: block;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.event.event-one-line .event-body > span {
+    display: inline;
+}
+
+.event.event-one-line .event-body > .event-time-range,
+.event.event-one-line .event-body > .event-location {
+    display: none;
+}
+
+.event.event-one-line .event-body > .event-time-start {
+    display: inline;
+    margin-left: 5px;
+}
+
+/* Join button: top right of a block whose event has a video call, on the
+   title's first line — as tall as the title's letters (not the 15px line,
+   which left it sticking out below them), so it reads as part of the text
+   rather than floating over it. Outlined in the block's
+   text colour; filled in from shortly before the start until the end
+   (is-join-soon), gone once the event has ended. */
+.event-join {
+    position: absolute;
+    top: 3px; /* The block's top padding */
+    right: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    box-sizing: border-box;
+    height: 13px; /* The title's letters: 12px bold, inked about 3.5–16px down */
+    padding: 0 5px;
+    border: 1px solid currentColor;
+    border-radius: var(--side-calendar-radius-pill);
+    background-color: color-mix(in srgb, var(--side-calendar-timeline-background-color) 65%, transparent);
+    color: inherit;
+    font-size: var(--side-calendar-font-caption);
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.event-join:hover {
+    background-color: var(--side-calendar-timeline-background-color);
+    color: inherit;
+    text-decoration: none;
+}
+
+.event-join:focus-visible {
+    outline: 2px solid var(--side-calendar-accent-color);
+    outline-offset: 1px;
+}
+
+.event-join-icon {
+    font-size: 0.9em;
+}
+
+/* 10px so the label sits inside the 13px pill with room above and below */
+.event-join-label {
+    font-size: 10px;
+}
+
+/* Coming up: the accent fill, the same as the header's add button, so a call
+   to join stands out from the event colours around it */
+.event.is-join-soon .event-join {
+    border-color: transparent;
+    background-color: var(--side-calendar-accent-hover-color);
+    color: #ffffff;
+}
+
+.event.is-join-soon .event-join:hover {
+    background-color: var(--side-calendar-accent-color);
+    color: #ffffff;
+}
+
+[data-theme="dark"] .event.is-join-soon .event-join,
+[data-theme="dark"] .event.is-join-soon .event-join:hover {
+    background-color: var(--side-calendar-accent-color);
+    color: #0f1b2e;
+}
+
+.event.is-past .event-join {
+    display: none;
+}
+
+/* Keep the first line of the title clear of the button */
+.event.has-join:not(.is-past) .event-title::before {
+    content: '';
+    float: right;
+    width: 46px;
+    height: 15px;
+}
+
+/* Narrow and crowded lanes: the camera only */
+.event.narrow-display .event-join,
+.event.micro .event-join {
+    padding: 0 4px;
+}
+
+.event.narrow-display .event-join-label,
+.event.micro .event-join-label {
+    display: none;
+}
+
+.event.has-join.narrow-display:not(.is-past) .event-title::before,
+.event.has-join.micro:not(.is-past) .event-title::before {
+    width: 20px;
+}
+
+/* Shorter blocks have less top padding (and micro ones a shorter line) */
+.event.event-compact .event-join {
+    top: 1px;
+}
+
+.event.event-micro .event-join {
+    top: 0; /* No padding; the 11px letters ink from about 1px to 11px down */
+    height: 11px;
+}
+
+.event.event-micro .event-join-icon {
+    font-size: 8px;
+}
+
+.event.event-one-line.has-join:not(.is-past) .event-body {
+    padding-right: 46px;
+}
+
+.event.event-one-line.has-join:not(.is-past) .event-title::before {
+    display: none;
+}
+
+.event.event-one-line.has-join.narrow-display:not(.is-past) .event-body,
+.event.event-one-line.has-join.micro:not(.is-past) .event-body {
+    padding-right: 20px;
+}
+
+/* Applied while an event is being pointed out, e.g. after the user clicks a
+   reminder notification and the panel scrolls to that event. */
+.event.event-focused,
+.all-day-event-chip.event-focused {
+    outline: 2px solid var(--side-calendar-accent-color);
+    outline-offset: 1px;
+    /* EventLayoutManager assigns z-index inline, so lifting the highlighted
+       event above its neighbours needs !important */
+    z-index: 30 !important;
+    animation: eventFocusPulse 1.2s ease-out 2;
+}
+
+@keyframes eventFocusPulse {
+    0% {
+        box-shadow: 0 0 0 0 var(--side-calendar-accent-shadow);
+    }
+    50% {
+        box-shadow: 0 0 0 6px var(--side-calendar-accent-shadow);
+    }
+    100% {
+        box-shadow: 0 0 0 0 var(--side-calendar-accent-shadow);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .event.event-focused,
+    .all-day-event-chip.event-focused {
+        animation: none;
+        box-shadow: 0 0 0 4px var(--side-calendar-accent-shadow);
+    }
+}
+
+.drag-preview.event {
+    position: absolute;
+    left: 40px; /* matches LAYOUT_CONSTANTS.BASE_LEFT in event-layout-manager.js */
+    right: 4px;
+    background: var(--side-calendar-accent-shadow);
+    border: 2px dashed var(--side-calendar-accent-color);
+    border-radius: var(--side-calendar-radius-sm);
+    pointer-events: none;
+    z-index: 30;
+    font-size: 11px;
+    padding: 2px 4px;
+    color: var(--side-calendar-accent-color);
+    box-sizing: border-box;
+    overflow: hidden;
+    white-space: nowrap;
+    box-shadow: none; /* override .event */
+    transition: none; /* override .event */
+}
+
+/* Moving and resizing a block by dragging (EventDragController). The bottom
+   edge is a resize grip on blocks that can be changed. */
+.event-resize-handle {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 6px;
+    cursor: ns-resize;
+}
+
+.event.is-draggable:hover .event-resize-handle::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    width: 16px;
+    height: 2px;
+    margin-left: -8px;
+    border-radius: var(--side-calendar-radius-pill);
+    background: currentColor;
+    opacity: 0.45;
+}
+
+.event.is-dragging {
+    z-index: 30 !important; /* above the inline lane z-index */
+    box-shadow: var(--side-calendar-shadow-popover);
+    filter: none;
+    opacity: 0.92;
+}
+
+.event.is-saving {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+body.event-moving,
+body.event-moving * {
+    cursor: grabbing !important;
+    user-select: none;
+}
+
+body.event-resizing,
+body.event-resizing * {
+    cursor: ns-resize !important;
+    user-select: none;
+}
+
+/* The new time, in a pill just above the block being dragged */
+.event-drag-time {
+    position: absolute;
+    z-index: 31;
+    transform: translateY(calc(-100% - 4px));
+    padding: 2px 8px;
+    border-radius: var(--side-calendar-radius-pill);
+    background: var(--side-calendar-accent-color);
+    color: #ffffff;
+    font-size: var(--side-calendar-font-caption);
+    line-height: 16px;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: var(--side-calendar-shadow-float);
+}
+
+/* "Back to today": floats at the bottom of the visible timeline while another
+   day is shown (its top is kept in place by TimelineComponent) */
+.back-to-today-btn {
+    position: absolute;
+    left: 50%;
+    z-index: 2100;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    margin: 0;
+    padding: 0 12px 0 10px;
+    border: 1px solid var(--side-calendar-border-color);
+    border-radius: var(--side-calendar-radius-pill);
+    background: var(--side-calendar-panel-background-color);
+    box-shadow: var(--side-calendar-shadow-float);
+    color: var(--side-calendar-accent-hover-color);
+    font-family: inherit;
+    font-size: var(--side-calendar-font-small);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transform: translateX(-50%);
+}
+
+.back-to-today-btn[hidden] {
+    display: none;
+}
+
+.back-to-today-btn:hover {
+    background: var(--side-calendar-subtle-bg-hover);
+}
+
+.back-to-today-btn:focus-visible {
+    outline: 2px solid var(--side-calendar-accent-color);
+    outline-offset: 2px;
+}
+
+[data-theme="dark"] .back-to-today-btn {
+    color: var(--side-calendar-accent-color);
+}
+
+/* The current time: a line over the events from the time axis on, with the
+   time in a pill over the axis */
+.current-time-line {
+    position: absolute;
+    left: 38px;
+    right: 0;
+    height: 2px;
+    margin-top: -1px;
+    background-color: var(--side-calendar-current-time-line-color);
+    /* Above every event (EventLayoutManager's inline z-index grows with the
+       start minute), but never in the way of a click */
+    z-index: 2000;
+    pointer-events: none;
+}
+
+.current-time-line::before {
+    content: '';
+    position: absolute;
+    left: -4px;
+    top: -3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: inherit;
+}
+
+.current-time-label {
+    position: absolute;
+    right: calc(100% + 1px);
+    top: -7px;
+    min-width: 30px;
+    height: 16px;
+    box-sizing: border-box;
+    padding: 0 4px;
+    border-radius: var(--side-calendar-radius-pill);
+    background-color: var(--side-calendar-current-time-line-color);
+    color: var(--side-calendar-current-time-line-text-color);
+    font-size: var(--side-calendar-font-caption);
+    font-weight: 600;
+    line-height: 16px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.hour-label {
+    position: absolute;
+    left: 0;
+    width: 36px;
+    padding-right: 4px;
+    color: var(--side-calendar-secondary-text-color);
+    font-size: var(--side-calendar-font-caption);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+    transform: translateY(-50%);
+    z-index: 15;
+}
+
+.hour-line {
+    position: absolute;
+    left: 40px;
+    width: calc(100% - 40px);
+    border-top: 1px solid color-mix(in srgb, var(--side-calendar-hour-line-color) 60%, transparent);
+    z-index: 5;
+}
+
+
+.btn-primary {
+    background-color: var(--side-calendar-accent-color);
+    color: white;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: var(--side-calendar-accent-hover-color);
+}
+
+/* Local event creation dialog styles */
+.modal {
+    display: none; /* Hide in initial state */
+    position: fixed;
+    z-index: 100;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent background slightly darker */
+    align-items: center;
+    justify-content: center;
+}
+
+.modal[style*="display: block"] {
+    display: flex !important;
+}
+
+.modal-content {
+    background-color: var(--side-calendar-modal-bg); /* Modal background */
+    padding: 30px; /* Wide inner padding */
+    border: 1px solid var(--side-calendar-border-color); /* Border */
+    width: 90%; /* Easy to use even on small screens */
+    max-width: 500px; /* Set maximum width */
+    max-height: 90vh; /* Height restriction */
+    border-radius: var(--side-calendar-radius-lg);
+    box-shadow: var(--side-calendar-shadow-dialog);
+    position: relative;
+    overflow-y: auto; /* Scroll when content is long */
+}
+
+.modal-content h2 {
+    margin-top: 0;
+}
+
+.google-event-title {
+    display: flex;
+    align-items: baseline;
+    line-height: 1.2;
+}
+
+.close {
+    color: var(--side-calendar-icon-color);
+    float: right;
+    font-size: 32px; /* Make text slightly larger */
+    font-weight: 400; /* a thin ×, like the line icons */
+}
+
+.close:hover,
+.close:focus {
+    color: var(--side-calendar-close-hover-color);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* Form label and input field styles (scoped to modal) */
+.modal-content label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.modal-content input[type="text"] {
+    width: calc(100% - 20px); /* Adjust width */
+    padding: 10px;
+    margin-bottom: 15px;
+    border: 1px solid var(--side-calendar-input-border);
+    border-radius: var(--side-calendar-radius-md);
+    background-color: var(--side-calendar-input-bg);
+    color: inherit;
+}
+
+/* ===== Event dialogs: local and Google details, create and edit forms =====
+   Laid out for the ~384px side panel: one icon-led row per field instead of a
+   label line above every control, which costs 46px per field instead of 79px
+   and keeps every state inside the 90vh cap without scrolling. The icons are
+   decorative; each control keeps a visually hidden <label>.
+
+   Scoped by id so these rules outrank the generic .modal-content
+   input/label/button ones that the other modals still use. */
+
+/* A real label that only assistive technology gets */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* The form toggles sections with the `hidden` property, which the display
+   rules below would otherwise override. */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) [hidden] {
+    display: none !important;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .modal-content {
+    padding: 0;
+}
+
+/* Every view of these dialogs has a header with its own close button */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .modal-content > .close {
+    display: none;
+}
+
+/* --- Header, body, footer --- */
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-header,
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-footer {
+    position: sticky;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    background: var(--side-calendar-modal-bg);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-header {
+    top: 0;
+    gap: 4px;
+    height: 44px;
+    padding: 0 6px 0 16px;
+    border-bottom: 1px solid var(--side-calendar-border-color-lighter);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-title {
+    flex-grow: 1;
+    margin: 0;
+    font-size: var(--side-calendar-font-title);
+    font-weight: 600;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--side-calendar-icon-button-size);
+    height: var(--side-calendar-icon-button-size);
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: var(--side-calendar-radius-md);
+    background: transparent;
+    color: var(--side-calendar-secondary-text-color);
+    font-size: 15px;
+    cursor: pointer;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-close:hover {
+    background: var(--side-calendar-subtle-bg-hover);
+    color: inherit;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-close:focus-visible {
+    outline: 2px solid var(--side-calendar-accent-color);
+    outline-offset: -2px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 16px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-footer {
+    bottom: 0;
+    gap: 8px;
+    height: 52px;
+    padding: 0 12px 0 8px;
+    border-top: 1px solid var(--side-calendar-border-color-lighter);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-footer-spacer {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+/* --- Icon-led rows --- */
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-row-icon {
+    flex-shrink: 0;
+    width: 16px;
+    color: var(--side-calendar-secondary-text-color);
+    font-size: 14px;
+    text-align: center;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-field {
+    flex-grow: 1;
+    width: 0;
+    min-width: 0;
+    height: 36px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0 10px;
+    border: 1px solid var(--side-calendar-input-border);
+    border-radius: var(--side-calendar-radius-md);
+    background: var(--side-calendar-input-bg);
+    color: inherit;
+    font-family: inherit;
+    font-size: var(--side-calendar-font-body);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) select.event-form-field {
+    width: 100%;
+    padding-right: 30px;
+    appearance: none;
+    cursor: pointer;
+    /* Calendar names, and option labels in wordier languages, can outgrow
+       the field */
+    text-overflow: ellipsis;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-field:focus-visible {
+    outline: none;
+    border-color: var(--side-calendar-accent-color);
+    box-shadow: 0 0 0 3px var(--side-calendar-accent-shadow);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-field:disabled {
+    background: var(--side-calendar-subtle-bg);
+    color: var(--side-calendar-muted-text-color);
+    cursor: not-allowed;
+}
+
+/* One line exactly fills the 36px box (1px border + 7px padding + 20px line),
+   so an empty or one-line note never shows a scrollbar */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-textarea {
+    height: 36px;
+    min-height: 36px;
+    padding: 7px 10px;
+    line-height: 20px;
+    resize: vertical;
+}
+
+/* Editing an existing description: show its first lines (the rows count) */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-textarea.is-multiline {
+    height: auto;
+}
+
+/* Wrapper so the chevron can be drawn over a native select */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-select-wrap {
+    position: relative;
+    flex-grow: 1;
+    min-width: 0;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-select-chevron {
+    position: absolute;
+    top: 50%;
+    right: 11px;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--side-calendar-secondary-text-color);
+    font-size: 11px;
+}
+
+/* --- Title: the one field that leads the form, so no icon and no box --- */
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-title-input {
+    width: 100%;
+    height: 42px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0 2px;
+    border: none;
+    border-bottom: 1px solid var(--side-calendar-input-border);
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: var(--side-calendar-font-large);
+    font-weight: 600;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-title-input:focus-visible {
+    outline: none;
+    border-bottom: 2px solid var(--side-calendar-accent-color);
+}
+
+/* --- Time row: start, end and duration --- */
+
+/* The three controls wrap as a group. At the usual panel width they share one
+   line; in a narrow panel the duration picker drops under the times rather
+   than the times being clipped. */
+/* When the fields wrap, keep the clock beside the first line of them */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-row:has(> .event-time-fields) > .event-form-row-icon {
+    align-self: flex-start;
+    margin-top: 11px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-time-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    flex-grow: 1;
+    min-width: 0;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-time-input {
+    flex: 1 1 0;
+    /* Room for a 12-hour value such as "12:30 PM" or "午後12:30" */
+    min-width: 6em;
+    padding: 0 8px;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-time-separator {
+    flex-shrink: 0;
+    color: var(--side-calendar-muted-text-color);
+    font-size: 12px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-duration-select {
+    /* Sized by its own longest label rather than a fixed width, so the time
+       inputs keep whatever is left over in every locale. */
+    width: auto;
+    max-width: 88px;
+    height: 36px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0 20px 0 7px;
+    text-overflow: ellipsis;
+    border: 1px solid var(--side-calendar-accent-color);
+    border-radius: var(--side-calendar-radius-md);
+    /* Tinted rather than accent-coloured text: the tint reads as "derived from
+       the times" in every theme without risking the text contrast. */
+    background: color-mix(in srgb, var(--side-calendar-accent-color) 14%, var(--side-calendar-modal-bg));
+    color: inherit;
+    font-family: inherit;
+    font-size: var(--side-calendar-font-small);
+    font-weight: 600;
+    appearance: none;
+    cursor: pointer;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-duration-select:focus-visible {
+    outline: 2px solid var(--side-calendar-accent-color);
+    outline-offset: 1px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-select-wrap:has(.event-duration-select) {
+    flex-grow: 0;
+    flex-shrink: 0;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-select-wrap:has(.event-duration-select) .event-form-select-chevron {
+    right: 7px;
+}
+
+/* --- Segmented controls: save destination (Local / Google) and, under
+       Google, the event type (Event / Out of office) --- */
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-segmented {
+    display: flex;
+    gap: 2px;
+    height: 32px;
+    box-sizing: border-box;
+    padding: 2px;
+    border: 1px solid var(--side-calendar-input-border);
+    border-radius: 9px;
+    background: var(--side-calendar-subtle-bg);
+}
+
+/* The event-type control sits in an icon row, beside the icon column */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-row > .event-segmented {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-segmented-btn {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--side-calendar-secondary-text-color);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-segmented-btn i {
+    flex-shrink: 0;
+    font-size: 11px;
+}
+
+/* A label longer than its half of the control ends in an ellipsis rather
+   than wrapping inside the 32px button or pushing the dialog wider */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-segmented-btn > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-segmented-btn:hover:not(.active):not(:disabled) {
+    background: var(--side-calendar-subtle-bg-hover);
+    color: inherit;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-segmented-btn.active {
+    border-color: var(--side-calendar-accent-color);
+    background: var(--side-calendar-modal-bg);
+    color: inherit;
+    box-shadow: 0 1px 2px var(--side-calendar-shadow-color);
+}
+
+/* The picked side of a choice (Local / Google, Event / Out of office) is
+   named in the accent colour, as its border is. An RSVP answer keeps the
+   text colour: its icon carries the colour there. */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-segmented-btn.active:not(.event-rsvp-btn) {
+    color: var(--side-calendar-accent-hover-color);
+}
+
+[data-theme="dark"] :is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-segmented-btn.active:not(.event-rsvp-btn) {
+    color: var(--side-calendar-accent-color);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-segmented-btn:focus-visible {
+    outline: 2px solid var(--side-calendar-accent-color);
+    outline-offset: 1px;
+}
+
+/* A disabled "Out of office" (no primary calendar to write to) still reads as
+   a choice that exists, just not right now. */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-segmented-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* --- Chips that toggle a checkbox (weekdays, no end date) --- */
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .chip-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    height: 36px;
+    margin: 0;
+    padding: 0 12px;
+    border: 1px solid var(--side-calendar-input-border);
+    border-radius: var(--side-calendar-radius-md);
+    background: var(--side-calendar-input-bg);
+    color: inherit;
+    font-size: var(--side-calendar-font-small);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+}
+
+/* The checkbox stays real so `.checked` keeps working; only its box is hidden */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .chip-toggle-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    border: 0;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .chip-toggle:hover {
+    background: var(--side-calendar-subtle-bg-hover);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .chip-toggle:has(.chip-toggle-input:checked) {
+    border-color: var(--side-calendar-accent-color);
+    background: color-mix(in srgb, var(--side-calendar-accent-color) 14%, var(--side-calendar-modal-bg));
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .chip-toggle:has(.chip-toggle-input:focus-visible) {
+    outline: 2px solid var(--side-calendar-accent-color);
+    outline-offset: 1px;
+}
+
+/* --- Recurrence: type row, then the parts that depend on it, indented to
+       line up with the controls beside the icon column --- */
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .recurrence-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .weekday-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-left: 26px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .weekday-chip {
+    flex-grow: 1;
+    flex-basis: 0;
+    /* Never narrower than the day name: longer abbreviations push the chips
+       onto a second row instead of spilling out of them */
+    min-width: min-content;
+    height: 32px;
+    padding: 0 4px;
+    font-size: 12px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .end-date-section {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-left: 26px;
+}
+
+/* As wide as the date it shows, so "No end date" stays beside a short date
+   and wraps under a long one ("2027年12月31日(金)") rather than squeezing it;
+   it still grows to fill the row */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .end-date-section .event-date-input {
+    width: auto;
+    min-width: 8em;
+    field-sizing: content;
+    padding: 0 8px;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .end-date-section .event-date-input:disabled {
+    cursor: default;
+}
+
+/* --- Settings-style rows: icon, label, checkbox on the right --- */
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-check-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    /* min-height, not height: a label that wraps in a wordier language grows
+       the row instead of spilling out of it */
+    min-height: 32px;
+    margin: 0;
+    font-weight: normal;
+    line-height: 1.35;
+    cursor: pointer;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-check-label {
+    flex-grow: 1;
+    font-size: 13px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-check-input {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--side-calendar-accent-hover-color);
+    cursor: pointer;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .ooo-event-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+/* --- Hints and errors --- */
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-hint,
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-check-label,
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-error {
+    /* Long compound words (German) or pasted URLs break instead of widening
+       the dialog */
+    overflow-wrap: anywhere;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-hint {
+    margin: 0;
+    padding: 6px 10px;
+    border-radius: var(--side-calendar-radius-md);
+    background: var(--side-calendar-subtle-bg);
+    color: var(--side-calendar-secondary-text-color);
+    font-size: var(--side-calendar-font-caption);
+    line-height: 1.45;
+}
+
+/* A note led by an icon (where an absence is created) */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-hint-with-icon {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-hint-with-icon[hidden] {
+    display: none;
+}
+
+/* A hint that belongs to the row above it reads better unboxed */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-hint-indented {
+    margin-left: 26px;
+    padding: 0;
+    background: transparent;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-error {
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: var(--side-calendar-radius-md);
+    background: color-mix(in srgb, var(--side-calendar-danger-color) 12%, var(--side-calendar-modal-bg));
+    color: var(--side-calendar-danger-color);
+    font-size: var(--side-calendar-font-small);
+    line-height: 1.45;
+}
+
+/* --- Guests (Google events): address box, suggestions, chips --- */
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-combobox {
+    position: relative;
+    display: flex;
+    flex-grow: 1;
+    min-width: 0;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-suggest {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 5;
+    padding: 4px;
+    border: 1px solid var(--side-calendar-border-color);
+    border-radius: var(--side-calendar-radius-lg);
+    background: var(--side-calendar-modal-bg);
+    box-shadow: var(--side-calendar-shadow-popover);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-suggest-heading {
+    margin: 0;
+    padding: 4px 8px 2px;
+    color: var(--side-calendar-secondary-text-color);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-suggest-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 3px 8px;
+    border-radius: var(--side-calendar-radius-sm);
+    cursor: pointer;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-option:hover,
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-option.is-active {
+    background: var(--side-calendar-subtle-bg-hover);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-option-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.3;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-option-name,
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-option-email {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-option-name {
+    font-size: 13px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-option-email {
+    color: var(--side-calendar-secondary-text-color);
+    font-size: 11px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-avatar {
+    --guest-tone: var(--side-calendar-guest-tone-5);
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--guest-tone);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+/* Each person keeps one colour (from their address), so the same guest is
+   recognisable in the suggestions and among the chips */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-avatar.tone-1 { --guest-tone: var(--side-calendar-guest-tone-1); }
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-avatar.tone-2 { --guest-tone: var(--side-calendar-guest-tone-2); }
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-avatar.tone-3 { --guest-tone: var(--side-calendar-guest-tone-3); }
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-avatar.tone-4 { --guest-tone: var(--side-calendar-guest-tone-4); }
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-avatar.tone-5 { --guest-tone: var(--side-calendar-guest-tone-5); }
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-avatar.tone-6 { --guest-tone: var(--side-calendar-guest-tone-6); }
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0 0 0 26px;
+    padding: 0;
+    list-style: none;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    height: 28px;
+    box-sizing: border-box;
+    padding: 0 2px 0 3px;
+    border: 1px solid var(--side-calendar-input-border);
+    border-radius: var(--side-calendar-radius-pill);
+    background: var(--side-calendar-subtle-bg);
+    font-size: 12px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-chip-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-chip.is-invalid {
+    padding-left: 8px;
+    border-color: var(--side-calendar-danger-color);
+    background: color-mix(in srgb, var(--side-calendar-danger-color) 10%, var(--side-calendar-modal-bg));
+    color: var(--side-calendar-danger-color);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-chip-warning {
+    font-size: 11px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-chip-remove {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--side-calendar-secondary-text-color);
+    font-size: 11px;
+    cursor: pointer;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-chip.is-invalid .guest-chip-remove {
+    color: inherit;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-chip-remove:hover {
+    background: var(--side-calendar-subtle-bg-hover);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-chip-remove:focus-visible {
+    outline: 2px solid var(--side-calendar-accent-color);
+    outline-offset: -2px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .guest-error {
+    margin: 0 0 0 26px;
+    color: var(--side-calendar-danger-color);
+    font-size: var(--side-calendar-font-small);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    word-break: auto-phrase;
+    text-wrap: pretty;
+}
+
+/* --- Google "advanced settings" accordion --- */
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .google-advanced {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 2px;
+    border-top: 1px solid var(--side-calendar-border-color-lighter);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .accordion-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: var(--side-calendar-font-body);
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .accordion-chevron {
+    flex-shrink: 0;
+    width: 16px;
+    color: var(--side-calendar-secondary-text-color);
+    font-size: 11px;
+    text-align: center;
+    transition: transform 0.15s ease;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .accordion-toggle[aria-expanded="false"] .accordion-chevron {
+    transform: rotate(-90deg);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .accordion-toggle:focus-visible {
+    outline: 2px solid var(--side-calendar-accent-color);
+    outline-offset: 1px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .accordion-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* --- Footer buttons --- */
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal, .delete-recurring-dialog) .event-form-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-shrink: 0;
+    height: 40px;
+    margin: 0;
+    padding: 0 16px;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal, .delete-recurring-dialog) .event-form-btn:focus-visible {
+    outline: 2px solid var(--side-calendar-accent-color);
+    outline-offset: 2px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal, .delete-recurring-dialog) .event-form-btn-secondary {
+    border-color: var(--side-calendar-modal-btn-border);
+    background: var(--side-calendar-modal-btn-bg);
+    color: var(--side-calendar-modal-btn-text);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal, .delete-recurring-dialog) .event-form-btn-secondary:hover {
+    border-color: var(--side-calendar-modal-btn-hover-border);
+    background: var(--side-calendar-modal-btn-hover-bg);
+}
+
+/* The only filled button in the dialog. It uses accent-hover rather than
+   accent because white on #007bff is 3.1:1; on #0056b3 it is 6.8:1. */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal, .delete-recurring-dialog) .event-form-btn-primary {
+    padding: 0 20px;
+    border-color: var(--side-calendar-accent-hover-color);
+    background: var(--side-calendar-accent-hover-color);
+    color: #ffffff;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal, .delete-recurring-dialog) .event-form-btn-primary:hover:not(:disabled) {
+    border-color: var(--side-calendar-accent-color);
+    background: var(--side-calendar-accent-color);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal, .delete-recurring-dialog) .event-form-btn-primary:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+/* Delete sits apart from save, and reads as text rather than a third pill */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-delete {
+    display: inline-flex;
+    /* When the three labels do not fit (long translations), this button is
+       the one that shrinks. Its label then wraps onto a second line that the
+       fixed height clips, so it disappears whole instead of showing a sliver;
+       the icon stays, and the button's title keeps the full word. */
+    flex-wrap: wrap;
+    align-content: flex-start;
+    align-items: center;
+    column-gap: 6px;
+    flex-shrink: 1;
+    min-width: 40px;
+    height: 40px;
+    overflow: hidden;
+    margin: 0;
+    padding: 0 10px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--side-calendar-danger-color);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-delete > i,
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-delete-label {
+    line-height: 40px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-delete-label {
+    white-space: nowrap;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-delete:hover {
+    background: color-mix(in srgb, var(--side-calendar-danger-color) 12%, var(--side-calendar-modal-bg));
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-delete:focus-visible {
+    outline: 2px solid var(--side-calendar-danger-color);
+    outline-offset: 1px;
+}
+
+/* Dark mode: the filled button flips its text colour, because #0f1b2e on
+   #5b9dff is 5.7:1 where white on it would be 3.4:1. */
+[data-theme="dark"] :is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal, .delete-recurring-dialog) .event-form-btn-primary {
+    border-color: var(--side-calendar-accent-color);
+    background: var(--side-calendar-accent-color);
+    color: #0f1b2e;
+}
+
+[data-theme="dark"] :is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal, .delete-recurring-dialog) .event-form-btn-primary:hover:not(:disabled) {
+    border-color: var(--side-calendar-accent-hover-color);
+    background: var(--side-calendar-accent-hover-color);
+}
+
+/* The destructive twin of the primary button, only ever shown once the user
+   has asked to delete. White on #b3261e is 6.5:1. */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal, .delete-recurring-dialog) .event-form-btn-danger {
+    padding: 0 18px;
+    border-color: var(--side-calendar-danger-color);
+    background: var(--side-calendar-danger-color);
+    color: #ffffff;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal, .delete-recurring-dialog) .event-form-btn-danger:hover:not(:disabled) {
+    filter: brightness(0.9);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal, .delete-recurring-dialog) .event-form-btn-danger:focus-visible {
+    outline-color: var(--side-calendar-danger-color);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal, .delete-recurring-dialog) .event-form-btn-danger:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+/* Native controls (radios, checkboxes, select menus, date pickers) follow the
+   dialog's theme */
+[data-theme="dark"] :is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal, .delete-recurring-dialog) {
+    color-scheme: dark;
+}
+
+/* Dark mode: light red with dark text (7.7:1), as the primary button does */
+[data-theme="dark"] :is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal, .delete-recurring-dialog) .event-form-btn-danger {
+    color: #3b0a07;
+}
+
+/* Japanese sentences break between phrases rather than mid-word (Chrome 119+;
+   elsewhere this falls back to normal breaking). */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal, .delete-recurring-dialog) :is(
+    .event-form-hint, .event-form-error, .event-confirm-message,
+    .event-status-line, .event-detail-ooo-message, .delete-scope-detail
+) {
+    word-break: auto-phrase;
+    text-wrap: pretty;
+}
+
+/* --- Google edit form extras --- */
+
+/* The calendar an edited event lives on: shown, not changeable here */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-calendar-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 1;
+    min-width: 0;
+    max-width: 45%;
+    height: 22px;
+    margin-right: 4px;
+    padding: 0 8px;
+    border-radius: var(--side-calendar-radius-pill);
+    background: var(--side-calendar-subtle-bg);
+    color: var(--side-calendar-secondary-text-color);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-calendar-chip > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-link {
+    color: var(--side-calendar-accent-hover-color);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-link:hover {
+    text-decoration: underline;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-link-icon {
+    margin-left: 4px;
+    font-size: 0.85em;
+}
+
+[data-theme="dark"] :is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-form-link {
+    color: var(--side-calendar-link-color);
+}
+
+/* --- Detail view --- */
+
+/* The title can run to two lines, so the header grows instead of clipping */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-header {
+    height: auto;
+    min-height: 44px;
+    gap: 2px;
+    padding: 0 4px 0 16px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-swatch {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    margin-right: 8px;
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 1px var(--side-calendar-shadow-color);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-swatch.is-local {
+    background: var(--side-calendar-local-event-color);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-title {
+    flex-grow: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 11px 0;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-header-actions {
+    display: flex;
+    flex-shrink: 0;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--side-calendar-icon-button-size);
+    height: var(--side-calendar-icon-button-size);
+    border-radius: var(--side-calendar-radius-md);
+    color: var(--side-calendar-secondary-text-color);
+    font-size: 14px;
+    text-decoration: none;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-icon-btn:hover {
+    background: var(--side-calendar-subtle-bg-hover);
+    color: inherit;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-icon-btn:focus-visible {
+    outline: 2px solid var(--side-calendar-accent-color);
+    outline-offset: -2px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 16px;
+    font-size: var(--side-calendar-font-body);
+    line-height: 20px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+/* Icons line up with the first line of text beside them */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-row > .event-form-row-icon {
+    line-height: 20px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-row-center {
+    align-items: center;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-text {
+    flex-grow: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-text.is-secondary {
+    color: var(--side-calendar-secondary-text-color);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-description {
+    white-space: pre-wrap;
+}
+
+/* Join buttons for the event's video call */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-joins {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-join {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    border: 1px solid var(--side-calendar-accent-color);
+    border-radius: var(--side-calendar-radius-md);
+    background: color-mix(in srgb, var(--side-calendar-accent-color) 14%, var(--side-calendar-modal-bg));
+    color: var(--side-calendar-accent-hover-color);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-join:hover {
+    background: color-mix(in srgb, var(--side-calendar-accent-color) 22%, var(--side-calendar-modal-bg));
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-join:focus-visible {
+    outline: 2px solid var(--side-calendar-accent-color);
+    outline-offset: 1px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-join-label {
+    flex-grow: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-join-meta {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--side-calendar-secondary-text-color);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+/* On the dark tint, the link blue reads where accent-hover would not (4.9:1) */
+[data-theme="dark"] :is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-join {
+    color: var(--side-calendar-link-color);
+}
+
+/* Out of office: type, auto-decline, decline message */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-ooo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-ooo-type {
+    font-weight: 600;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-ooo-decline {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    color: var(--side-calendar-secondary-text-color);
+    font-size: var(--side-calendar-font-small);
+    line-height: 18px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-ooo-decline > i {
+    flex-shrink: 0;
+    font-size: 11px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-ooo-message {
+    margin: 2px 0 0;
+    padding: 2px 0 2px 10px;
+    border-left: 2px solid var(--side-calendar-input-border);
+    color: var(--side-calendar-secondary-text-color);
+    font-size: var(--side-calendar-font-small);
+    line-height: 18px;
+    white-space: pre-wrap;
+}
+
+/* Guests: a summary line that folds the list */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-attendees {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-attendees-toggle {
+    display: flex;
+    flex-grow: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 6px;
+    min-width: 0;
+    min-height: 24px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: var(--side-calendar-radius-sm);
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: var(--side-calendar-font-body);
+    line-height: 20px;
+    text-align: left;
+    cursor: pointer;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-attendees-toggle:focus-visible {
+    outline: 2px solid var(--side-calendar-accent-color);
+    outline-offset: 2px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-attendees-breakdown {
+    flex-grow: 1;
+    color: var(--side-calendar-secondary-text-color);
+    font-size: var(--side-calendar-font-caption);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-attendees-chevron {
+    flex-shrink: 0;
+    color: var(--side-calendar-secondary-text-color);
+    font-size: var(--side-calendar-font-caption);
+    transition: transform 0.15s ease;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-attendees-toggle[aria-expanded="true"] .event-detail-attendees-chevron {
+    transform: rotate(90deg);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-attendee-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0 0 0 26px;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-attendee {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-attendee-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-attendee.is-declined .event-detail-attendee-name {
+    color: var(--side-calendar-secondary-text-color);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-badge {
+    flex-shrink: 0;
+    padding: 0 6px;
+    border-radius: var(--side-calendar-radius-sm);
+    background: var(--side-calendar-subtle-bg);
+    color: var(--side-calendar-secondary-text-color);
+    font-size: var(--side-calendar-font-caption);
+    line-height: 16px;
+}
+
+/* Response icons: filled and coloured for an answer, outlined for none */
+.attendee-status {
+    flex-shrink: 0;
+    width: 14px;
+    font-size: 14px;
+    text-align: center;
+}
+.attendee-status-accepted { color: var(--side-calendar-success-color); }
+.attendee-status-declined { color: var(--side-calendar-danger-color); }
+.attendee-status-tentative { color: var(--side-calendar-secondary-text-color); }
+.attendee-status-needsAction { color: var(--side-calendar-muted-text-color); }
+
+/* --- RSVP --- */
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-detail-rsvp {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-rsvp-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-rsvp-label {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    color: var(--side-calendar-secondary-text-color);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-rsvp-group {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-rsvp-footer .event-rsvp-group {
+    height: 36px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-rsvp-btn {
+    gap: 4px;
+    padding: 0 2px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-rsvp-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.15;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-rsvp-scope {
+    color: var(--side-calendar-secondary-text-color);
+    font-size: var(--side-calendar-font-caption);
+    font-weight: 500;
+}
+
+/* The answer's icon only marks the picked choice */
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-segmented-btn .event-rsvp-icon {
+    display: none;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-segmented-btn.active .event-rsvp-icon {
+    display: inline-block;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-rsvp-btn.is-accepted .event-rsvp-icon {
+    color: var(--side-calendar-success-color);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-rsvp-btn.is-declined .event-rsvp-icon {
+    color: var(--side-calendar-danger-color);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-rsvp-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    height: auto;
+    padding: 8px 16px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-rsvp-footer .event-rsvp-row {
+    min-height: 36px;
+}
+
+/* --- Outcome lines and the delete confirmation --- */
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-status-line {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0;
+    padding: 7px 10px;
+    border-radius: var(--side-calendar-radius-md);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-status-line > i {
+    flex-shrink: 0;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-status-line > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-status-line.is-success {
+    background: color-mix(in srgb, var(--side-calendar-success-color) 12%, var(--side-calendar-modal-bg));
+    color: var(--side-calendar-success-color);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-status-line.is-neutral {
+    background: var(--side-calendar-subtle-bg);
+    color: inherit;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-status-line.is-error {
+    background: color-mix(in srgb, var(--side-calendar-danger-color) 12%, var(--side-calendar-modal-bg));
+    color: var(--side-calendar-danger-color);
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-confirm-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    height: auto;
+    padding: 12px 16px 14px;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-confirm-message {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: var(--side-calendar-radius-md);
+    background: color-mix(in srgb, var(--side-calendar-danger-color) 12%, var(--side-calendar-modal-bg));
+    color: var(--side-calendar-danger-color);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-confirm-message > i {
+    flex-shrink: 0;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-confirm-message > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+:is(#localEventDialog, #googleEventDialog, #alertModal, #whatsNewModal, #reviewModal) .event-confirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+/* ===== Recurring event: which occurrences to delete ===== */
+
+.delete-recurring-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10001;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.delete-recurring-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 320px;
+    box-sizing: border-box;
+    padding: 18px 18px 16px;
+    border: 1px solid var(--side-calendar-border-color-lighter);
+    border-radius: var(--side-calendar-radius-lg);
+    background: var(--side-calendar-modal-bg);
+    box-shadow: var(--side-calendar-shadow-dialog);
+    color: inherit;
+}
+
+.delete-recurring-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.delete-scope-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.delete-scope-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--side-calendar-input-border);
+    border-radius: var(--side-calendar-radius-md);
+    cursor: pointer;
+}
+
+.delete-scope-option:hover {
+    background: var(--side-calendar-subtle-bg);
+}
+
+.delete-scope-option:has(input:checked) {
+    border-color: var(--side-calendar-accent-color);
+    background: color-mix(in srgb, var(--side-calendar-accent-color) 14%, var(--side-calendar-modal-bg));
+}
+
+.delete-scope-option:has(input:focus-visible) {
+    outline: 2px solid var(--side-calendar-accent-color);
+    outline-offset: 1px;
+}
+
+.delete-scope-option input {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin: 2px 0 0;
+    accent-color: var(--side-calendar-accent-hover-color);
+}
+
+.delete-scope-option input:focus-visible {
+    outline: none;
+}
+
+.delete-scope-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.delete-scope-main {
+    font-size: var(--side-calendar-font-body);
+    font-weight: 600;
+}
+
+.delete-scope-detail {
+    color: var(--side-calendar-secondary-text-color);
+    font-size: var(--side-calendar-font-caption);
+    overflow-wrap: anywhere;
+}
+
+.delete-recurring-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.modal-content button {
+    margin-top: 10px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: var(--side-calendar-radius-md);
+    cursor: pointer;
+}
+
+
+/* Lane-density-based: horizontal space optimization (managed by EventLayoutManager) */
+.event.compact {
+    padding-right: 5px;
+    padding-left: 5px;
+}
+
+.event.micro {
+    padding-right: 4px;
+    padding-left: 4px;
+}
+
+/* Duration-based: vertical space optimization (managed by applyDurationBasedStyling) */
+.event.event-compact {
+    padding-top: 1px;
+    padding-bottom: 1px;
+}
+
+.event.event-micro {
+    padding-top: 0;
+    padding-bottom: 0;
+    min-height: 15px;
+    font-size: 11px;
+    line-height: 14px;
+}
+
+/* What's New: the notes scroll between the dialog's sticky header and footer */
+#whatsNewModal .whats-new-notes {
+    padding: 12px 16px 4px;
+}
+
+#whatsNewModal .whats-new-version-section {
+    margin-bottom: 12px;
+}
+
+#whatsNewModal .whats-new-version-header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+#whatsNewModal .whats-new-version-label {
+    color: var(--side-calendar-accent-hover-color);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+[data-theme="dark"] #whatsNewModal .whats-new-version-label {
+    color: var(--side-calendar-link-color);
+}
+
+#whatsNewModal .whats-new-version-date {
+    color: var(--side-calendar-muted-text-color);
+    font-size: 12px;
+}
+
+#whatsNewModal .whats-new-highlights {
+    margin: 0;
+    padding-left: 20px;
+    list-style-type: disc;
+}
+
+#whatsNewModal .whats-new-highlights li {
+    margin-bottom: 4px;
+    color: var(--side-calendar-secondary-text-color);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+#whatsNewModal .whats-new-separator {
+    margin: 12px 0 0;
+    border: none;
+    border-top: 1px solid var(--side-calendar-border-color-lighter);
+}
+
+/* "Don't show again" shares the footer with OK; its label wraps in a narrow
+   panel and the footer grows with it */
+#whatsNewModal .whats-new-footer {
+    height: auto;
+    min-height: 52px;
+    gap: 12px;
+    padding: 6px 12px 6px 16px;
+}
+
+#whatsNewModal .whats-new-dont-show-again {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    font-size: var(--side-calendar-font-small);
+    font-weight: normal;
+    line-height: 1.35;
+    cursor: pointer;
+}
+
+/* ===== Alert: a short message to acknowledge ===== */
+
+#alertModal .modal-content {
+    max-width: 320px;
+}
+
+#alertModal .alert-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 20px 20px 12px;
+}
+
+#alertModal .alert-tone-icon {
+    flex-shrink: 0;
+    margin-top: 1px;
+    font-size: 20px;
+    line-height: 1;
+}
+
+#alertModal .alert-tone-icon.is-error { color: var(--side-calendar-danger-color); }
+#alertModal .alert-tone-icon.is-warning { color: var(--side-calendar-warning-icon); }
+#alertModal .alert-tone-icon.is-success { color: var(--side-calendar-success-color); }
+#alertModal .alert-tone-icon.is-info { color: var(--side-calendar-accent-hover-color); }
+[data-theme="dark"] #alertModal .alert-tone-icon.is-info { color: var(--side-calendar-link-color); }
+
+#alertModal .alert-text {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+#alertModal .alert-message {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    word-break: auto-phrase;
+    text-wrap: pretty;
+}
+
+#alertModal .alert-detail {
+    margin: 6px 0 0;
+    color: var(--side-calendar-secondary-text-color);
+    font-size: 12px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+/* A one-button card: no divider, the button sits in the corner */
+#alertModal .event-form-footer {
+    position: static;
+    height: auto;
+    padding: 0 16px 16px;
+    border-top: none;
+}
+
+/* Tutorial overlay styles */
+.tutorial-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 200;
+    pointer-events: none;
+}
+
+.tutorial-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.55);
+    pointer-events: auto;
+}
+
+.tutorial-highlight {
+    position: fixed;
+    border-radius: 6px;
+    box-shadow: 0 0 0 4000px rgba(0, 0, 0, 0.55);
+    z-index: 201;
+    pointer-events: none;
+    /* The spotlight glides from one target to the next */
+    transition: top 0.3s ease, left 0.3s ease, width 0.3s ease, height 0.3s ease;
+    background: transparent;
+}
+
+.tutorial-tooltip {
+    position: fixed;
+    /* Padding inside the width: at 90% of a 320px panel a content-box tooltip
+       is 328px wide and the edge clamp cannot keep it on screen */
+    box-sizing: border-box;
+    background: var(--side-calendar-modal-bg);
+    border-radius: var(--side-calendar-radius-lg);
+    padding: 16px;
+    max-width: 320px;
+    width: 90%;
+    box-shadow: var(--side-calendar-shadow-dialog);
+    z-index: 202;
+    pointer-events: auto;
+    animation: tutorialFadeIn 0.3s ease;
+}
+
+@keyframes tutorialFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.tutorial-step-counter {
+    font-size: var(--side-calendar-font-caption);
+    color: var(--side-calendar-muted-text-color);
+    margin-bottom: 6px;
+}
+
+.tutorial-tooltip-title {
+    margin: 0 0 8px 0;
+    font-size: var(--side-calendar-font-large);
+    color: var(--side-calendar-panel-text-color);
+}
+
+.tutorial-tooltip-desc {
+    margin: 0 0 16px 0;
+    font-size: var(--side-calendar-font-body);
+    color: var(--side-calendar-secondary-text-color);
+    line-height: 1.5;
+}
+
+.tutorial-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}
+
+.tutorial-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 40px;
+    margin: 0;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: var(--side-calendar-radius-md);
+    font-family: inherit;
+    font-size: var(--side-calendar-font-body);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.tutorial-btn:focus-visible {
+    outline: 2px solid var(--side-calendar-accent-color);
+    outline-offset: 2px;
+}
+
+
+/* Same filled button as the event dialogs: white on accent-hover is 6.8:1,
+   where white on the lighter accent would be 3.1:1 */
+.tutorial-btn-primary {
+    background-color: var(--side-calendar-accent-hover-color);
+    color: #fff;
+}
+
+.tutorial-btn-primary:hover {
+    background-color: var(--side-calendar-accent-color);
+}
+
+/* Dark mode: dark text on the light accent (5.7:1), as in the event dialogs */
+[data-theme="dark"] .tutorial-btn-primary {
+    background-color: var(--side-calendar-accent-color);
+    color: #0f1b2e;
+}
+
+[data-theme="dark"] .tutorial-btn-primary:hover {
+    background-color: var(--side-calendar-accent-hover-color);
+}
+
+.tutorial-btn-secondary {
+    border-color: var(--side-calendar-modal-btn-border);
+    background-color: var(--side-calendar-modal-btn-bg);
+    color: var(--side-calendar-modal-btn-text);
+}
+
+.tutorial-btn-secondary:hover {
+    border-color: var(--side-calendar-modal-btn-hover-border);
+    background-color: var(--side-calendar-modal-btn-hover-bg);
+}
+
+.tutorial-btn-skip {
+    background-color: transparent;
+    color: var(--side-calendar-muted-text-color);
+}
+
+.tutorial-btn-skip:hover {
+    color: var(--side-calendar-icon-color);
+    background-color: var(--side-calendar-subtle-bg);
+}
+
+/* Initial Setup Wizard styles */
+.setup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 210;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.setup-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+.setup-card {
+    position: relative;
+    /* The padding counts inside the width, so the card keeps its side margins
+       in a narrow panel instead of running into the edges */
+    box-sizing: border-box;
+    background: var(--side-calendar-modal-bg);
+    border-radius: var(--side-calendar-radius-lg);
+    padding: 24px 20px 20px;
+    max-width: 340px;
+    width: 92%;
+    box-shadow: var(--side-calendar-shadow-dialog);
+    z-index: 211;
+    animation: setupFadeIn 0.3s ease;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+@keyframes setupFadeIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Progress dots */
+.setup-progress {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 18px;
+}
+
+.setup-progress-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--side-calendar-progress-dot-bg);
+    transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+/* Done and current steps share the accent; the current one is larger */
+.setup-progress-dot.active {
+    background-color: var(--side-calendar-accent-color);
+    transform: scale(1.3);
+}
+
+.setup-progress-dot.completed {
+    background-color: var(--side-calendar-accent-color);
+}
+
+/* Step content */
+.setup-step-content {
+    margin-bottom: 20px;
+    min-height: 200px;
+}
+
+.setup-step-title {
+    margin: 0 0 8px 0;
+    font-size: var(--side-calendar-font-large);
+    color: var(--side-calendar-icon-color);
+    font-weight: 600;
+}
+
+.setup-step-desc {
+    margin: 0 0 16px 0;
+    font-size: var(--side-calendar-font-body);
+    color: var(--side-calendar-secondary-text-color);
+    line-height: 1.5;
+}
+
+/* Radio option group */
+.setup-option-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.setup-radio-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 2px solid var(--side-calendar-btn-secondary-bg);
+    border-radius: var(--side-calendar-radius-md);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+    font-size: var(--side-calendar-font-body);
+}
+
+.setup-radio-label:hover {
+    border-color: var(--side-calendar-border-color);
+}
+
+.setup-radio-label.selected {
+    border-color: var(--side-calendar-accent-color);
+    background-color: var(--side-calendar-subtle-bg);
+}
+
+.setup-radio-label input[type="radio"] {
+    accent-color: var(--side-calendar-accent-color);
+    margin: 0;
+}
+
+/* Form elements */
+.setup-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.setup-time-row,
+.setup-minutes-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.setup-time-label {
+    font-size: var(--side-calendar-font-body);
+    color: var(--side-calendar-secondary-text-color);
+    font-weight: 500;
+}
+
+/* The dialogs' field: 36px, same border, corner and focus ring */
+.setup-time-input {
+    width: 7.5em;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+.setup-time-input,
+.setup-select {
+    height: 36px;
+    box-sizing: border-box;
+    padding: 0 10px;
+    border: 1px solid var(--side-calendar-input-border);
+    border-radius: var(--side-calendar-radius-md);
+    font-family: inherit;
+    font-size: var(--side-calendar-font-body);
+    background: var(--side-calendar-input-bg);
+    color: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.setup-time-input:focus-visible,
+.setup-select:focus-visible {
+    border-color: var(--side-calendar-accent-color);
+    box-shadow: 0 0 0 3px var(--side-calendar-accent-shadow);
+}
+
+/* Toggle switch */
+.setup-toggle-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.setup-toggle-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    font-size: var(--side-calendar-font-body);
+}
+
+.setup-toggle-input {
+    display: none;
+}
+
+.setup-toggle-slider {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    background-color: var(--side-calendar-toggle-bg);
+    border-radius: 12px;
+    transition: background-color 0.3s;
+    flex-shrink: 0;
+}
+
+.setup-toggle-slider::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    background-color: var(--side-calendar-toggle-knob);
+    border-radius: 50%;
+    transition: transform 0.3s;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.setup-toggle-input:checked + .setup-toggle-slider {
+    background-color: var(--side-calendar-accent-color);
+}
+
+.setup-toggle-input:checked + .setup-toggle-slider::after {
+    transform: translateX(20px);
+}
+
+.setup-toggle-text {
+    color: var(--side-calendar-icon-color);
+    font-weight: 500;
+}
+
+.setup-note {
+    font-size: var(--side-calendar-font-caption);
+    color: var(--side-calendar-muted-text-color);
+    margin: 0;
+    line-height: 1.4;
+    padding-left: 56px;
+}
+
+/* Navigation buttons */
+.setup-nav {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    padding-top: 4px;
+    border-top: 1px solid var(--side-calendar-border-color-lighter);
+    margin-top: 4px;
+}
+
+.setup-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 40px;
+    margin: 0;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: var(--side-calendar-radius-md);
+    font-family: inherit;
+    font-size: var(--side-calendar-font-body);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.setup-btn:focus-visible {
+    outline: 2px solid var(--side-calendar-accent-color);
+    outline-offset: 2px;
+}
+
+
+/* Same filled button as the event dialogs: white on accent-hover is 6.8:1,
+   where white on the lighter accent would be 3.1:1 */
+.setup-btn-primary {
+    background-color: var(--side-calendar-accent-hover-color);
+    color: #fff;
+}
+
+.setup-btn-primary:hover {
+    background-color: var(--side-calendar-accent-color);
+}
+
+/* Dark mode: dark text on the light accent (5.7:1), as in the event dialogs */
+[data-theme="dark"] .setup-btn-primary {
+    background-color: var(--side-calendar-accent-color);
+    color: #0f1b2e;
+}
+
+[data-theme="dark"] .setup-btn-primary:hover {
+    background-color: var(--side-calendar-accent-hover-color);
+}
+
+.setup-btn-secondary {
+    border-color: var(--side-calendar-modal-btn-border);
+    background-color: var(--side-calendar-modal-btn-bg);
+    color: var(--side-calendar-modal-btn-text);
+}
+
+.setup-btn-secondary:hover {
+    border-color: var(--side-calendar-modal-btn-hover-border);
+    background-color: var(--side-calendar-modal-btn-hover-bg);
+}
+
+.setup-btn-skip {
+    background-color: transparent;
+    color: var(--side-calendar-muted-text-color);
+    margin-right: auto;
+}
+
+.setup-btn-skip:hover {
+    color: var(--side-calendar-icon-color);
+    background-color: var(--side-calendar-subtle-bg);
+}
+
+/* Connected badge shown instead of Google button when authenticated */
+.setup-google-connected-badge {
+    text-align: center;
+    padding: 10px 16px;
+    background: var(--side-calendar-success-badge-bg);
+    border: 1px solid var(--side-calendar-success-badge-border);
+    border-radius: var(--side-calendar-radius-md);
+    color: var(--side-calendar-success-badge-text);
+    font-weight: 600;
+    font-size: var(--side-calendar-font-body);
+    max-width: 260px;
+    margin: 0 auto;
+}
+
+/* A status dot before "Connected", as on the settings page */
+.setup-google-connected-badge::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    vertical-align: 1px;
+}
+
+/* Adjustments for setup wizard context */
+.setup-step-content .gsi-material-button {
+    margin: 0 auto;
+    display: block;
+}
+
+/* ===== Review Request Modal ===== */
+/* The dialog shell, header and footer come from the shared dialog rules
+   (#reviewModal is in their selector lists); only the body is its own. */
+#reviewModal .modal-content {
+    max-width: 360px;
+}
+
+#reviewModal .review-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 16px 16px 12px;
+}
+
+#reviewModal .review-stars {
+    display: flex;
+    gap: 3px;
+    color: var(--side-calendar-rating-color);
+    font-size: var(--side-calendar-font-large);
+}
+
+#reviewModal .review-message {
+    margin: 0;
+    color: var(--side-calendar-secondary-text-color);
+    font-size: var(--side-calendar-font-body);
+    line-height: 1.55;
+    white-space: pre-line;
+    word-break: auto-phrase;
+    text-wrap: pretty;
+}
+
+#reviewModal .review-never {
+    margin: 0 0 0 -6px;
+    padding: 4px 6px;
+    border: none;
+    border-radius: var(--side-calendar-radius-sm);
+    background: none;
+    color: var(--side-calendar-muted-text-color);
+    font-family: inherit;
+    font-size: var(--side-calendar-font-small);
+    cursor: pointer;
+}
+
+#reviewModal .review-never:hover {
+    background: var(--side-calendar-subtle-bg-hover);
+    color: var(--side-calendar-secondary-text-color);
+}
+
+#reviewModal .review-never:focus-visible {
+    outline: 2px solid var(--side-calendar-accent-color);
+    outline-offset: -2px;
+}
+
+.setup-google-status {
+    text-align: center;
+    margin-top: 12px;
+    font-size: var(--side-calendar-font-small);
+    color: var(--side-calendar-secondary-text-color);
+}
+
+/* Memo Panel */
+#memoPanelSpacer {
+    flex: 0 0 auto;
+    height: 0;
+    transition: height 0.4s cubic-bezier(0.34, 1.15, 0.64, 1);
+}
+
+#memoPanelWrapper {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: height 0.4s cubic-bezier(0.34, 1.15, 0.64, 1);
+    background-color: var(--side-calendar-panel-background-color);
+    /* The same divider as under the header: the panel sits beside the
+       timeline (the spacer keeps its room), it does not float over it */
+    border-top: 1px solid var(--side-calendar-border-color-lighter);
+    z-index: 100;
+}
+
+
+.memo-drag-handle {
+    flex: 0 0 6px;
+    cursor: ns-resize;
+    background: transparent;
+    position: relative;
+}
+
+.memo-drag-handle::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 28px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--side-calendar-border-color);
+}
+
+.memo-drag-handle:hover::after {
+    background: var(--side-calendar-secondary-text-color);
+}
+
+.memo-toggle-btn {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 32px;
+    margin: 0;
+    padding: 0 12px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: var(--side-calendar-font-small);
+    font-weight: 600;
+    color: var(--side-calendar-secondary-text-color);
+    text-align: left;
+    box-sizing: border-box;
+}
+
+.memo-toggle-btn:hover {
+    background-color: var(--side-calendar-subtle-bg-hover);
+}
+
+.memo-toggle-btn:focus-visible {
+    outline: 2px solid var(--side-calendar-accent-color);
+    outline-offset: -2px;
+}
+
+.memo-toggle-label {
+    flex-shrink: 0;
+}
+
+/* Only in the collapsed bar, and only when the memo has text */
+.memo-toggle-preview {
+    display: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--side-calendar-muted-text-color);
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#memoPanelWrapper.memo-collapsed .memo-toggle-preview:not(:empty) {
+    display: block;
+}
+
+.memo-toggle-icon {
+    flex-shrink: 0;
+    margin-left: auto;
+    font-size: 0.75em;
+    color: var(--side-calendar-muted-text-color);
+}
+
+.memo-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 3px 8px 8px;
+    transform: translateY(0);
+    transition: transform 0.35s cubic-bezier(0, 0, 0.2, 1);
+}
+
+#memoPanelWrapper.memo-collapsed .memo-body {
+    transform: translateY(120%);
+    transition: transform 0.22s cubic-bezier(0.4, 0, 1, 1);
+}
+
+#memoPanelWrapper.memo-animating #memoTextarea,
+#memoPanelWrapper.memo-animating #memoPreview {
+    overflow: hidden;
+}
+
+/* The memo is a field like the dialogs' fields: same border, corner, padding
+   and focus ring */
+#memoTextarea,
+#memoPreview {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid var(--side-calendar-input-border);
+    border-radius: var(--side-calendar-radius-md);
+    padding: 7px 10px;
+    font-size: 0.82em;
+    font-family: inherit;
+    background-color: var(--side-calendar-input-bg);
+    color: var(--side-calendar-panel-text-color);
+    outline: none;
+}
+
+#memoTextarea {
+    resize: none;
+}
+
+#memoTextarea:focus-visible {
+    border-color: var(--side-calendar-accent-color);
+    box-shadow: 0 0 0 3px var(--side-calendar-accent-shadow);
+}
+
+.memo-body > .memo-hidden {
+    display: none;
+}
+
+#memoPreview {
+    overflow-y: auto;
+    cursor: text;
+}
+
+#memoPreview p {
+    margin: 0 0 0.4em;
+}
+
+#memoPreview p:last-child {
+    margin-bottom: 0;
+}
+
+#memoPreview h1, #memoPreview h2, #memoPreview h3,
+#memoPreview h4, #memoPreview h5, #memoPreview h6 {
+    margin: 0.3em 0 0.2em;
+    line-height: 1.3;
+}
+
+#memoPreview h1 { font-size: 1.4em; }
+#memoPreview h2 { font-size: 1.2em; }
+#memoPreview h3 { font-size: 1.05em; }
+
+#memoPreview ul, #memoPreview ol {
+    margin: 0.2em 0;
+    padding-left: 1.4em;
+}
+
+#memoPreview li {
+    margin: 0.1em 0;
+}
+
+#memoPreview code {
+    background-color: var(--side-calendar-subtle-bg);
+    padding: 0.1em 0.3em;
+    border-radius: 3px;
+    font-size: 0.9em;
+}
+
+#memoPreview pre {
+    background-color: var(--side-calendar-subtle-bg);
+    padding: 0.4em 0.6em;
+    border-radius: 6px;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    margin: 0.3em 0;
+}
+
+#memoPreview pre code {
+    padding: 0;
+    background: none;
+}
+
+#memoPreview blockquote {
+    margin: 0.3em 0;
+    padding: 0.2em 0.6em;
+    border-left: 3px solid var(--side-calendar-border-color);
+    color: var(--side-calendar-secondary-text-color);
+}
+
+#memoPreview a {
+    color: var(--side-calendar-accent-color);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+#memoPreview a:hover {
+    text-decoration: underline;
+}
+
+#memoPreview hr {
+    border: none;
+    border-top: 1px solid var(--side-calendar-border-color);
+    margin: 0.4em 0;
+}
+
+#memoPreview table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 0.3em 0;
+}
+
+#memoPreview th, #memoPreview td {
+    border: 1px solid var(--side-calendar-border-color);
+    padding: 0.2em 0.4em;
+    text-align: left;
+}
+
+#memoPreview th {
+    background-color: var(--side-calendar-subtle-bg);
+}
+
+#memoPreview input[type="checkbox"] {
+    margin-right: 0.3em;
+    cursor: pointer;
+    vertical-align: middle;
+    pointer-events: auto;
+}
+
+.memo-preview-placeholder {
+    color: var(--side-calendar-muted-text-color);
+}
+
+/* Thin scrollbar mode */
+.thin-scrollbar,
+.thin-scrollbar * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--side-calendar-scrollbar-thumb) var(--side-calendar-scrollbar-track);
+}
+
+.thin-scrollbar::-webkit-scrollbar,
+.thin-scrollbar *::-webkit-scrollbar {
+    width: 4px;
+}
+
+.thin-scrollbar::-webkit-scrollbar-track,
+.thin-scrollbar *::-webkit-scrollbar-track {
+    background: var(--side-calendar-scrollbar-track);
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb,
+.thin-scrollbar *::-webkit-scrollbar-thumb {
+    background: var(--side-calendar-scrollbar-thumb);
+    border-radius: 2px;
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb:hover,
+.thin-scrollbar *::-webkit-scrollbar-thumb:hover {
+    background: var(--side-calendar-secondary-text-color);
+}
+
+/* ===== Calendar Filter Button (Timeline top-right) ===== */
+
+.timeline-calendar-filter {
+    position: absolute;
+    right: 8px;
+    z-index: 25;
+    pointer-events: auto;
+}
+
+.timeline-calendar-filter-btn {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+    max-width: 28px;
+    max-height: 28px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--side-calendar-border-color);
+    background-color: var(--side-calendar-panel-background-color);
+    color: var(--side-calendar-secondary-text-color);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    box-shadow: 0 1px 3px var(--side-calendar-shadow-color);
+    transition: color 0.2s ease, background-color 0.2s ease;
+    opacity: 0.7;
+    aspect-ratio: 1 / 1;
+}
+
+.timeline-calendar-filter-btn:hover,
+.timeline-calendar-filter-btn:focus-visible {
+    color: var(--side-calendar-hover-color);
+    background-color: var(--side-calendar-subtle-bg-hover);
+    opacity: 1;
+}
+
+.timeline-calendar-filter-btn:focus-visible {
+    outline: 2px solid var(--side-calendar-accent-color, #4285f4);
+    outline-offset: 1px;
+}
+
+/* In the header: the same quiet icon button as its neighbours, tinted while
+   the popover is open */
+.timeline-calendar-filter.is-in-header {
+    position: relative;
+    right: auto;
+    z-index: auto;
+    display: flex;
+}
+
+.timeline-calendar-filter.is-in-header .timeline-calendar-filter-btn {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    max-width: 32px;
+    max-height: 32px;
+    border: none;
+    border-radius: 8px;
+    background-color: transparent;
+    box-shadow: none;
+    opacity: 1;
+    font-size: 15px;
+}
+
+.timeline-calendar-filter.is-in-header .timeline-calendar-filter-btn:hover {
+    background-color: var(--side-calendar-subtle-bg-hover);
+    color: var(--side-calendar-panel-text-color);
+}
+
+.timeline-calendar-filter.is-in-header .timeline-calendar-filter-btn[aria-expanded="true"] {
+    background-color: color-mix(in srgb, var(--side-calendar-accent-color) 14%, var(--side-calendar-panel-background-color));
+    color: var(--side-calendar-accent-hover-color);
+}
+
+[data-theme="dark"] .timeline-calendar-filter.is-in-header .timeline-calendar-filter-btn[aria-expanded="true"] {
+    color: var(--side-calendar-accent-color);
+}
+
+.timeline-calendar-filter.is-in-header .timeline-calendar-filter-btn:focus-visible {
+    outline-offset: -2px;
+}
+
+/* Hangs under the header, right-aligned with the settings button */
+.timeline-calendar-filter.is-in-header .timeline-calendar-filter-dropdown {
+    top: 40px;
+    right: -34px;
+    width: 240px;
+}
+
+.timeline-calendar-filter-backdrop {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 24;
+}
+
+.timeline-calendar-filter-backdrop.open {
+    display: block;
+}
+
+.timeline-calendar-filter-dropdown {
+    position: absolute;
+    top: 32px;
+    right: 0;
+    z-index: 25;
+    width: 220px;
+    min-width: 160px;
+    min-height: 80px;
+    max-height: 400px;
+    background-color: var(--side-calendar-modal-bg);
+    border: 1px solid var(--side-calendar-border-color);
+    border-radius: var(--side-calendar-radius-lg);
+    box-shadow: var(--side-calendar-shadow-popover);
+    display: none;
+    padding: 6px;
+    box-sizing: border-box;
+    overflow: hidden;
+    resize: both;
+}
+
+/* Focused on open when there is no search box; the focus ring would only
+   outline the whole popover */
+.timeline-calendar-filter-dropdown:focus {
+    outline: none;
+}
+
+/* Checkboxes and the search box follow the theme, as in the dialogs */
+[data-theme="dark"] .timeline-calendar-filter-dropdown {
+    color-scheme: dark;
+}
+
+.timeline-calendar-filter-dropdown.open {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Title row: what the list is, and the refresh button */
+.timeline-calendar-filter-head {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    padding-left: 10px;
+}
+
+.timeline-calendar-filter-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--side-calendar-secondary-text-color);
+    font-size: var(--side-calendar-font-caption);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Only there for long lists. Same field as the dialogs. */
+.timeline-calendar-filter-search {
+    flex-shrink: 0;
+    width: 100%;
+    height: var(--side-calendar-icon-button-size);
+    margin: 2px 0 4px;
+    padding: 0 10px;
+    border: 1px solid var(--side-calendar-input-border);
+    border-radius: var(--side-calendar-radius-md);
+    background-color: var(--side-calendar-input-bg);
+    color: inherit;
+    font-family: inherit;
+    font-size: var(--side-calendar-font-body);
+    outline: none;
+    box-sizing: border-box;
+}
+
+.timeline-calendar-filter-search:focus-visible {
+    border-color: var(--side-calendar-accent-color);
+    box-shadow: 0 0 0 3px var(--side-calendar-accent-shadow);
+}
+
+.timeline-calendar-filter-search::placeholder {
+    color: var(--side-calendar-muted-text-color);
+}
+
+.timeline-calendar-filter-refresh-btn {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--side-calendar-icon-button-size);
+    height: var(--side-calendar-icon-button-size);
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    border: none;
+    border-radius: var(--side-calendar-radius-md);
+    background-color: transparent;
+    color: var(--side-calendar-secondary-text-color);
+    font-size: var(--side-calendar-font-small);
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.timeline-calendar-filter-refresh-btn:hover:not(:disabled) {
+    color: var(--side-calendar-panel-text-color);
+    background-color: var(--side-calendar-subtle-bg-hover);
+}
+
+.timeline-calendar-filter-refresh-btn:disabled {
+    color: var(--side-calendar-muted-text-color);
+    cursor: default;
+}
+
+.timeline-calendar-filter-refresh-btn:focus-visible {
+    outline: 2px solid var(--side-calendar-accent-color);
+    outline-offset: -2px;
+}
+
+/* Calendar list (scrollable): colour, name, checkbox on the right */
+.timeline-calendar-filter-list {
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+}
+
+.timeline-calendar-filter-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 32px;
+    margin: 0;
+    padding: 0 10px;
+    border-radius: var(--side-calendar-radius-sm);
+    color: inherit;
+    font-size: var(--side-calendar-font-body);
+    cursor: pointer;
+}
+
+.timeline-calendar-filter-item:hover {
+    background-color: var(--side-calendar-subtle-bg-hover);
+}
+
+/* The main calendar is always shown */
+.timeline-calendar-filter-item.is-locked {
+    cursor: default;
+}
+
+.timeline-calendar-filter-item.is-locked:hover {
+    background-color: transparent;
+}
+
+.timeline-calendar-filter-checkbox {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    cursor: pointer;
+    accent-color: var(--side-calendar-accent-hover-color);
+}
+
+.timeline-calendar-filter-checkbox:disabled {
+    cursor: default;
+}
+
+.timeline-calendar-filter-color {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    background-color: var(--calendar-color, var(--side-calendar-muted-text-color));
+}
+
+.timeline-calendar-filter-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.timeline-calendar-filter-primary {
+    font-weight: 600;
+}
+
+.timeline-calendar-filter-status {
+    padding: 12px;
+    text-align: center;
+    color: var(--side-calendar-muted-text-color);
+    font-size: var(--side-calendar-font-small);
+}
+
+/* Group header: a section label that folds its calendars, with the
+   group's checkbox in line with theirs */
+.timeline-calendar-filter-group-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+    padding-right: 10px;
+}
+
+.timeline-calendar-filter-group-header:first-child {
+    margin-top: 0;
+}
+
+.timeline-calendar-filter-group-toggle {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 32px;
+    margin: 0;
+    padding: 0 10px;
+    border: none;
+    border-radius: var(--side-calendar-radius-sm);
+    background-color: transparent;
+    color: var(--side-calendar-secondary-text-color);
+    font-family: inherit;
+    font-size: var(--side-calendar-font-caption);
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.timeline-calendar-filter-group-toggle:hover {
+    background-color: var(--side-calendar-subtle-bg-hover);
+    color: var(--side-calendar-panel-text-color);
+}
+
+.timeline-calendar-filter-group-toggle:focus-visible {
+    outline: 2px solid var(--side-calendar-accent-color);
+    outline-offset: -2px;
+}
+
+.timeline-calendar-filter-group-toggle .group-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Sits in the colour column, so group and calendar names line up */
+.timeline-calendar-filter-group-toggle .group-collapse-icon {
+    flex-shrink: 0;
+    width: 10px;
+    color: var(--side-calendar-muted-text-color);
+    font-size: 10px;
+    text-align: center;
+    transition: transform 0.15s;
+}
+
+.timeline-calendar-filter-group-toggle .group-collapse-icon.collapsed {
+    transform: rotate(-90deg);
+}
+
+.timeline-calendar-filter-group-body.collapsed {
+    display: none;
+}
+
+/* "Manage calendars in Settings" under a divider */
+.timeline-calendar-filter-footer {
+    flex-shrink: 0;
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px solid var(--side-calendar-border-color-lighter);
+}
+
+.timeline-calendar-filter-manage {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 32px;
+    margin: 0;
+    padding: 0 10px;
+    border: none;
+    border-radius: var(--side-calendar-radius-sm);
+    background-color: transparent;
+    color: var(--side-calendar-accent-hover-color);
+    font-family: inherit;
+    font-size: var(--side-calendar-font-small);
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.timeline-calendar-filter-manage:hover {
+    background-color: var(--side-calendar-subtle-bg-hover);
+}
+
+.timeline-calendar-filter-manage:focus-visible {
+    outline: 2px solid var(--side-calendar-accent-color);
+    outline-offset: -2px;
+}
+
+[data-theme="dark"] .timeline-calendar-filter-manage {
+    color: var(--side-calendar-link-color);
+}
+
+/* ===== Time field list (lib/ui/time-field.js) =====
+   Times every 15 minutes under a time field, written like the field. It is a
+   popover, so it sits above dialogs and is not clipped by their scrolling. */
+.time-field-list {
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 4px;
+    overflow-y: auto;
+    list-style: none;
+    border: 1px solid var(--side-calendar-border-color);
+    border-radius: var(--side-calendar-radius-lg);
+    background: var(--side-calendar-modal-bg);
+    color: var(--side-calendar-panel-text-color);
+    box-shadow: var(--side-calendar-shadow-popover);
+    font-family: inherit;
+    font-size: var(--side-calendar-font-body);
+    scrollbar-width: thin;
+}
+
+.time-field-option {
+    display: flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: var(--side-calendar-radius-sm);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+.time-field-option.is-active {
+    background: var(--side-calendar-subtle-bg-hover);
+}
+
+.time-field-option.is-selected {
+    color: var(--side-calendar-accent-color);
+    font-weight: 600;
+}
+
+/* ===== Date calendar (lib/ui/date-field.js) =====
+   A month under the recurrence end date and the header's date, written in
+   the extension's language. A popover, like the time list. */
+.date-calendar {
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 8px;
+    border: 1px solid var(--side-calendar-border-color);
+    border-radius: var(--side-calendar-radius-lg);
+    background: var(--side-calendar-modal-bg);
+    color: var(--side-calendar-panel-text-color);
+    box-shadow: var(--side-calendar-shadow-popover);
+    font-family: inherit;
+    font-size: var(--side-calendar-font-body);
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.date-calendar-head {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 4px;
+}
+
+.date-calendar-title {
+    flex-grow: 1;
+    font-size: var(--side-calendar-font-title);
+    font-weight: 600;
+    text-align: center;
+}
+
+.date-calendar-nav {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: var(--side-calendar-radius-md);
+    background: transparent;
+    color: var(--side-calendar-secondary-text-color);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.date-calendar-nav:hover {
+    background: var(--side-calendar-subtle-bg-hover);
+    color: inherit;
+}
+
+.date-calendar-nav:focus-visible,
+.date-calendar-grid:focus-visible {
+    outline: 2px solid var(--side-calendar-accent-color);
+    outline-offset: 1px;
+}
+
+.date-calendar-grid {
+    border-radius: var(--side-calendar-radius-sm);
+}
+
+.date-calendar-row {
+    display: grid;
+    grid-template-columns: repeat(7, 32px);
+    justify-content: center;
+}
+
+.date-calendar-weekday {
+    height: 24px;
+    color: var(--side-calendar-muted-text-color);
+    font-size: var(--side-calendar-font-caption);
+    font-weight: 600;
+    line-height: 24px;
+    text-align: center;
+}
+
+.date-calendar-day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    margin: 1px;
+    box-sizing: border-box;
+    border-radius: var(--side-calendar-radius-pill);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+.date-calendar-day:hover,
+.date-calendar-day.is-active {
+    background: var(--side-calendar-subtle-bg-hover);
+}
+
+.date-calendar-day.is-outside {
+    color: var(--side-calendar-muted-text-color);
+}
+
+/* Today in the accent colour, as the header writes it */
+.date-calendar-day.is-today {
+    color: var(--side-calendar-accent-hover-color);
+    font-weight: 600;
+}
+
+/* The chosen day is filled like the dialogs' primary button (the same
+   contrast reasoning: white on accent-hover, dark text on the dark accent) */
+.date-calendar-day.is-selected {
+    background: var(--side-calendar-accent-hover-color);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+[data-theme="dark"] .date-calendar-day.is-today {
+    color: var(--side-calendar-accent-color);
+}
+
+[data-theme="dark"] .date-calendar-day.is-selected {
+    background: var(--side-calendar-accent-color);
+    color: #0f1b2e;
+}
+
+/* The highlighted day keeps a ring when it is also the chosen one */
+.date-calendar-day.is-selected.is-active {
+    box-shadow: 0 0 0 2px var(--side-calendar-modal-bg), 0 0 0 4px var(--side-calendar-accent-hover-color);
+}
+
+[data-theme="dark"] .date-calendar-day.is-selected.is-active {
+    box-shadow: 0 0 0 2px var(--side-calendar-modal-bg), 0 0 0 4px var(--side-calendar-accent-color);
+}
+
+.date-calendar-day.is-disabled {
+    background: transparent;
+    color: var(--side-calendar-muted-text-color);
+    opacity: 0.45;
+    cursor: default;
+}

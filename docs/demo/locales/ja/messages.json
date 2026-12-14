@@ -1,0 +1,2084 @@
+{
+  "appName": {
+    "message": "SideTimeTable - サイドパネルの予定表（Googleカレンダー対応）",
+    "description": "ストアと Chrome に出る拡張機能の名前（75文字以内）"
+  },
+  "appDesc": {
+    "message": "今日の予定をサイドパネルにタイムライン表示。Googleカレンダーの予定の確認・作成・編集とリマインダー通知に対応。",
+    "description": "アプリケーションの説明"
+  },
+  "timelineTitle": {
+    "message": "タイムライン",
+    "description": "タイムラインページのタイトル"
+  },
+  "addEvent": {
+    "message": "予定を追加",
+    "description": "予定追加ボタンのツールチップ"
+  },
+  "settings": {
+    "message": "設定",
+    "description": "設定ボタンのツールチップ"
+  },
+  "clickToSelectDate": {
+    "message": "クリックして日付を選択",
+    "description": "日付ピッカー入力のツールチップ"
+  },
+  "eventDialogTitle": {
+    "message": "予定を作成/編集",
+    "description": "予定ダイアログのタイトル"
+  },
+  "eventDialogTitleCreate": {
+    "message": "予定を作成",
+    "description": "Header of the event dialog in create mode"
+  },
+  "eventDialogTitleEdit": {
+    "message": "予定を編集",
+    "description": "Header of the event dialog in edit mode"
+  },
+  "openInGoogleCalendar": {
+    "message": "Google カレンダーで開く",
+    "description": "Icon button in the event details header that opens the event in Google Calendar"
+  },
+  "guestCountOne": {
+    "message": "参加者 1人",
+    "description": "Guest summary in the event details, exactly one guest"
+  },
+  "guestCountMany": {
+    "message": "参加者 $1人",
+    "description": "Guest summary in the event details; $1 is the number of guests"
+  },
+  "guestSummaryYes": {
+    "message": "参加 $1",
+    "description": "Guest breakdown: how many accepted ($1)"
+  },
+  "guestSummaryNo": {
+    "message": "不参加 $1",
+    "description": "Guest breakdown: how many declined ($1)"
+  },
+  "guestSummaryMaybe": {
+    "message": "未定 $1",
+    "description": "Guest breakdown: how many answered maybe ($1)"
+  },
+  "guestSummaryAwaiting": {
+    "message": "未回答 $1",
+    "description": "Guest breakdown: how many have not answered ($1)"
+  },
+  "oooDeclineNewOnly": {
+    "message": "新しい招待のみ辞退する",
+    "description": "Out-of-office details: only new invitations are declined"
+  },
+  "googleEditElsewhereLead": {
+    "message": "ゲスト・繰り返し・Meet は",
+    "description": "Google edit form hint, before the link to Google Calendar"
+  },
+  "googleEditElsewhereLink": {
+    "message": "Google カレンダーで編集",
+    "description": "Google edit form hint: link to the event in Google Calendar"
+  },
+  "localDeleteConfirm": {
+    "message": "この予定を削除しますか？この操作は取り消せません。",
+    "description": "Inline confirmation before deleting a local event"
+  },
+  "localEventSaveFailed": {
+    "message": "予定を保存できませんでした。",
+    "description": "Alert when saving a local event fails"
+  },
+  "localEventDeleteFailed": {
+    "message": "予定を削除できませんでした。",
+    "description": "Alert when deleting a local event fails"
+  },
+  "reminderSyncFailed": {
+    "message": "リマインダーを同期できませんでした。",
+    "description": "Alert when the manual reminder sync fails"
+  },
+  "deleteScopeLegend": {
+    "message": "削除する範囲",
+    "description": "Accessible name of the choice in the recurring delete dialog"
+  },
+  "deleteScopeThis": {
+    "message": "この予定のみ",
+    "description": "Recurring delete dialog: delete only the occurrence on screen"
+  },
+  "deleteScopeThisDetail": {
+    "message": "$1の回だけ",
+    "description": "Recurring delete dialog: which occurrence; $1 is its date, e.g. \"9月25日(木)\""
+  },
+  "deleteScopeThisDetailNoDate": {
+    "message": "この回だけ",
+    "description": "Recurring delete dialog: which occurrence, when its date is unknown"
+  },
+  "deleteScopeAll": {
+    "message": "すべての予定",
+    "description": "Recurring delete dialog: delete every occurrence"
+  },
+  "deleteScopeAllDetail": {
+    "message": "この繰り返しのすべての回",
+    "description": "Recurring delete dialog: what \"All events\" covers"
+  },
+  "eventTitlePlaceholder": {
+    "message": "タイトル",
+    "description": "Placeholder of the event title input"
+  },
+  "addDescription": {
+    "message": "メモを追加",
+    "description": "Placeholder of the event description field"
+  },
+  "addLocation": {
+    "message": "場所を追加",
+    "description": "Placeholder of the event location field"
+  },
+  "guests": {
+    "message": "ゲスト",
+    "description": "Accessible name of the guests field and chip list when creating a Google event"
+  },
+  "addGuests": {
+    "message": "ゲストを追加",
+    "description": "Placeholder of the guest address field when creating a Google event"
+  },
+  "guestSuggestHeading": {
+    "message": "最近の予定の参加者",
+    "description": "Heading over guest suggestions, which come from attendees of events already loaded"
+  },
+  "removeGuest": {
+    "message": "$1を削除",
+    "description": "Accessible name of a guest chip's remove button; $1 is the guest's name or address"
+  },
+  "guestInvalidEmail": {
+    "message": "「$1」はメールアドレスの形式ではありません",
+    "description": "Shown under the guests when an entry is not an email address; $1 is what was typed"
+  },
+  "guestFixInvalid": {
+    "message": "赤く表示されたゲストのアドレスを直すか、削除してください。",
+    "description": "Save blocked because a guest entry is not an email address"
+  },
+  "notifyGuests": {
+    "message": "ゲストに招待メールを送る",
+    "description": "Checkbox: whether Google emails the guests an invitation (sendUpdates)"
+  },
+  "notifyGuestsHint": {
+    "message": "オフにすると、メールは送らずに予定だけを追加します。",
+    "description": "Explains the invitation checkbox being off"
+  },
+  "duration": {
+    "message": "所要時間",
+    "description": "Label of the duration picker next to the time inputs"
+  },
+  "duration15m": {
+    "message": "15分",
+    "description": "Duration preset"
+  },
+  "duration30m": {
+    "message": "30分",
+    "description": "Duration preset"
+  },
+  "duration45m": {
+    "message": "45分",
+    "description": "Duration preset"
+  },
+  "duration1h": {
+    "message": "1時間",
+    "description": "Duration preset"
+  },
+  "duration90m": {
+    "message": "90分",
+    "description": "Duration preset"
+  },
+  "duration2h": {
+    "message": "2時間",
+    "description": "Duration preset"
+  },
+  "duration3h": {
+    "message": "3時間",
+    "description": "Duration preset"
+  },
+  "durationCustom": {
+    "message": "カスタム",
+    "description": "Duration option shown when the times do not match a preset"
+  },
+  "recurrenceWeekdaysGroup": {
+    "message": "繰り返す曜日",
+    "description": "Accessible name of the weekday chip group"
+  },
+  "eventTitle": {
+    "message": "タイトル:",
+    "description": "予定タイトル入力のラベル"
+  },
+  "eventDescription": {
+    "message": "詳細:",
+    "description": "予定の詳細入力のラベル"
+  },
+  "startTime": {
+    "message": "開始時刻:",
+    "description": "開始時刻入力のラベル"
+  },
+  "endTime": {
+    "message": "終了時刻:",
+    "description": "終了時刻入力のラベル"
+  },
+  "save": {
+    "message": "保存",
+    "description": "保存ボタンのテキスト"
+  },
+  "delete": {
+    "message": "削除",
+    "description": "削除ボタンのテキスト"
+  },
+  "cancel": {
+    "message": "キャンセル",
+    "description": "キャンセルボタンのテキスト"
+  },
+  "remindMeBefore": {
+    "message": "開始前に通知する",
+    "description": "予定フォームのリマインダーのチェックボックスの仮のラベル（設定の分数を読むまで表示。読んだあとは remindMinutesBefore / remindHourBefore に置き換わる）"
+  },
+  "remindMinutesBefore": {
+    "message": "開始$1分前に通知する",
+    "description": "予定フォームのリマインダーのチェックボックス。$1 は設定ページの通知タイミング（reminderMinutes）の分数"
+  },
+  "remindHourBefore": {
+    "message": "開始1時間前に通知する",
+    "description": "通知タイミングの設定が60分のときの、予定フォームのリマインダーのチェックボックス"
+  },
+  "oooCreatedOnPrimary": {
+    "message": "メインカレンダー「$1」に作成されます",
+    "description": "種別で不在を選んだときの案内。$1 はメインカレンダーの名前"
+  },
+  "eventReminder": {
+    "message": "予定の通知",
+    "description": "リマインダー通知のタイトル"
+  },
+  "startsInMinutes": {
+    "message": "「$EVENT_TITLE$」があと$MINUTES$分で開始されます（$START_TIME$）",
+    "description": "イベントリマインダーの通知メッセージ",
+    "placeholders": {
+      "event_title": {
+        "content": "$1",
+        "example": "会議"
+      },
+      "minutes": {
+        "content": "$2",
+        "example": "5"
+      },
+      "start_time": {
+        "content": "$3",
+        "example": "14:30"
+      }
+    }
+  },
+  "eventStartingNow": {
+    "message": "まもなく「$EVENT_TITLE$」が始まります（$START_TIME$）",
+    "description": "イベントがまもなく開始するときの通知メッセージ",
+    "placeholders": {
+      "event_title": {
+        "content": "$1",
+        "example": "会議"
+      },
+      "start_time": {
+        "content": "$2",
+        "example": "14:30"
+      }
+    }
+  },
+  "startsInOneMinute": {
+    "message": "「$EVENT_TITLE$」があと1分で開始されます（$START_TIME$）",
+    "description": "残り1分のイベントリマインダーの通知メッセージ",
+    "placeholders": {
+      "event_title": {
+        "content": "$1",
+        "example": "会議"
+      },
+      "start_time": {
+        "content": "$2",
+        "example": "14:30"
+      }
+    }
+  },
+  "openSideTimeTable": {
+    "message": "SideTimeTableを開く",
+    "description": "サイドパネルを開く通知ボタンのテキスト"
+  },
+  "joinMeet": {
+    "message": "Meet に参加",
+    "description": "通知ボタンのテキスト（Google Meet に参加）"
+  },
+  "dismissNotification": {
+    "message": "閉じる",
+    "description": "通知を閉じるボタンのテキスト"
+  },
+  "fillAllFields": {
+    "message": "すべてのフィールドを入力してください",
+    "description": "必須フィールドが空の場合のエラーメッセージ"
+  },
+  "errorPrefix": {
+    "message": "エラー: ",
+    "description": "エラーメッセージの接頭辞"
+  },
+  "eventSaved": {
+    "message": "予定を保存しました",
+    "description": "イベント保存成功時のメッセージ"
+  },
+  "eventUpdated": {
+    "message": "予定を更新しました",
+    "description": "イベント更新成功時のメッセージ"
+  },
+  "eventDeleted": {
+    "message": "予定を削除しました",
+    "description": "イベント削除成功時のメッセージ"
+  },
+  "confirmDeleteEvent": {
+    "message": "この予定を削除しますか？",
+    "description": "イベント削除確認メッセージ"
+  },
+  "newDayReset": {
+    "message": "新しい日になりました。前日の予定をリセットします",
+    "description": "日付変更時のリセットメッセージ"
+  },
+  "notAuthorized": {
+    "message": "Googleカレンダーとの連携が許可されていません",
+    "description": "Googleカレンダー連携未許可時のメッセージ"
+  },
+  "settingsSaved": {
+    "message": "設定が保存されました",
+    "description": "設定保存時のメッセージ"
+  },
+  "optionsTitle": {
+    "message": "SideTimeTable の設定",
+    "description": "オプションページのタイトル"
+  },
+  "googleCalendarCardTitle": {
+    "message": "Google カレンダー",
+    "description": "設定ページ: Google 連携のカードの見出し"
+  },
+  "googleDisconnect": {
+    "message": "連携を解除",
+    "description": "設定ページ: Google カレンダーとの連携を解除するボタン"
+  },
+  "googleConnectedHint": {
+    "message": "予定の表示・作成・編集と、出欠の返信ができます。",
+    "description": "設定ページ: 「連携済み」の下の説明"
+  },
+  "googleNotConnectedHint": {
+    "message": "連携すると、Google カレンダーの予定を表示・作成できます。",
+    "description": "設定ページ: 「未連携」の下の説明"
+  },
+  "googleResetAuthLabel": {
+    "message": "Google 連携をリセット",
+    "description": "設定ページ: Google のログイン情報をリセットする行の名前"
+  },
+  "googleResetAuthHint": {
+    "message": "連携しようとして Google のエラーが出るときは、Chrome がこの拡張機能用に保持しているログイン情報を消去して、ログインし直せます。",
+    "description": "設定ページ: 「Google 連携をリセット」の下の説明"
+  },
+  "googleResetAuth": {
+    "message": "リセット",
+    "description": "設定ページ: Google のログイン情報をリセットするボタン"
+  },
+  "confirmGoogleResetAuth": {
+    "message": "Google 連携をリセットしますか？\n\nChrome がこの拡張機能用に保持している Google のログイン情報を消去し、ログインし直します。ローカルの予定と設定はそのまま残ります。",
+    "description": "設定ページ: Google のログイン情報をリセットする前の確認"
+  },
+  "googleResetAuthDone": {
+    "message": "Google 連携をリセットしました。「Googleでログイン」から連携し直してください。",
+    "description": "設定ページ: Google のログイン情報をリセットした後のお知らせ"
+  },
+  "googleResetAuthFailed": {
+    "message": "Google 連携をリセットできませんでした。",
+    "description": "設定ページ: Google のログイン情報のリセットに失敗したときのお知らせ"
+  },
+  "workHoursLabel": {
+    "message": "勤務時間",
+    "description": "設定ページ: 勤務時間の設定"
+  },
+  "workHoursHint": {
+    "message": "タイムラインに勤務時間の帯を表示します。",
+    "description": "設定ページ: 勤務時間の説明"
+  },
+  "breakTimeLabel": {
+    "message": "休憩時間",
+    "description": "設定ページ: 休憩時間の設定"
+  },
+  "breakTimeHint": {
+    "message": "毎日同じ時間に休憩の帯を表示します。",
+    "description": "設定ページ: 休憩時間のスイッチの説明"
+  },
+  "browserLanguageIs": {
+    "message": "いまのブラウザーの言語は $1 です。",
+    "description": "設定ページ: 言語設定の下。$1 は「日本語 (ja)」など"
+  },
+  "shortcutOpenPanel": {
+    "message": "サイドパネルを開く",
+    "description": "設定ページ: キーボードショートカットの行"
+  },
+  "shortcutUrlCopied": {
+    "message": "URL をコピーしました。アドレスバーに貼り付けて開いてください。",
+    "description": "設定ページ：ショートカット設定の URL をコピーしたときの表示"
+  },
+  "integration": {
+    "message": "連携",
+    "description": "連携セクションのタイトル"
+  },
+  "googleIntegration": {
+    "message": "Google カレンダーの予定をサイドパネルに表示します。",
+    "description": "Googleカレンダー連携説明"
+  },
+  "notIntegrated": {
+    "message": "未連携",
+    "description": "Googleカレンダー未連携時のラベル"
+  },
+  "integrated": {
+    "message": "連携済み",
+    "description": "Googleカレンダー連携済み時のラベル"
+  },
+  "displaySettings": {
+    "message": "表示設定",
+    "description": "表示設定タブのナビゲーションラベル（時間・色）"
+  },
+  "generalSettings": {
+    "message": "一般設定",
+    "description": "一般設定タブのナビゲーションラベル（言語・ショートカット）"
+  },
+  "developerSettingsTab": {
+    "message": "開発者設定",
+    "description": "開発者設定タブのナビゲーションラベル"
+  },
+  "timeSettings": {
+    "message": "時間",
+    "description": "時間設定セクションのタイトル"
+  },
+  "workHours": {
+    "message": "就業時間:",
+    "description": "就業時間入力のラベル"
+  },
+  "fixed": {
+    "message": "固定",
+    "description": "固定休憩時間チェックボックスのラベル"
+  },
+  "colorSettings": {
+    "message": "色設定",
+    "description": "色設定セクションのタイトル"
+  },
+  "colorThemeSettings": {
+    "message": "カラーテーマ",
+    "description": "カラーテーマ選択カードのタイトル"
+  },
+  "colorThemeDescription": {
+    "message": "サイドパネルの配色を選びます。",
+    "description": "カラーテーマ選択カードの説明"
+  },
+  "useGoogleCalendarColorsLabel": {
+    "message": "Google カレンダーの色を使う",
+    "description": "Googleカレンダーのカレンダーごとの色を使用するトグルのラベル"
+  },
+  "useGoogleCalendarColorsHelp": {
+    "message": "オフにすると、Google の予定はすべてテーマの色で表示されます。",
+    "description": "Googleカレンダーの色トグルのヘルプテキスト"
+  },
+  "timelineBackgroundColor": {
+    "message": "タイムライン背景",
+    "description": "タイムライン（ボディ）背景色入力のラベル"
+  },
+  "panelBackgroundColor": {
+    "message": "ヘッダ/メモ背景",
+    "description": "ヘッダおよびメモパネルの背景色入力のラベル"
+  },
+  "googleEventDefaultColor": {
+    "message": "Googleの予定のデフォルト",
+    "description": "Googleイベントのデフォルト色入力のラベル"
+  },
+  "workTimeColor": {
+    "message": "業務時間",
+    "description": "業務時間色入力のラベル"
+  },
+  "localEventColor": {
+    "message": "ローカル予定",
+    "description": "ローカルイベント色入力のラベル"
+  },
+  "breakTimeColor": {
+    "message": "休憩時間",
+    "description": "休憩時間の色入力のラベル"
+  },
+  "currentTimeLineColor": {
+    "message": "現在時刻の線",
+    "description": "現在時刻の線の色入力のラベル"
+  },
+  "calendarSelection": {
+    "message": "カレンダー管理",
+    "description": "カレンダー管理セクションのタイトル"
+  },
+  "calendarSelectionDescription": {
+    "message": "サイドパネルに表示するカレンダーと、まとめて切り替えるグループを設定します。",
+    "description": "カレンダー選択と色設定の説明"
+  },
+  "refreshCalendars": {
+    "message": "カレンダー一覧を更新",
+    "description": "カレンダーリスト更新ボタンのラベル"
+  },
+  "searchCalendars": {
+    "message": "カレンダーを検索",
+    "description": "カレンダー検索入力のプレースホルダーテキスト"
+  },
+  "noSearchResults": {
+    "message": "検索結果が見つかりませんでした。",
+    "description": "カレンダー検索で結果が見つからない場合のメッセージ"
+  },
+  "noCalendarsFound": {
+    "message": "カレンダーが見つかりませんでした。",
+    "description": "カレンダーが見つからない場合のメッセージ"
+  },
+  "resetToDefault": {
+    "message": "設定を初期値に戻す",
+    "description": "設定をデフォルトに戻すボタンのテキスト"
+  },
+  "confirmResetSettings": {
+    "message": "設定をデフォルトに戻しますか？",
+    "description": "設定リセット確認メッセージ"
+  },
+  "settingsReset": {
+    "message": "設定をデフォルトに戻しました",
+    "description": "設定リセット完了メッセージ"
+  },
+  "resetting": {
+    "message": "リセット中...",
+    "description": "設定リセット中に表示されるテキスト"
+  },
+  "resetFailed": {
+    "message": "設定のリセットに失敗しました",
+    "description": "設定リセット失敗時のエラーメッセージ"
+  },
+  "clickToToday": {
+    "message": "クリックで今日に移動",
+    "description": "日付表示クリック時のツールチップ"
+  },
+  "shortcutSettings": {
+    "message": "キーボードショートカット",
+    "description": "キーボードショートカットセクションのタイトル"
+  },
+  "shortcutDescription": {
+    "message": "サイドパネルを開くためのショートカットキーです。",
+    "description": "キーボードショートカットの説明"
+  },
+  "currentShortcut": {
+    "message": "現在のショートカット:",
+    "description": "現在のショートカット表示のラベル"
+  },
+  "configureShortcuts": {
+    "message": "変更",
+    "description": "ショートカット設定ボタンのテキスト"
+  },
+  "shortcutHelp": {
+    "message": "変更は Chrome の拡張機能のショートカット設定で行います。",
+    "description": "ショートカット設定のヘルプテキスト"
+  },
+  "languageSettings": {
+    "message": "言語",
+    "description": "言語設定セクションのタイトル"
+  },
+  "languageDescription": {
+    "message": "拡張機能の表示言語を選択できます。",
+    "description": "言語設定セクションの説明"
+  },
+  "selectLanguage": {
+    "message": "表示言語",
+    "description": "言語選択ドロップダウンのラベル"
+  },
+  "languageAuto": {
+    "message": "自動（ブラウザーの言語）",
+    "description": "自動言語検出のオプション"
+  },
+  "languageEnglish": {
+    "message": "English（英語）",
+    "description": "英語言語のオプション"
+  },
+  "languageJapanese": {
+    "message": "日本語",
+    "description": "日本語言語のオプション"
+  },
+  "languageHelp": {
+    "message": "変更は、ページを読み込み直すと反映されます。",
+    "description": "言語変更のヘルプテキスト"
+  },
+  "languageDetected": {
+    "message": "検出された言語",
+    "description": "検出された言語のテキスト"
+  },
+  "languageChangeConfirm": {
+    "message": "言語設定が変更されました。変更を適用するには拡張機能を再読み込みする必要があります。今すぐ再読み込みしますか？",
+    "description": "言語変更の確認メッセージ"
+  },
+  "noShortcutSet": {
+    "message": "未設定",
+    "description": "ショートカットが設定されていない場合のプレースホルダー"
+  },
+  "toggleSidePanelShortcut": {
+    "message": "サイドパネルを開く",
+    "description": "サイドパネル開閉ショートカットコマンドの説明"
+  },
+  "demo_event_summary_morning_meeting": {
+    "message": "チーム定例MTG",
+    "description": "デモイベント: チーム定例MTGのタイトル"
+  },
+  "demo_event_description_morning_meeting": {
+    "message": "進捗確認・今週の優先度・懸案事項の共有。",
+    "description": "デモイベント: チーム定例MTGの説明"
+  },
+  "demo_event_location_meeting_room_a": {
+    "message": "第1会議室",
+    "description": "デモイベント: 第1会議室"
+  },
+  "demo_event_calendar_main": {
+    "message": "マイカレンダー",
+    "description": "デモイベント: マイカレンダー名"
+  },
+  "demo_event_summary_project_work": {
+    "message": "機能実装",
+    "description": "デモイベント: 機能実装のタイトル"
+  },
+  "demo_event_description_project_work": {
+    "message": "通知機能のバックエンド実装に集中。",
+    "description": "デモイベント: 機能実装の説明"
+  },
+  "demo_event_calendar_work": {
+    "message": "仕事",
+    "description": "デモイベント: 仕事カレンダー名"
+  },
+  "demo_event_summary_lunch_meeting": {
+    "message": "取引先ランチ商談",
+    "description": "デモイベント: ランチ商談のタイトル"
+  },
+  "demo_event_description_lunch_meeting": {
+    "message": "A社と来期の保守契約更新について。",
+    "description": "デモイベント: ランチ商談の説明"
+  },
+  "demo_event_location_restaurant_xyz": {
+    "message": "丸の内 ビストロ",
+    "description": "デモイベント: レストラン名"
+  },
+  "demo_event_calendar_business": {
+    "message": "商談・外部",
+    "description": "デモイベント: 商談カレンダー名"
+  },
+  "demo_event_summary_short_call": {
+    "message": "上長への進捗報告",
+    "description": "デモイベント: 進捗報告のタイトル"
+  },
+  "demo_event_description_short_call": {
+    "message": "午後タスクの確認と差し戻し対応の承認依頼。",
+    "description": "デモイベント: 進捗報告の説明"
+  },
+  "demo_event_summary_design_review": {
+    "message": "UI仕様レビュー",
+    "description": "デモイベント: UI仕様レビューのタイトル"
+  },
+  "demo_event_description_design_review": {
+    "message": "v2.4 リリース向けの画面仕様を確認。",
+    "description": "デモイベント: UI仕様レビューの説明"
+  },
+  "demo_event_location_online": {
+    "message": "オンライン",
+    "description": "デモイベント: オンライン"
+  },
+  "demo_event_summary_overlap_a": {
+    "message": "マーケとの企画すり合わせ",
+    "description": "デモイベント: 企画すり合わせのタイトル"
+  },
+  "demo_event_description_overlap_a": {
+    "message": "来期キャンペーンの機能要件を調整。",
+    "description": "デモイベント: 企画すり合わせの説明"
+  },
+  "demo_event_location_meeting_room_b": {
+    "message": "第2会議室",
+    "description": "デモイベント: 第2会議室"
+  },
+  "demo_event_calendar_test": {
+    "message": "チーム",
+    "description": "デモイベント: チームカレンダー名"
+  },
+  "demo_event_summary_overlap_b": {
+    "message": "ベンダーMTG",
+    "description": "デモイベント: ベンダーMTGのタイトル"
+  },
+  "demo_event_description_overlap_b": {
+    "message": "クラウドサービスの年間契約更新について。",
+    "description": "デモイベント: ベンダーMTGの説明"
+  },
+  "demo_event_calendar_private": {
+    "message": "プライベート",
+    "description": "デモイベント: プライベートカレンダー名"
+  },
+  "demo_event_summary_overlap_c": {
+    "message": "コードレビュー",
+    "description": "デモイベント: コードレビューのタイトル"
+  },
+  "demo_event_description_overlap_c": {
+    "message": "認証モジュールのPR #247 をレビュー。",
+    "description": "デモイベント: コードレビューの説明"
+  },
+  "demo_event_calendar_overlap1": {
+    "message": "開発",
+    "description": "デモイベント: 開発カレンダー名"
+  },
+  "demo_event_summary_overlap_d": {
+    "message": "社外研修",
+    "description": "デモイベント: 社外研修のタイトル"
+  },
+  "demo_event_description_overlap_d": {
+    "message": "アジャイル開発実践講座（渋谷研修センター）。",
+    "description": "デモイベント: 社外研修の説明"
+  },
+  "demo_event_location_cafe": {
+    "message": "スタバ 渋谷店",
+    "description": "デモイベント: カフェ"
+  },
+  "demo_event_calendar_overlap2": {
+    "message": "研修",
+    "description": "デモイベント: 研修カレンダー名"
+  },
+  "demo_event_summary_morning_overlap_a": {
+    "message": "採用面接",
+    "description": "デモイベント: 採用面接のタイトル"
+  },
+  "demo_event_description_morning_overlap_a": {
+    "message": "バックエンドエンジニア 中途採用 一次面接。",
+    "description": "デモイベント: 採用面接の説明"
+  },
+  "demo_event_calendar_morning1": {
+    "message": "採用",
+    "description": "デモイベント: 採用カレンダー名"
+  },
+  "demo_event_summary_morning_overlap_b": {
+    "message": "PJ進捗MTG",
+    "description": "デモイベント: PJ進捗MTGのタイトル"
+  },
+  "demo_event_description_morning_overlap_b": {
+    "message": "リリースまでのタスク整理とリスク確認。",
+    "description": "デモイベント: PJ進捗MTGの説明"
+  },
+  "demo_event_location_meeting_room_c": {
+    "message": "第3会議室",
+    "description": "デモイベント: 第3会議室"
+  },
+  "demo_event_calendar_morning2": {
+    "message": "プロジェクト",
+    "description": "デモイベント: プロジェクトカレンダー名"
+  },
+  "demo_event_summary_morning_overlap_c": {
+    "message": "障害対応 緊急確認",
+    "description": "デモイベント: 緊急確認のタイトル"
+  },
+  "demo_event_description_morning_overlap_c": {
+    "message": "本番APIの504エラー 対応状況を確認。",
+    "description": "デモイベント: 緊急確認の説明"
+  },
+  "demo_event_calendar_morning3": {
+    "message": "全社",
+    "description": "デモイベント: 全社カレンダー名"
+  },
+  "demo_event_summary_evening_review": {
+    "message": "夕会",
+    "description": "デモイベント: 夕会のタイトル"
+  },
+  "demo_event_description_evening_review": {
+    "message": "本日の成果報告・明日の作業確認・残業調整。",
+    "description": "デモイベント: 夕会の説明"
+  },
+  "demo_local_event_title_morning_routine": {
+    "message": "朝のルーティン",
+    "description": "デモローカルイベント: 朝のルーティン"
+  },
+  "demo_local_event_title_focus_time": {
+    "message": "割り込み禁止タイム",
+    "description": "デモローカルイベント: 割り込み禁止タイム"
+  },
+  "demo_local_event_title_exercise": {
+    "message": "ジム",
+    "description": "デモローカルイベント: ジム"
+  },
+  "demo_local_event_title_reading_time": {
+    "message": "技術書を読む",
+    "description": "デモローカルイベント: 読書"
+  },
+  "demo_memo_content": {
+    "message": "📋 本日のTODO\n・UI仕様レビューの資料を準備\n・A社との契約書を確認してから商談へ\n・コードレビューのフィードバックをまとめる\n\n💡 メモ\n・504エラーの再発防止策をwikiにまとめる\n・来週の採用面接スケジュールを確認",
+    "description": "デモメモ: サンプルメモ内容"
+  },
+  "preview": {
+    "message": "プレビュー",
+    "description": "カラー設定のプレビューラベル"
+  },
+  "colorPresets": {
+    "message": "カラープリセット",
+    "description": "カラープリセットセクションのタイトル"
+  },
+  "presetDefault": {
+    "message": "デフォルト",
+    "description": "デフォルトカラープリセット名"
+  },
+  "presetMonochrome": {
+    "message": "モノクロ",
+    "description": "モノクロカラープリセット名"
+  },
+  "presetPastel": {
+    "message": "パステル",
+    "description": "パステルカラープリセット名"
+  },
+  "presetVivid": {
+    "message": "ビビッド",
+    "description": "ビビッドカラープリセット名"
+  },
+  "presetProtanopia": {
+    "message": "第一色覚 (赤色弱)",
+    "description": "第一色覚異常（赤色弱）向けカラープリセット名"
+  },
+  "presetDeuteranopia": {
+    "message": "第二色覚 (緑色弱)",
+    "description": "第二色覚異常（緑色弱）向けカラープリセット名"
+  },
+  "presetDark": {
+    "message": "ダーク",
+    "description": "ダークカラープリセット名"
+  },
+  "presetTritanopia": {
+    "message": "第三色覚 (青色弱)",
+    "description": "第三色覚異常（青色弱）向けカラープリセット名"
+  },
+  "signInWithGoogle": {
+    "message": "Googleでログイン",
+    "description": "Googleログインボタンテキスト"
+  },
+  "disconnectGoogle": {
+    "message": "Google連携を解除",
+    "description": "Google連携解除ボタンテキスト"
+  },
+  "connectingStatus": {
+    "message": "接続中...",
+    "description": "Google連携接続中のステータステキスト"
+  },
+  "disconnectingStatus": {
+    "message": "解除中...",
+    "description": "Google連携解除中のステータステキスト"
+  },
+  "manualRevokeTitle": {
+    "message": "完全な連携解除には追加の手順が必要です",
+    "description": "Google連携解除後の手動取り消し通知のタイトル"
+  },
+  "manualRevokeDescription": {
+    "message": "拡張機能からトークンを削除しましたが、完全に連携を解除するには、Googleアカウントの設定から手動で権限を取り消してください。",
+    "description": "手動取り消し通知の説明文"
+  },
+  "openGoogleAccountSettings": {
+    "message": "Googleアカウント設定を開く",
+    "description": "手動取り消しのためのGoogleアカウント設定を開くボタンテキスト"
+  },
+  "to": {
+    "message": "～",
+    "description": "時間範囲の区切り文字（例: 9:00～18:00）"
+  },
+  "previousDay": {
+    "message": "前日",
+    "description": "前日ボタンのツールチップ"
+  },
+  "nextDay": {
+    "message": "翌日",
+    "description": "翌日ボタンのツールチップ"
+  },
+  "backToToday": {
+    "message": "今日に戻る",
+    "description": "Button over the timeline while another day is shown; returns to today"
+  },
+  "noTitle": {
+    "message": "タイトルなし",
+    "description": "イベントにタイトルがない場合のデフォルトテキスト"
+  },
+  "outOfOffice": {
+    "message": "不在",
+    "description": "Google Calendarの不在予定のラベル"
+  },
+  "noTimeInfo": {
+    "message": "時刻情報なし",
+    "description": "イベントの時刻情報がない場合のテキスト"
+  },
+  "allDay": {
+    "message": "終日",
+    "description": "終日イベントのラベル"
+  },
+  "multiDayProgress": {
+    "message": "$1/$2日目",
+    "description": "複数日にまたがる終日イベントの進捗表示（例: 2/3日目）",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "2"
+      },
+      "2": {
+        "content": "$2",
+        "example": "3"
+      }
+    }
+  },
+  "allDayDateRange": {
+    "message": "$1 〜 $2（$3日間）",
+    "description": "モーダルに表示する複数日終日イベントの日付範囲",
+    "placeholders": {
+      "1": {
+        "content": "$1",
+        "example": "06/01"
+      },
+      "2": {
+        "content": "$2",
+        "example": "06/03"
+      },
+      "3": {
+        "content": "$3",
+        "example": "3"
+      }
+    }
+  },
+  "timeInfoError": {
+    "message": "時刻情報エラー",
+    "description": "時刻フォーマットエラー時のメッセージ"
+  },
+  "joinGoogleMeet": {
+    "message": "Google Meetに参加",
+    "description": "Google Meetに参加するリンクテキスト"
+  },
+  "joinVideoConference": {
+    "message": "ビデオ会議に参加",
+    "description": "他のビデオ会議に参加するリンクテキスト"
+  },
+  "attendees": {
+    "message": "参加者",
+    "description": "参加者リストのラベル"
+  },
+  "accepted": {
+    "message": "参加",
+    "description": "参加者が招待を承諾したステータス"
+  },
+  "declined": {
+    "message": "不参加",
+    "description": "参加者が招待を辞退したステータス"
+  },
+  "tentative": {
+    "message": "未定",
+    "description": "参加者が仮承諾したステータス"
+  },
+  "noResponse": {
+    "message": "未回答",
+    "description": "参加者がまだ回答していないステータス"
+  },
+  "organizer": {
+    "message": "主催者",
+    "description": "イベント主催者のラベル"
+  },
+  "pleaseEnterTitle": {
+    "message": "タイトルを入力してください",
+    "description": "イベントタイトルが空の場合のエラー"
+  },
+  "pleaseEnterStartTime": {
+    "message": "開始時刻を入力してください",
+    "description": "開始時刻が未入力の場合のエラー"
+  },
+  "pleaseEnterEndTime": {
+    "message": "終了時刻を入力してください",
+    "description": "終了時刻が未入力の場合のエラー"
+  },
+  "endTimeMustBeLater": {
+    "message": "終了時刻は開始時刻より後にしてください",
+    "description": "終了時刻が開始時刻より前の場合のエラー"
+  },
+  "initializationError": {
+    "message": "初期化中にエラーが発生しました",
+    "description": "初期化失敗時のエラーメッセージ"
+  },
+  "reminderSettings": {
+    "message": "リマインダー",
+    "description": "リマインダー設定カードのタイトル"
+  },
+  "reminderDescription": {
+    "message": "予定の開始前に Chrome の通知でお知らせします。サイドパネルを閉じていても届きます。",
+    "description": "リマインダー設定カードの説明"
+  },
+  "googleEventReminderLabel": {
+    "message": "Google カレンダーの予定を通知する",
+    "description": "Googleイベントリマインダートグルのラベル"
+  },
+  "googleEventReminderHelp": {
+    "message": "メインカレンダーの予定が対象です。",
+    "description": "Googleイベントリマインダー機能のヘルプテキスト"
+  },
+  "reminderTimeLabel": {
+    "message": "通知のタイミング",
+    "description": "リマインダー時間選択のラベル"
+  },
+  "reminderTimeHelp": {
+    "message": "Google とローカルの予定の両方に使われます。",
+    "description": "リマインダー時間設定のヘルプテキスト"
+  },
+  "reminderTime1Min": {
+    "message": "1分前",
+    "description": "1分のリマインダーオプション"
+  },
+  "reminderTime3Min": {
+    "message": "3分前",
+    "description": "3分のリマインダーオプション"
+  },
+  "reminderTime5Min": {
+    "message": "5分前",
+    "description": "5分のリマインダーオプション"
+  },
+  "reminderTime10Min": {
+    "message": "10分前",
+    "description": "10分のリマインダーオプション"
+  },
+  "reminderTime15Min": {
+    "message": "15分前",
+    "description": "15分のリマインダーオプション"
+  },
+  "reminderTime30Min": {
+    "message": "30分前",
+    "description": "30分のリマインダーオプション"
+  },
+  "reminderTime60Min": {
+    "message": "1時間前",
+    "description": "1時間のリマインダーオプション"
+  },
+  "reminderSyncIntervalLabel": {
+    "message": "変更を確認する頻度",
+    "description": "リマインダー同期間隔設定のラベル"
+  },
+  "reminderSyncIntervalHelp": {
+    "message": "追加・変更された予定を確認して、通知を最新に保ちます。",
+    "description": "リマインダー同期間隔設定のヘルプテキスト"
+  },
+  "syncInterval15Min": {
+    "message": "15分ごと",
+    "description": "同期間隔オプション: 15分"
+  },
+  "syncInterval30Min": {
+    "message": "30分ごと",
+    "description": "同期間隔オプション: 30分"
+  },
+  "syncInterval60Min": {
+    "message": "1時間ごと",
+    "description": "同期間隔オプション: 1時間"
+  },
+  "syncInterval120Min": {
+    "message": "2時間ごと",
+    "description": "同期間隔オプション: 2時間"
+  },
+  "syncInterval360Min": {
+    "message": "6時間ごと",
+    "description": "同期間隔オプション: 6時間"
+  },
+  "syncReminders": {
+    "message": "予定を同期",
+    "description": "リマインダー同期ボタンのツールチップ"
+  },
+  "recurrence": {
+    "message": "繰り返し:",
+    "description": "繰り返し設定のラベル"
+  },
+  "recurrenceNone": {
+    "message": "繰り返さない",
+    "description": "繰り返しなしオプション"
+  },
+  "recurrenceDaily": {
+    "message": "毎日",
+    "description": "毎日繰り返しオプション"
+  },
+  "recurrenceWeekdays": {
+    "message": "平日のみ（月〜金）",
+    "description": "平日繰り返しオプション"
+  },
+  "recurrenceWeekly": {
+    "message": "毎週",
+    "description": "毎週繰り返しオプション"
+  },
+  "recurrenceMonthly": {
+    "message": "毎月",
+    "description": "毎月繰り返しオプション"
+  },
+  "recurrenceEndDate": {
+    "message": "終了日:",
+    "description": "繰り返し終了日のラベル"
+  },
+  "noEndDate": {
+    "message": "終了日なし",
+    "description": "終了日なしチェックボックスのラベル"
+  },
+  "endDatePlaceholder": {
+    "message": "終了日",
+    "description": "繰り返しの終了日欄のプレースホルダー"
+  },
+  "previousMonth": {
+    "message": "前の月",
+    "description": "カレンダーのボタン: 前の月を表示"
+  },
+  "nextMonth": {
+    "message": "次の月",
+    "description": "カレンダーのボタン: 次の月を表示"
+  },
+  "chooseDate": {
+    "message": "日付を選ぶ",
+    "description": "ヘッダーの日付から開くカレンダーの名前"
+  },
+  "daySun": {
+    "message": "日",
+    "description": "日曜日の略称"
+  },
+  "dayMon": {
+    "message": "月",
+    "description": "月曜日の略称"
+  },
+  "dayTue": {
+    "message": "火",
+    "description": "火曜日の略称"
+  },
+  "dayWed": {
+    "message": "水",
+    "description": "水曜日の略称"
+  },
+  "dayThu": {
+    "message": "木",
+    "description": "木曜日の略称"
+  },
+  "dayFri": {
+    "message": "金",
+    "description": "金曜日の略称"
+  },
+  "daySat": {
+    "message": "土",
+    "description": "土曜日の略称"
+  },
+  "deleteRecurringTitle": {
+    "message": "繰り返しの予定を削除",
+    "description": "繰り返しイベント削除ダイアログのタイトル"
+  },
+  "endDateMustBeLater": {
+    "message": "終了日は開始日以降に設定してください",
+    "description": "繰り返し終了日が開始日より前の場合のエラー"
+  },
+  "whatsNewTitle": {
+    "message": "更新情報",
+    "description": "What's Newモーダルのタイトル"
+  },
+  "whatsNewConfirm": {
+    "message": "OK",
+    "description": "What's Newモーダルの確認ボタン"
+  },
+  "whatsNewDescription": {
+    "message": "最近のアップデートと新機能。",
+    "description": "オプションページのWhat's Newカードの説明"
+  },
+  "whatsNewContextMenu": {
+    "message": "更新情報",
+    "description": "右クリックメニューのWhat's New項目"
+  },
+  "whatsNewDontShowAgain": {
+    "message": "今後の更新時に表示しない",
+    "description": "What's Newモーダル内で、今後のバージョンアップ時に自動表示を抑止するチェックボックスのラベル"
+  },
+  "whatsNewSettings": {
+    "message": "更新情報",
+    "description": "オプションページのWhat's New自動表示設定カードのタイトル"
+  },
+  "whatsNewSettingsDescription": {
+    "message": "バージョン更新時に「更新情報」モーダルを自動表示するかを設定します。",
+    "description": "オプションページのWhat's New自動表示設定カードのサブタイトル"
+  },
+  "whatsNewAutoShowLabel": {
+    "message": "更新後にお知らせを表示",
+    "description": "バージョン更新時にWhat's Newモーダルを自動表示するトグルのラベル"
+  },
+  "whatsNewAutoShowHelp": {
+    "message": "拡張機能が更新されたとき、新しい機能の紹介を自動で表示します。",
+    "description": "What's New自動表示トグルの補足説明"
+  },
+  "changelogTitle": {
+    "message": "変更履歴",
+    "description": "変更履歴ページのタイトル"
+  },
+  "changelogDescription": {
+    "message": "SideTimeTable のバージョンごとの変更点",
+    "description": "変更履歴ページの説明"
+  },
+  "changelogLatest": {
+    "message": "最新",
+    "description": "変更履歴ページで最新バージョンに付けるラベル"
+  },
+  "changelogContextMenu": {
+    "message": "変更履歴",
+    "description": "右クリックメニューの変更履歴項目"
+  },
+  "tutorialWelcomeTitle": {
+    "message": "SideTimeTableへようこそ",
+    "description": "チュートリアル：ウェルカムステップのタイトル"
+  },
+  "tutorialWelcomeDesc": {
+    "message": "SideTimeTableの使い方をご紹介します。主な機能を順番に見ていきましょう。",
+    "description": "チュートリアル：ウェルカムステップの説明"
+  },
+  "tutorialAddEventTitle": {
+    "message": "予定を追加",
+    "description": "チュートリアル：予定追加ステップのタイトル"
+  },
+  "tutorialAddEventDesc": {
+    "message": "このボタンで新しいローカル予定を作成できます。タイトル・時間・繰り返し設定などを入力して保存しましょう。",
+    "description": "チュートリアル：予定追加ステップの説明"
+  },
+  "tutorialDateNavTitle": {
+    "message": "日付ナビゲーション",
+    "description": "チュートリアル：日付ナビステップのタイトル"
+  },
+  "tutorialDateNavDesc": {
+    "message": "矢印ボタンで前日・翌日に移動できます。日付をクリックするとカレンダーから直接選択もできます。",
+    "description": "チュートリアル：日付ナビステップの説明"
+  },
+  "tutorialSyncTitle": {
+    "message": "予定を同期",
+    "description": "チュートリアル：同期ステップのタイトル"
+  },
+  "tutorialSyncDesc": {
+    "message": "Googleカレンダーの予定を取得・更新します。Googleカレンダー連携時に利用できます。",
+    "description": "チュートリアル：同期ステップの説明"
+  },
+  "tutorialSettingsTitle": {
+    "message": "設定",
+    "description": "チュートリアル：設定ステップのタイトル"
+  },
+  "tutorialSettingsDesc": {
+    "message": "設定画面では、就業時間・色・言語・Googleカレンダー連携などをカスタマイズできます。",
+    "description": "チュートリアル：設定ステップの説明"
+  },
+  "tutorialTimelineTitle": {
+    "message": "タイムライン",
+    "description": "チュートリアル：タイムラインステップのタイトル"
+  },
+  "tutorialTimelineDesc": {
+    "message": "1日の予定が24時間の時間軸で表示されます。赤い線が現在時刻を示しています。",
+    "description": "チュートリアル：タイムラインステップの説明"
+  },
+  "tutorialMemoTitle": {
+    "message": "メモ",
+    "description": "チュートリアル：メモステップのタイトル"
+  },
+  "tutorialMemoDesc": {
+    "message": "画面下部のメモ欄にちょっとしたメモを残せます。自動保存され、次回以降も内容が保持されます。設定からMarkdown表示を有効にできます。",
+    "description": "チュートリアル：メモステップの説明"
+  },
+  "tutorialFinishTitle": {
+    "message": "準備ができました",
+    "description": "チュートリアル：完了ステップのタイトル"
+  },
+  "tutorialFinishDesc": {
+    "message": "基本的な使い方は以上です。さっそく使ってみましょう。",
+    "description": "チュートリアル：完了ステップの説明"
+  },
+  "tutorialNext": {
+    "message": "次へ",
+    "description": "チュートリアル：次へボタン"
+  },
+  "tutorialPrev": {
+    "message": "戻る",
+    "description": "チュートリアル：戻るボタン"
+  },
+  "tutorialSkip": {
+    "message": "スキップ",
+    "description": "チュートリアル：スキップボタン"
+  },
+  "tutorialDone": {
+    "message": "完了",
+    "description": "チュートリアル：完了ボタン"
+  },
+  "helpTutorial": {
+    "message": "チュートリアル",
+    "description": "ヘルプボタンのツールチップ"
+  },
+  "setupLanguageTitle": {
+    "message": "言語を選択",
+    "description": "初期設定：言語ステップのタイトル"
+  },
+  "setupLanguageDesc": {
+    "message": "拡張機能の表示言語を選んでください。",
+    "description": "初期設定：言語ステップの説明"
+  },
+  "setupLanguageAuto": {
+    "message": "自動検出（ブラウザの言語）",
+    "description": "初期設定：自動言語オプション"
+  },
+  "setupLanguageEn": {
+    "message": "English（英語）",
+    "description": "初期設定：英語オプション"
+  },
+  "setupLanguageJa": {
+    "message": "日本語",
+    "description": "初期設定：日本語オプション"
+  },
+  "setupWorkHoursTitle": {
+    "message": "勤務時間の設定",
+    "description": "初期設定：勤務時間ステップのタイトル"
+  },
+  "setupWorkHoursDesc": {
+    "message": "勤務時間を設定すると、タイムライン上でハイライト表示されます。",
+    "description": "初期設定：勤務時間ステップの説明"
+  },
+  "setupWorkStart": {
+    "message": "開始",
+    "description": "初期設定：勤務開始時間ラベル"
+  },
+  "setupWorkEnd": {
+    "message": "終了",
+    "description": "初期設定：勤務終了時間ラベル"
+  },
+  "setupGoogleTitle": {
+    "message": "Googleカレンダー",
+    "description": "初期設定：Google連携ステップのタイトル"
+  },
+  "setupGoogleDesc": {
+    "message": "Googleカレンダーを連携すると、予定をローカル予定と並べて表示できます。",
+    "description": "初期設定：Google連携ステップの説明"
+  },
+  "setupGoogleToggle": {
+    "message": "Googleカレンダーを有効にする",
+    "description": "初期設定：Google連携トグルラベル"
+  },
+  "setupGoogleNote": {
+    "message": "設定画面からいつでも接続できます。読み取り専用でアクセスします。",
+    "description": "初期設定：Google連携の注記"
+  },
+  "setupGoogleConnect": {
+    "message": "Googleでログイン",
+    "description": "初期設定：Google接続ボタン"
+  },
+  "setupGoogleDisconnect": {
+    "message": "Google連携を解除",
+    "description": "初期設定：Google切断ボタン"
+  },
+  "setupGoogleConnected": {
+    "message": "連携済み",
+    "description": "初期設定：Google連携状態（接続済み）"
+  },
+  "setupGoogleNotConnected": {
+    "message": "未連携",
+    "description": "初期設定：Google連携状態（未接続）"
+  },
+  "setupGoogleConnecting": {
+    "message": "接続中...",
+    "description": "初期設定：Google連携状態（接続中）"
+  },
+  "setupReminderTitle": {
+    "message": "通知設定",
+    "description": "初期設定：通知ステップのタイトル"
+  },
+  "setupReminderDesc": {
+    "message": "予定の開始前に通知を受け取ることで、ミーティングの見逃しを防げます。",
+    "description": "初期設定：通知ステップの説明"
+  },
+  "setupReminderToggle": {
+    "message": "予定の通知を有効にする",
+    "description": "初期設定：リマインダートグルラベル"
+  },
+  "setupReminderMinutes": {
+    "message": "通知タイミング",
+    "description": "初期設定：リマインダー分数ラベル"
+  },
+  "setupNext": {
+    "message": "次へ",
+    "description": "初期設定：次へボタン"
+  },
+  "setupBack": {
+    "message": "戻る",
+    "description": "初期設定：戻るボタン"
+  },
+  "setupSkipAll": {
+    "message": "スキップ",
+    "description": "初期設定：スキップボタン"
+  },
+  "setupComplete": {
+    "message": "完了",
+    "description": "初期設定：完了ボタン"
+  },
+  "replayTutorial": {
+    "message": "チュートリアルを再表示",
+    "description": "チュートリアルを再表示するボタン"
+  },
+  "replayTutorialSuccess": {
+    "message": "次回起動時にチュートリアルが表示されます。",
+    "description": "チュートリアルリセット成功メッセージ"
+  },
+  "replayTutorialFailed": {
+    "message": "チュートリアルのリセットに失敗しました。",
+    "description": "チュートリアルリセット失敗メッセージ"
+  },
+  "reviewTitle": {
+    "message": "使い心地をお聞かせください",
+    "description": "レビュー依頼モーダルのタイトル"
+  },
+  "reviewMessage": {
+    "message": "SideTimeTableをご利用いただきありがとうございます。\nご使用感をレビューでお聞かせいただけると嬉しいです。",
+    "description": "レビュー依頼モーダルのメッセージ"
+  },
+  "reviewRateNow": {
+    "message": "レビューを書く",
+    "description": "レビューページを開くボタン"
+  },
+  "reviewLater": {
+    "message": "後で",
+    "description": "後でレビューするボタン"
+  },
+  "reviewNever": {
+    "message": "表示しない",
+    "description": "レビュー依頼を二度と表示しないボタン"
+  },
+  "reviewAgainTitle": {
+    "message": "使い続けてくださってありがとうございます",
+    "description": "「レビューを書く」を押した人への2回目のレビュー依頼のタイトル"
+  },
+  "reviewAgainMessage": {
+    "message": "最近のアップデートを踏まえて、レビューを書いたり更新したりしませんか？\nストアのレビューは後から書き直せます。",
+    "description": "2回目のレビュー依頼のメッセージ"
+  },
+  "memoSectionTitle": {
+    "message": "メモ",
+    "description": "サイドパネル下部のメモセクションのタイトル"
+  },
+  "memoPlaceholder": {
+    "message": "メモを入力...",
+    "description": "メモテキストエリアのプレースホルダー"
+  },
+  "memoSettings": {
+    "message": "メモ",
+    "description": "メモ設定カードのタイトル"
+  },
+  "memoSettingsDescription": {
+    "message": "メモパネルの動作を設定します。",
+    "description": "メモ設定カードのサブタイトル"
+  },
+  "memoMarkdownLabel": {
+    "message": "Markdown で表示",
+    "description": "Markdownトグルスイッチのラベル"
+  },
+  "memoMarkdownHelp": {
+    "message": "編集していないときは Markdown として表示し、クリックで編集に戻ります。",
+    "description": "Markdownトグルのヘルプテキスト"
+  },
+  "memoFontSizeLabel": {
+    "message": "文字サイズ",
+    "description": "メモのフォントサイズドロップダウンのラベル"
+  },
+  "memoFontSizeDefault": {
+    "message": "（標準）",
+    "description": "デフォルトフォントサイズの横に表示されるラベル"
+  },
+  "scrollbarSettings": {
+    "message": "スクロールバー",
+    "description": "スクロールバー設定カードのタイトル"
+  },
+  "scrollbarSettingsDescription": {
+    "message": "スクロールバーの外観を設定します。",
+    "description": "スクロールバー設定カードの説明文"
+  },
+  "thinScrollbarLabel": {
+    "message": "細いスクロールバー",
+    "description": "細いスクロールバーのトグルラベル"
+  },
+  "thinScrollbarHelp": {
+    "message": "サイドパネルのスクロールバーを細くして、すっきり見せます。",
+    "description": "細いスクロールバーのヘルプテキスト"
+  },
+  "rsvpLabel": {
+    "message": "出欠",
+    "description": "出欠回答ボタンのラベル"
+  },
+  "rsvpAccept": {
+    "message": "参加",
+    "description": "出欠回答の参加ボタン"
+  },
+  "rsvpDecline": {
+    "message": "不参加",
+    "description": "出欠回答の不参加ボタン"
+  },
+  "rsvpScope": {
+    "message": "今回のみ",
+    "description": "繰り返し予定の1回分への出欠で、出欠のラベルの下に出す補足（3つの回答どれもその回だけに効く）"
+  },
+  "rsvpTentative": {
+    "message": "未定",
+    "description": "出欠回答の未定ボタン"
+  },
+  "rsvpSuccessFeedback": {
+    "message": "回答を送信しました",
+    "description": "出欠回答が正常に送信された際のフィードバック"
+  },
+  "rsvpDeclinedFeedback": {
+    "message": "不参加にしました。予定は非表示になります。",
+    "description": "不参加を選択した際のフィードバック"
+  },
+  "rsvpErrorFeedback": {
+    "message": "回答の送信に失敗しました",
+    "description": "出欠回答の送信に失敗した際のフィードバック"
+  },
+  "close": {
+    "message": "閉じる",
+    "description": "閉じるボタンテキスト"
+  },
+  "detectingLanguage": {
+    "message": "検出中...",
+    "description": "ブラウザ言語検出中のステータステキスト"
+  },
+  "loadingStatus": {
+    "message": "読み込み中...",
+    "description": "汎用の読み込み中ステータステキスト"
+  },
+  "copyToClipboard": {
+    "message": "クリップボードにコピー",
+    "description": "クリップボードにコピーボタンのツールチップ"
+  },
+  "languageChanged": {
+    "message": "言語設定が変更されました",
+    "description": "言語変更通知のタイトル"
+  },
+  "languageReloadRequired": {
+    "message": "変更を反映するにはページの再読み込みが必要です。",
+    "description": "言語変更通知の説明"
+  },
+  "reloadPage": {
+    "message": "ページを再読み込み",
+    "description": "言語変更後にページを再読み込みするボタン"
+  },
+  "screenReaderLoading": {
+    "message": "読み込み中...",
+    "description": "読み込みスピナーのスクリーンリーダーテキスト"
+  },
+  "demoMode": {
+    "message": "デモモード",
+    "description": "デモモードトグルラベル"
+  },
+  "demoModeHelp": {
+    "message": "サンプルデータを表示します（APIアクセスは行いません）",
+    "description": "デモモードトグルのヘルプテキスト"
+  },
+  "demoModeToggleLabel": {
+    "message": "デモデータを使う",
+    "description": "開発者設定：デモモードのスイッチ"
+  },
+  "demoTimeLabel": {
+    "message": "現在時刻ラインの位置",
+    "description": "デモモードの時刻入力ラベル"
+  },
+  "demoTimeHelp": {
+    "message": "デモモードで現在時刻ラインに表示される時刻",
+    "description": "デモモードの時刻入力ヘルプテキスト"
+  },
+  "demoScenarioLabel": {
+    "message": "シナリオ",
+    "description": "デモモードのシナリオ選択ラベル"
+  },
+  "demoScenarioHelp": {
+    "message": "変更を反映するにはサイドパネルを再読み込みしてください。",
+    "description": "デモモードのシナリオ選択ヘルプテキスト"
+  },
+  "demoLanguageLabel": {
+    "message": "デモ言語",
+    "description": "デモモードの言語選択ラベル"
+  },
+  "demoLanguageHelp": {
+    "message": "デモデータで使用する言語を上書きします（スクリーンショット用など）",
+    "description": "デモモードの言語選択ヘルプテキスト"
+  },
+  "demoLanguageAuto": {
+    "message": "自動（拡張機能の設定に従う）",
+    "description": "デモ言語選択の自動オプション"
+  },
+  "demoModeEnabled": {
+    "message": "デモモードを有効にしました",
+    "description": "デモモード有効時の通知"
+  },
+  "demoModeDisabled": {
+    "message": "デモモードを無効にしました",
+    "description": "デモモード無効時の通知"
+  },
+  "demoLanguageChanged": {
+    "message": "言語を変更しました — サイドパネルを再読み込みしてください。",
+    "description": "デモ言語変更時の通知"
+  },
+  "demoScenarioChanged": {
+    "message": "シナリオを変更しました — サイドパネルを再読み込みしてください。",
+    "description": "デモシナリオ変更時の通知"
+  },
+  "testNotification": {
+    "message": "テスト通知",
+    "description": "テスト通知ボタン"
+  },
+  "forceSyncNow": {
+    "message": "今すぐ同期",
+    "description": "リマインダー強制同期ボタン"
+  },
+  "showDebugInfo": {
+    "message": "デバッグ情報を表示",
+    "description": "デバッグ情報表示ボタン"
+  },
+  "testNotificationSent": {
+    "message": "テスト通知を送信しました。通知を確認してください。",
+    "description": "テスト通知送信後のアラート"
+  },
+  "testNotificationFailed": {
+    "message": "テスト通知の送信に失敗しました: ",
+    "description": "テスト通知失敗時のアラート"
+  },
+  "syncCompleted": {
+    "message": "リマインダーを同期しました。ログはバックグラウンドのコンソールで確認できます。",
+    "description": "リマインダー同期完了時のアラート"
+  },
+  "syncFailed": {
+    "message": "リマインダーの同期に失敗しました: ",
+    "description": "リマインダー同期失敗時のアラート"
+  },
+  "debugInfoFailed": {
+    "message": "デバッグ情報の取得に失敗しました: ",
+    "description": "デバッグ情報取得失敗時のアラート"
+  },
+  "storageActions": {
+    "message": "操作",
+    "description": "ストレージ操作セクションのタイトル"
+  },
+  "storageViewer": {
+    "message": "ビューアー",
+    "description": "ストレージビューアーセクションのタイトル"
+  },
+  "storageRefresh": {
+    "message": "更新",
+    "description": "ストレージビューアーの更新ボタン"
+  },
+  "storageLoading": {
+    "message": "読み込み中…",
+    "description": "ストレージビューアーの読み込み中テキスト"
+  },
+  "storageLoadFailed": {
+    "message": "ストレージの読み込みに失敗しました: ",
+    "description": "ストレージ読み込み失敗時のエラーメッセージ"
+  },
+  "storageCopy": {
+    "message": "コピー",
+    "description": "ストレージビューアーのコピーボタンツールチップ"
+  },
+  "confirmClearLocalEvents": {
+    "message": "localEvents_* キーをすべて削除しますか？",
+    "description": "ローカルイベント削除の確認"
+  },
+  "clearLocalEventsSuccess": {
+    "message": "Local Events を削除しました。",
+    "description": "ローカルイベント削除成功メッセージ"
+  },
+  "confirmClearMemo": {
+    "message": "memoContent / memoCollapsed / memoHeight を削除しますか？",
+    "description": "メモデータ削除の確認"
+  },
+  "clearMemoSuccess": {
+    "message": "Memo データを削除しました。",
+    "description": "メモデータ削除成功メッセージ"
+  },
+  "deleteFailed": {
+    "message": "削除に失敗しました: ",
+    "description": "削除失敗時のエラーメッセージ"
+  },
+  "exportFailed": {
+    "message": "エクスポートに失敗しました: ",
+    "description": "エクスポート失敗時のエラーメッセージ"
+  },
+  "validationEndTimeAfterStart": {
+    "message": "終了時刻は開始時刻より後にしてください",
+    "description": "終了時刻が開始時刻より前の場合のバリデーションエラー"
+  },
+  "validationBreakEndAfterStart": {
+    "message": "休憩の終了時刻は開始時刻より後にしてください",
+    "description": "休憩終了時刻が開始時刻より前の場合のバリデーションエラー"
+  },
+  "validationBreakWithinWork": {
+    "message": "休憩時間は就業時間内にしてください",
+    "description": "休憩時間が就業時間外の場合のバリデーションエラー"
+  },
+  "clearLocalEvents": {
+    "message": "ローカル予定を削除",
+    "description": "ローカルイベント削除ボタンのラベル"
+  },
+  "clearMemo": {
+    "message": "メモを削除",
+    "description": "メモデータ削除ボタンのラベル"
+  },
+  "exportSettings": {
+    "message": "設定をエクスポート",
+    "description": "設定エクスポートボタンのラベル"
+  },
+  "syncStorageLabel": {
+    "message": "同期ストレージ（設定）",
+    "description": "ビューアーの同期ストレージセクションラベル"
+  },
+  "localStorageLabel": {
+    "message": "ローカルストレージ",
+    "description": "ビューアーのローカルストレージセクションラベル"
+  },
+  "editEvent": {
+    "message": "編集",
+    "description": "ローカルイベント表示モードの編集ボタンラベル"
+  },
+  "localEventDetailTitle": {
+    "message": "予定の詳細",
+    "description": "ローカルイベント表示モードのダイアログタイトル"
+  },
+  "reminderOn": {
+    "message": "リマインダーあり",
+    "description": "イベント表示でのリマインダー有効状態"
+  },
+  "reminderDebugTitle": {
+    "message": "リマインダー デバッグ＆テスト",
+    "description": "開発者設定のリマインダーデバッグカードのタイトル"
+  },
+  "storageCardTitle": {
+    "message": "ストレージ",
+    "description": "開発者設定のストレージカードのタイトル"
+  },
+  "storageCardSubtitle": {
+    "message": "Chromeストレージデータの確認と管理。",
+    "description": "開発者設定のストレージカードのサブタイトル"
+  },
+  "demoModeCardTitle": {
+    "message": "デモモード",
+    "description": "開発者設定のデモモードカードのタイトル"
+  },
+  "extensionInfoCardTitle": {
+    "message": "拡張機能情報",
+    "description": "開発者設定の拡張機能情報カードのタイトル"
+  },
+  "extensionInfoCardSubtitle": {
+    "message": "この拡張機能についての情報。",
+    "description": "開発者設定の拡張機能情報カードのサブタイトル"
+  },
+  "extensionIdLabel": {
+    "message": "拡張機能ID",
+    "description": "情報カードの拡張機能IDラベル"
+  },
+  "manifestVersionLabel": {
+    "message": "マニフェストバージョン",
+    "description": "情報カードのマニフェストバージョンラベル"
+  },
+  "versionLabel": {
+    "message": "バージョン",
+    "description": "情報カードのバージョンラベル"
+  },
+  "cannotRetrieve": {
+    "message": "取得できません",
+    "description": "値が取得できない場合のフォールバックテキスト"
+  },
+  "unknown": {
+    "message": "不明",
+    "description": "不明な値のフォールバックテキスト"
+  },
+  "storageItems": {
+    "message": "件",
+    "description": "ストレージビューアーの配列アイテム数ラベル"
+  },
+  "storageKeys": {
+    "message": "キー",
+    "description": "ストレージビューアーのオブジェクトキー数ラベル"
+  },
+  "storageDeeplyNested": {
+    "message": "（深くネストされているため省略）",
+    "description": "ストレージデータが深すぎる場合のメッセージ"
+  },
+  "storageEmpty": {
+    "message": "（空）",
+    "description": "ストレージデータが空の場合のメッセージ"
+  },
+  "storageSyncLabel": {
+    "message": "同期",
+    "description": "同期ストレージ使用量のラベル"
+  },
+  "storageLocalLabel": {
+    "message": "ローカル",
+    "description": "ローカルストレージ使用量のラベル"
+  },
+  "demoLinkOpen": {
+    "message": "開く",
+    "description": "デモモードリンクを開くボタンラベル"
+  },
+  "demoLinkLabel": {
+    "message": "設定画面をデモで開く",
+    "description": "開発者設定：?demo=true 付きで設定画面を開く行"
+  },
+  "calendarFilterTooltip": {
+    "message": "カレンダーを絞り込む",
+    "description": "タイムライン内のカレンダーフィルターボタンのツールチップ"
+  },
+  "calendarFilterTitle": {
+    "message": "表示するカレンダー",
+    "description": "サイドパネルのヘッダーにあるカレンダー絞り込みポップオーバーの見出し"
+  },
+  "calendarFilterManage": {
+    "message": "設定でカレンダーを管理",
+    "description": "カレンダー絞り込みポップオーバーの下部にある、設定ページを開くリンク"
+  },
+  "calendarFilterLoading": {
+    "message": "カレンダーを読み込み中...",
+    "description": "カレンダーフィルターのドロップダウンに表示される読み込みメッセージ"
+  },
+  "calendarFilterError": {
+    "message": "カレンダーの読み込みに失敗しました",
+    "description": "カレンダーフィルターのドロップダウンに表示されるエラーメッセージ"
+  },
+  "noCalendarsAvailable": {
+    "message": "カレンダーが見つかりません",
+    "description": "フィルターでカレンダーが見つからない場合のメッセージ"
+  },
+  "calendarFilterSearchPlaceholder": {
+    "message": "検索",
+    "description": "カレンダーフィルターの検索入力のプレースホルダーテキスト"
+  },
+  "calendarFilterRefreshTooltip": {
+    "message": "カレンダー一覧を更新",
+    "description": "カレンダーフィルターの更新ボタンのツールチップ"
+  },
+  "addGroup": {
+    "message": "グループを追加",
+    "description": "カレンダーグループ追加ボタンのラベル"
+  },
+  "groupNameRequired": {
+    "message": "グループ名を入力してください",
+    "description": "グループの名前が空のときにダイアログに表示"
+  },
+  "groupNameDuplicate": {
+    "message": "同じ名前のグループがあります",
+    "description": "同じ名前のグループが既にあるときにダイアログに表示"
+  },
+  "groupSaveFailed": {
+    "message": "保存できませんでした。もう一度お試しください",
+    "description": "カレンダーグループの変更の保存に失敗したときに表示"
+  },
+  "ungrouped": {
+    "message": "未分類",
+    "description": "どのグループにも属さないカレンダーのラベル"
+  },
+  "deleteGroupConfirm": {
+    "message": "このグループを削除しますか？カレンダーは未分類に移動されます。",
+    "description": "カレンダーグループ削除時の確認メッセージ"
+  },
+  "groupNamePlaceholder": {
+    "message": "グループ名を入力",
+    "description": "グループ名入力のプレースホルダー"
+  },
+  "editGroup": {
+    "message": "グループを編集",
+    "description": "カレンダーグループ名を編集するツールチップ"
+  },
+  "deleteGroup": {
+    "message": "グループを削除",
+    "description": "カレンダーグループを削除するツールチップ"
+  },
+  "reorderGroupLabel": {
+    "message": "「$1」を移動",
+    "description": "カレンダーグループの移動ハンドルの読み上げ名。$1 はグループ名"
+  },
+  "reorderGroupHint": {
+    "message": "ドラッグするか、上下の矢印キーで並べ替え",
+    "description": "カレンダーグループの移動ハンドルのツールチップと読み上げの説明"
+  },
+  "groupMovedAnnouncement": {
+    "message": "「$1」を$3件中$2番目に移動しました",
+    "description": "カレンダーグループを移動したあとの読み上げ。$1 グループ名、$2 移動先の位置、$3 グループ数"
+  },
+  "assignToGroups": {
+    "message": "グループに追加",
+    "description": "カレンダーをグループに割り当てるツールチップ"
+  },
+  "noGroupsAvailable": {
+    "message": "グループがありません",
+    "description": "割り当て可能なグループがない場合のメッセージ"
+  },
+  "createGroupTitle": {
+    "message": "グループを作成",
+    "description": "グループ作成モーダルのタイトル"
+  },
+  "editGroupTitle": {
+    "message": "グループを編集",
+    "description": "グループ編集モーダルのタイトル"
+  },
+  "groupNameLabel": {
+    "message": "グループ名",
+    "description": "グループ作成モーダルのグループ名ラベル"
+  },
+  "selectCalendarsLabel": {
+    "message": "カレンダーを選択",
+    "description": "グループ作成モーダルのカレンダー選択セクションラベル"
+  },
+  "createGroupButton": {
+    "message": "作成",
+    "description": "グループを作成するボタンのラベル"
+  },
+  "saveGroupButton": {
+    "message": "保存",
+    "description": "グループの変更を保存するボタンのラベル"
+  },
+  "cancelButton": {
+    "message": "キャンセル",
+    "description": "モーダルをキャンセルして閉じるボタンのラベル"
+  },
+  "noCalendarsToAdd": {
+    "message": "カレンダーがありません。先にカレンダーリストを更新してください。",
+    "description": "グループ作成モーダルでカレンダーがない場合のメッセージ"
+  },
+  "removeCalendar": {
+    "message": "削除",
+    "description": "グループ選択からカレンダーを削除するボタンのアリアラベル接頭辞"
+  },
+  "calendarLoadError": {
+    "message": "カレンダーデータの読み込みに失敗しました",
+    "description": "カレンダーデータの読み込み失敗時のエラーメッセージ"
+  },
+  "calendarUpdateError": {
+    "message": "カレンダーの更新に失敗しました",
+    "description": "カレンダー更新失敗時のエラーメッセージ"
+  },
+  "calendarSaveError": {
+    "message": "設定の保存に失敗しました",
+    "description": "カレンダー設定の保存失敗時のエラーメッセージ"
+  },
+  "clearSearch": {
+    "message": "検索をクリア",
+    "description": "検索クリアボタンのアリアラベル"
+  },
+  "authExpiredMessage": {
+    "message": "Googleカレンダーの認証が切れています。設定から再接続してください。",
+    "description": "Googleカレンダー認証トークン期限切れ時のバナーメッセージ"
+  },
+  "authExpiredReconnect": {
+    "message": "再接続",
+    "description": "Googleカレンダーの再認証ボタンラベル"
+  },
+  "authExpiredStatus": {
+    "message": "認証の有効期限が切れています — 再接続してください",
+    "description": "Googleカレンダー認証が期限切れの場合に設定画面に表示されるステータス"
+  },
+  "saveDestination": {
+    "message": "保存先",
+    "description": "ローカル/Google 保存先トグルのアクセシビリティラベル"
+  },
+  "destinationLocal": {
+    "message": "ローカル",
+    "description": "保存先トグルのローカルイベント選択肢"
+  },
+  "destinationGoogle": {
+    "message": "Google",
+    "description": "保存先トグルのGoogleカレンダーイベント選択肢"
+  },
+  "targetCalendar": {
+    "message": "カレンダー",
+    "description": "Googleイベント作成時の作成先カレンダー選択ラベル"
+  },
+  "eventLocation": {
+    "message": "場所",
+    "description": "Googleイベント作成時の場所フィールドラベル"
+  },
+  "addGoogleMeet": {
+    "message": "Google Meet を追加",
+    "description": "新規イベントにGoogle Meetビデオ会議を追加するチェックボックスのラベル"
+  },
+  "advancedSettings": {
+    "message": "詳細設定",
+    "description": "Googleイベント作成時の詳細フィールドを折りたたむアコーディオンの見出し"
+  },
+  "notification": {
+    "message": "通知",
+    "description": "Googleイベント作成時のリマインダー/通知セレクトのラベル"
+  },
+  "reminderDefault": {
+    "message": "カレンダーのデフォルト",
+    "description": "カレンダーの既定リマインダーをそのまま使うリマインダー選択肢"
+  },
+  "minutesBeforeUnit": {
+    "message": "分前",
+    "description": "リマインダー選択肢で分数の後ろに付ける接尾語（例: 10分前）"
+  },
+  "primaryCalendar": {
+    "message": "メイン",
+    "description": "カレンダー選択でユーザーのメインカレンダーを示す接尾語"
+  },
+  "googleEventCreateFailed": {
+    "message": "Googleカレンダーに予定を作成できませんでした。時間をおいて再試行してください。",
+    "description": "Googleカレンダーイベントの作成に失敗した際のエラーメッセージ"
+  },
+  "googleEventUpdateFailed": {
+    "message": "Googleカレンダーの予定を更新できませんでした。時間をおいて再試行してください。",
+    "description": "Googleカレンダーイベントの更新に失敗した際のエラーメッセージ"
+  },
+  "googleEventDeleteFailed": {
+    "message": "Googleカレンダーの予定を削除できませんでした。時間をおいて再試行してください。",
+    "description": "Googleカレンダーイベントの削除に失敗した際のエラーメッセージ"
+  },
+  "googleDeleteConfirm": {
+    "message": "この予定をGoogleカレンダーから削除しますか？この操作は取り消せません。",
+    "description": "Googleカレンダーイベント削除前のインライン確認メッセージ"
+  },
+  "confirmDelete": {
+    "message": "削除する",
+    "description": "Googleカレンダーイベントの削除を確定するボタン"
+  },
+  "googleDestinationHidden": {
+    "message": "Googleに保存するには、保存先にできるカレンダーをカレンダーフィルターで表示してください。",
+    "description": "書き込み可能なGoogleカレンダーが全て非表示のときに作成モーダルに表示されるヒント"
+  },
+  "eventTypeGroup": {
+    "message": "種別",
+    "description": "Accessible label for the event type toggle (Event / Out of office)"
+  },
+  "eventTypeDefault": {
+    "message": "予定",
+    "description": "Event type toggle: a regular event"
+  },
+  "autoDeclineInvitations": {
+    "message": "重複する招待をすべて辞退する",
+    "description": "Out-of-office option: auto-decline conflicting meeting invitations"
+  },
+  "autoDeclineHint": {
+    "message": "承諾済みの会議も辞退され、主催者に通知されます。",
+    "description": "Explains the side effect of auto-declining conflicting invitations"
+  },
+  "oooPrimaryOnly": {
+    "message": "不在の予定はメインカレンダーにのみ作成できます。カレンダーフィルターでメインカレンダーを表示してください。",
+    "description": "Shown when out-of-office cannot be created because the primary calendar is not displayed"
+  },
+  "joinCallShort": {
+    "message": "参加",
+    "description": "予定ブロックのビデオ会議参加ボタンの短いラベル"
+  },
+  "nextEventBadgeMinutes": {
+    "message": "$1分",
+    "description": "ツールバーアイコンのバッジ：次の予定までの分数（$1 = 分）。4文字程度まで"
+  },
+  "nextEventBadgeNow": {
+    "message": "今",
+    "description": "ツールバーアイコンのバッジ：次の予定が始まったところ。4文字程度まで"
+  },
+  "nextEventTooltip": {
+    "message": "次の予定：$1（あと$2分）",
+    "description": "ツールバーアイコンのツールチップ（$1 = 予定名、$2 = 開始までの分数）"
+  },
+  "nextEventTooltipNow": {
+    "message": "開始しました：$1",
+    "description": "予定が始まったところのツールバーアイコンのツールチップ（$1 = 予定名）"
+  },
+  "nextEventBadgeLabel": {
+    "message": "ツールバーのアイコンに次の予定までの時間を表示",
+    "description": "設定：次の予定までの時間をツールバーアイコンのバッジに表示する"
+  },
+  "nextEventBadgeHelp": {
+    "message": "メインカレンダーとローカルの予定が対象です。1時間前から「15分」のように表示し、サイドパネルを閉じていても更新されます。",
+    "description": "次の予定バッジ設定の説明"
+  },
+  "joinButtonLabel": {
+    "message": "ビデオ会議の予定に「参加」ボタンを表示",
+    "description": "設定：ビデオ会議のある予定ブロックに参加ボタンを表示する"
+  },
+  "joinButtonHelp": {
+    "message": "Meet・Zoom・Teams・Webex にタイムラインからワンクリックで参加できます。",
+    "description": "参加ボタン設定の説明"
+  }
+}
