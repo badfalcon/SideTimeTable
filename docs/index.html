@@ -99,9 +99,15 @@
                     <span data-i18n="hero.btnPrimary">Chrome ウェブストアから追加</span>
                 </a>
                 <button type="button" class="btn btn-secondary" data-demo-open aria-controls="demo-side" aria-expanded="false">
-                    <span data-i18n="demo.open">デモを触ってみる</span>
+                    <span class="when-demo-closed" data-i18n="demo.open">デモを触ってみる</span>
+                    <span class="when-demo-open" data-i18n="demo.closeDemo">デモを閉じる</span>
                 </button>
             </div>
+            <!-- With the demo open: this page is the tab, the panel on the right the extension -->
+            <p class="hero-demo-note when-demo-open">
+                <span data-i18n="demo.heroNote">右に開いているのが本物の SideTimeTable です（中身はデモ用の予定）。このページを作業中のタブに見立てて、予定を開いたり日付を送ったりしてみてください。</span>
+                <span class="hero-demo-arrow" aria-hidden="true">→</span>
+            </p>
         </div>
 
         <!-- The product beside a page you are working in: a browser window
@@ -206,6 +212,7 @@
                 <div>
                     <h3 data-i18n="features.calendarTitle">Google カレンダー連携</h3>
                     <p data-i18n="features.calendarDesc">複数のカレンダーを同期します。カレンダーをグループにまとめて、「仕事」「プライベート」をワンクリックで切り替えられます。</p>
+                    <button type="button" class="feature-try" data-demo-show="calendar"><span data-i18n="demo.try">右のパネルで試す</span> <span aria-hidden="true">→</span></button>
                 </div>
             </li>
             <li class="feature">
@@ -213,6 +220,7 @@
                 <div>
                     <h3 data-i18n="features.timelineTitle">タイムライン表示</h3>
                     <p data-i18n="features.timelineDesc">時刻軸に沿って予定を並べます。重なる予定は自動で横に並べるので、ひと目で把握できます。</p>
+                    <button type="button" class="feature-try" data-demo-show="timeline"><span data-i18n="demo.try">右のパネルで試す</span> <span aria-hidden="true">→</span></button>
                 </div>
             </li>
             <li class="feature">
@@ -220,6 +228,7 @@
                 <div>
                     <h3 data-i18n="features.nowLineTitle">現在時刻ライン</h3>
                     <p data-i18n="features.nowLineDesc">今の時刻を赤い線で常に表示します。今日の残りの予定がすぐにわかります。</p>
+                    <button type="button" class="feature-try" data-demo-show="now"><span data-i18n="demo.try">右のパネルで試す</span> <span aria-hidden="true">→</span></button>
                 </div>
             </li>
             <li class="feature">
@@ -227,6 +236,7 @@
                 <div>
                     <h3 data-i18n="features.localTitle">ローカルイベント</h3>
                     <p data-i18n="features.localDesc">Google カレンダーなしでも予定を入れられます。毎日・毎週・毎月・平日の繰り返しにも対応しています。</p>
+                    <button type="button" class="feature-try" data-demo-show="local"><span data-i18n="demo.try">右のパネルで試す</span> <span aria-hidden="true">→</span></button>
                 </div>
             </li>
             <li class="feature">
@@ -241,6 +251,7 @@
                 <div>
                     <h3 data-i18n="features.customTitle">カスタマイズ対応</h3>
                     <p data-i18n="features.customDesc">表示設定、カラースキーム、業務時間などを自分好みに設定できます。色覚に配慮したプリセットと、日本語・英語の2言語に対応しています。</p>
+                    <button type="button" class="feature-try" data-demo-show="dark"><span data-i18n="demo.try">右のパネルで試す</span> <span aria-hidden="true">→</span></button>
                 </div>
             </li>
             <li class="feature">
@@ -248,6 +259,7 @@
                 <div>
                     <h3 data-i18n="features.memoTitle">メモパネル</h3>
                     <p data-i18n="features.memoDesc">サイドパネルの下に折りたためるメモ欄があります。高さは自由に変えられ、メモは自動で保存されます。</p>
+                    <button type="button" class="feature-try" data-demo-show="memo"><span data-i18n="demo.try">右のパネルで試す</span> <span aria-hidden="true">→</span></button>
                 </div>
             </li>
         </ul>
@@ -520,6 +532,22 @@ const setDemoOpen = async (open) => {
     demoBusy = false;
 };
 demoOpeners.forEach((b) => b.addEventListener('click', () => setDemoOpen(demoSide.hidden)));
+// The feature list's "try it in the panel": open the demo if needed, then
+// show that part of the panel (or switch to dark)
+document.querySelectorAll('[data-demo-show]').forEach((button) => {
+    button.addEventListener('click', async () => {
+        const part = button.dataset.demoShow;
+        if (demoSide.hidden) await setDemoOpen(true);
+        await whenReady();
+        if (part === 'dark') {
+            const dark = demoSide.querySelector('[data-demo-theme="dark"]');
+            const light = demoSide.querySelector('[data-demo-theme="light"]');
+            (demoSide.classList.contains('is-dark') ? light : dark).click();
+            return;
+        }
+        demoFrame.contentWindow.postMessage({ type: 'sidetimetable-demo', show: part }, location.origin);
+    });
+});
 demoSide.querySelector('[data-demo-close]').addEventListener('click', () => setDemoOpen(false));
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !demoSide.hidden && !document.querySelector('dialog[open]')) setDemoOpen(false);

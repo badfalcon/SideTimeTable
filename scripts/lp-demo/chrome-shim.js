@@ -97,11 +97,17 @@
     // Usage stats start empty, so the store-review ask (after days of use) never comes
     const local = createArea('local');
 
-    // What the service worker answers when no Google account is connected.
+    // What the service worker answers: no Google account, but the demo's
+    // calendars (from demo-bridge.js) for the calendar filter
     function answer(message) {
         switch (message && message.action) {
             case 'checkGoogleAuth': return { authenticated: false };
-            case 'getCalendarList': return { calendars: [] };
+            case 'getCalendarList': {
+                const bridge = window.sideTimeTableDemoBridge;
+                return bridge
+                    ? bridge.getCalendars().then(function (calendars) { return { calendars: calendars }; })
+                    : { calendars: [] };
+            }
             default: return { success: true };
         }
     }
@@ -128,7 +134,11 @@
             // message files are served from locales/ instead of _locales/.
             getURL: function (p) { return String(p).replace(/^\//, '').replace(/^_locales\//, 'locales/'); },
             getManifest: function () { return { version: VERSION, manifest_version: 3, name: 'SideTimeTable' }; },
-            sendMessage: function (message, cb) { return done(cb, answer(message)); },
+            sendMessage: function (message, cb) {
+                const reply = Promise.resolve(answer(message));
+                if (typeof cb === 'function') { reply.then(cb); return undefined; }
+                return reply;
+            },
             onMessage: noopEvent,
             onInstalled: noopEvent,
             openOptionsPage: function () {},
@@ -157,15 +167,75 @@
         localStorage.setItem('sideTimeTableDemoLang', lang);
     } catch (_e) { /* storage blocked: ?demo=true in the URL still turns demo mode on */ }
 
-    // Light / dark from the landing page
+    // The landing page's feature list points at parts of the panel: show the
+    // part, and outline it for a moment
+    const SPOT_CLASS = 'lp-demo-spot';
+    function spotlight(el) {
+        if (!el) return;
+        el.classList.remove(SPOT_CLASS);
+        void el.offsetWidth;
+        el.classList.add(SPOT_CLASS);
+        setTimeout(function () { el.classList.remove(SPOT_CLASS); }, 1800);
+    }
+    function closeOverlays() {
+        // An open event dialog or the calendar filter: both close on Escape
+        const target = document.activeElement || document.body;
+        target.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        const backdrop = document.querySelector('.timeline-calendar-filter-btn[aria-expanded="true"] ~ .timeline-calendar-filter-backdrop');
+        if (backdrop) backdrop.dispatchEvent(new window.MouseEvent('mousedown', { bubbles: true }));
+    }
+    const SHOW = {
+        calendar: function () {
+            const button = document.querySelector('.timeline-calendar-filter-btn');
+            if (!button) return;
+            if (button.getAttribute('aria-expanded') !== 'true') button.click();
+            setTimeout(function () { spotlight(document.getElementById('timeline-calendar-filter-dropdown')); }, 50);
+        },
+        timeline: function (controller) {
+            if (controller.timelineComponent) controller.timelineComponent.scrollToTime('15:00');
+            spotlight(document.querySelector('.side-time-table-events'));
+        },
+        now: function (controller) {
+            if (controller.timelineComponent) controller.timelineComponent.scrollToCurrentTime();
+            spotlight(document.querySelector('.current-time-label'));
+        },
+        local: function () {
+            const button = document.getElementById('addLocalEventButton');
+            if (button) button.click();
+        },
+        memo: function () {
+            const memo = document.getElementById('memoTextarea');
+            const toggle = document.querySelector('.memo-toggle-btn[aria-expanded="false"]');
+            if (toggle) toggle.click();
+            if (memo) {
+                memo.focus({ preventScroll: true });
+                spotlight(memo);
+            }
+        }
+    };
+
     window.addEventListener('message', function (e) {
         if (e.origin !== location.origin || !e.data || e.data.type !== 'sidetimetable-demo') return;
-        if (e.data.theme !== 'light' && e.data.theme !== 'dark') return;
-        sync.set({ colorTheme: e.data.theme === 'dark' ? 'dark' : 'default' }).then(function () {
-            const controller = window.sidePanelController;
-            if (controller && controller.themeService) controller.themeService.applyTheme();
-        });
+        const controller = window.sidePanelController;
+        // Light / dark from the landing page
+        if (e.data.theme === 'light' || e.data.theme === 'dark') {
+            sync.set({ colorTheme: e.data.theme === 'dark' ? 'dark' : 'default' }).then(function () {
+                if (controller && controller.themeService) controller.themeService.applyTheme();
+            });
+        }
+        if (controller && Object.prototype.hasOwnProperty.call(SHOW, e.data.show)) {
+            closeOverlays();
+            setTimeout(function () { SHOW[e.data.show](controller); }, 60);
+        }
     });
+
+    // The outline the landing page's pointers draw
+    const spotStyle = document.createElement('style');
+    spotStyle.textContent = '.' + SPOT_CLASS + '{outline:2px solid var(--side-calendar-accent-color);'
+        + 'outline-offset:2px;animation:lp-demo-spot 1.8s ease-out both}'
+        + '@keyframes lp-demo-spot{0%,60%{outline-color:var(--side-calendar-accent-color)}'
+        + '100%{outline-color:transparent}}';
+    document.head.appendChild(spotStyle);
 
     // Tell the landing page once there is something to see
     if (window.parent !== window) {

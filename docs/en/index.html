@@ -74,9 +74,15 @@
                     <span>Add from Chrome Web Store</span>
                 </a>
                 <button type="button" class="btn btn-secondary" data-demo-open="" aria-controls="demo-side" aria-expanded="false">
-                    <span>Try the demo</span>
+                    <span class="when-demo-closed">Try the demo</span>
+                    <span class="when-demo-open">Close the demo</span>
                 </button>
             </div>
+            <!-- With the demo open: this page is the tab, the panel on the right the extension -->
+            <p class="hero-demo-note when-demo-open">
+                <span>That is the real SideTimeTable on the right, with sample events. Think of this page as the tab you are working in: open an event, or step to another day.</span>
+                <span class="hero-demo-arrow" aria-hidden="true">→</span>
+            </p>
         </div>
 
         <!-- The product beside a page you are working in: a browser window
@@ -181,6 +187,7 @@
                 <div>
                     <h3>Google Calendar</h3>
                     <p>Syncs several calendars. Group them and switch between work and personal in one click.</p>
+                    <button type="button" class="feature-try" data-demo-show="calendar"><span>Try it in the panel</span> <span aria-hidden="true">→</span></button>
                 </div>
             </li>
             <li class="feature">
@@ -188,6 +195,7 @@
                 <div>
                     <h3>Timeline view</h3>
                     <p>Lays your events out along a time axis. Overlapping events sit side by side, so the day reads at a glance.</p>
+                    <button type="button" class="feature-try" data-demo-show="timeline"><span>Try it in the panel</span> <span aria-hidden="true">→</span></button>
                 </div>
             </li>
             <li class="feature">
@@ -195,6 +203,7 @@
                 <div>
                     <h3>Current time line</h3>
                     <p>A red line always marks the current time, so you can see what is left of your day.</p>
+                    <button type="button" class="feature-try" data-demo-show="now"><span>Try it in the panel</span> <span aria-hidden="true">→</span></button>
                 </div>
             </li>
             <li class="feature">
@@ -202,6 +211,7 @@
                 <div>
                     <h3>Local events</h3>
                     <p>Add your own events without Google Calendar. They can repeat daily, weekly, monthly or on weekdays.</p>
+                    <button type="button" class="feature-try" data-demo-show="local"><span>Try it in the panel</span> <span aria-hidden="true">→</span></button>
                 </div>
             </li>
             <li class="feature">
@@ -216,6 +226,7 @@
                 <div>
                     <h3>Settings</h3>
                     <p>Choose the display, colour scheme and working hours. Includes colour-blind-friendly presets, in English and Japanese.</p>
+                    <button type="button" class="feature-try" data-demo-show="dark"><span>Try it in the panel</span> <span aria-hidden="true">→</span></button>
                 </div>
             </li>
             <li class="feature">
@@ -223,6 +234,7 @@
                 <div>
                     <h3>Memo</h3>
                     <p>A memo that folds away at the bottom of the panel. Resize it freely; your notes save automatically.</p>
+                    <button type="button" class="feature-try" data-demo-show="memo"><span>Try it in the panel</span> <span aria-hidden="true">→</span></button>
                 </div>
             </li>
         </ul>
@@ -492,6 +504,22 @@ const setDemoOpen = async (open) => {
     demoBusy = false;
 };
 demoOpeners.forEach((b) => b.addEventListener('click', () => setDemoOpen(demoSide.hidden)));
+// The feature list's "try it in the panel": open the demo if needed, then
+// show that part of the panel (or switch to dark)
+document.querySelectorAll('[data-demo-show]').forEach((button) => {
+    button.addEventListener('click', async () => {
+        const part = button.dataset.demoShow;
+        if (demoSide.hidden) await setDemoOpen(true);
+        await whenReady();
+        if (part === 'dark') {
+            const dark = demoSide.querySelector('[data-demo-theme="dark"]');
+            const light = demoSide.querySelector('[data-demo-theme="light"]');
+            (demoSide.classList.contains('is-dark') ? light : dark).click();
+            return;
+        }
+        demoFrame.contentWindow.postMessage({ type: 'sidetimetable-demo', show: part }, location.origin);
+    });
+});
 demoSide.querySelector('[data-demo-close]').addEventListener('click', () => setDemoOpen(false));
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !demoSide.hidden && !document.querySelector('dialog[open]')) setDemoOpen(false);

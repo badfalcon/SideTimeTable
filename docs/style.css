@@ -1189,6 +1189,57 @@ html.demo-used .hero-visual { animation: none; }
 /* Closing away from the hero: the panel slides out while the page widens */
 html.demo-closing .demo-launcher { display: none; }
 
+/* Shown only with the demo open, or only with it closed */
+html:not(.demo-open) .when-demo-open,
+html.demo-open .when-demo-closed { display: none; }
+
+/* With the demo open, the hero says what is on the right */
+.hero-demo-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    max-width: 34rem;
+    margin-top: 24px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+.hero-demo-arrow {
+    flex-shrink: 0;
+    color: var(--accent);
+    font-size: 20px;
+    line-height: 1.2;
+    animation: demo-nudge 1.4s var(--ease) infinite;
+}
+
+@keyframes demo-nudge {
+    0%, 100% { transform: none; }
+    50% { transform: translateX(4px); }
+}
+
+/* "Try it in the panel" under a feature */
+.feature-try {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.feature-try:hover { color: var(--accent-hover); text-decoration: underline; }
+
 /* Narrow screens: the panel covers the page instead of narrowing it */
 @media (max-width: 768px) {
     html.demo-open body { margin-right: 0; overflow: hidden; }
@@ -1285,6 +1336,7 @@ html.demo-closing .demo-launcher { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
     .hero-content,
-    .hero-visual { animation: none; }
+    .hero-visual,
+    .hero-demo-arrow { animation: none; }
     html { scroll-behavior: auto; }
 }

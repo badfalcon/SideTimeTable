@@ -7,7 +7,8 @@
  *
  *   index.html            src/side_panel/side_panel.html with paths for this folder
  *   chrome-shim.js        scripts/lp-demo/chrome-shim.js (chrome.* stand-ins)
- *   side_panel.bundle.js  the side panel, built with the demo data (--env demo)
+ *   side_panel.bundle.js  the side panel, built with the demo data (--env demo),
+ *                         after scripts/lp-demo/demo-bridge.js
  *   side_panel.css, google_button.css, localize.js, locale-utils.js
  *   vendor/fontawesome/   the vendored icon font
  *   locales/{en,ja}/      the message files (GitHub Pages skips "_locales")
@@ -35,7 +36,8 @@ function buildBundle(tmpDir) {
     const makeConfig = require(path.join(ROOT, 'webpack.config.js'));
     const config = makeConfig({ demo: true }, { mode: 'production' });
     config.mode = 'production';
-    config.entry = { side_panel: './src/side_panel/side_panel.js' };
+    // The bridge first: it hands the chrome.* stand-ins the demo calendars
+    config.entry = { side_panel: ['./scripts/lp-demo/demo-bridge.js', './src/side_panel/side_panel.js'] };
     config.context = ROOT;
     config.output = { ...config.output, path: tmpDir, clean: true };
     // Leave manifest.json alone: this is not an extension build
