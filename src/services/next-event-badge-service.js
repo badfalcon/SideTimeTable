@@ -2,9 +2,10 @@
  * NextEventBadgeService - The toolbar icon's countdown to the next event
  *
  * Runs in the service worker, so the badge stays current with the side panel
- * closed. Today's Google events are kept in local storage (refreshed whenever
- * the side panel loads today and on the reminder sync alarms); local events
- * are read from storage each time. A single alarm wakes the worker only when
+ * closed. Today's events on the primary Google calendar (the user's own, as
+ * for the reminders) are kept in local storage, refreshed when the side panel
+ * loads today and on the reminder sync alarms; local events are read from
+ * storage each time. Other calendars shown in the panel are left out. A single alarm wakes the worker only when
  * the badge text is due to change (see nextBadgeUpdateAt()).
  */
 import { StorageHelper } from '../lib/storage/storage-helper.js';
@@ -45,17 +46,18 @@ export class NextEventBadgeService {
         this._messagesLang = null;
     }
 
+    // A panel that reloads often (date flips, refreshes) fetches at most this often
+    static PANEL_REFRESH_MIN_INTERVAL_MS = 60 * 1000;
+
     /**
-     * Keep the Google events the side panel just loaded, when they are today's.
-     * @param {Array<Object>} events
-     * @param {Date|null} targetDate - The day they were loaded for (null: today)
+     * Keep today's primary-calendar events.
+     * @param {Array<Object>} events - Events of the primary calendar
      */
-    async cacheGoogleEvents(events, targetDate = null) {
-        const today = new Date();
-        if (targetDate && getFormattedDateFromDate(targetDate) !== getFormattedDateFromDate(today)) return;
+    async cacheGoogleEvents(events) {
         await StorageHelper.setLocal({
             [NextEventBadgeService.CACHE_KEY]: {
-                date: getFormattedDateFromDate(today),
+                date: getFormattedDateFromDate(new Date()),
+                fetchedAt: Date.now(),
                 entries: googleEventsToEntries(events)
             }
         });
@@ -63,8 +65,26 @@ export class NextEventBadgeService {
     }
 
     /**
-     * Fetch today's Google events (the calendars shown in the side panel) and
-     * update the badge. Quietly does nothing when Google is not connected.
+     * The side panel just loaded a day: when it is today, refresh from the
+     * primary calendar (not from what the panel loaded, which covers the
+     * calendars it shows), unless that was done within the last minute.
+     * @param {Date|null} targetDate - The day loaded (null: today)
+     */
+    async refreshAfterPanelLoad(targetDate = null) {
+        const today = getFormattedDateFromDate(new Date());
+        if (targetDate && getFormattedDateFromDate(targetDate) !== today) return;
+        const stored = await chrome.storage.local.get(NextEventBadgeService.CACHE_KEY);
+        const cache = stored[NextEventBadgeService.CACHE_KEY];
+        if (cache?.date === today
+            && Date.now() - (cache.fetchedAt || 0) < NextEventBadgeService.PANEL_REFRESH_MIN_INTERVAL_MS) {
+            return;
+        }
+        await this.refreshGoogleEvents();
+    }
+
+    /**
+     * Fetch today's events on the primary Google calendar and update the
+     * badge. Quietly does nothing when Google is not connected.
      */
     async refreshGoogleEvents() {
         try {
@@ -73,7 +93,7 @@ export class NextEventBadgeService {
                 { [NextEventBadgeService.SETTING_KEY]: true, googleIntegrated: false }
             );
             if (settings[NextEventBadgeService.SETTING_KEY] && settings.googleIntegrated) {
-                const events = await this._calendarClient.getCalendarEvents(new Date());
+                const events = await this._calendarClient.getPrimaryCalendarEvents(new Date());
                 await this.cacheGoogleEvents(events);
                 return;
             }
