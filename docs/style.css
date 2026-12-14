@@ -1157,6 +1157,27 @@ html.demo-open .demo-launcher { display: none; }
 
 @keyframes demo-spin { to { transform: rotate(360deg); } }
 
+/* Opening from the hero: a copy of the drawn panel flies to the side, the
+   real panel's frame waits under it, then the copy fades into the real one */
+.demo-ghost {
+    position: fixed;
+    z-index: 320;
+    margin: 0;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-float);
+    pointer-events: none;
+}
+
+.demo-ghost .pm-timeline { flex: 1; }
+
+.hero-visual .panel { transition: opacity 240ms var(--ease); }
+.panel.is-lifted { opacity: 0; transition: none; }
+
+.demo-side.is-morphing .demo-side-body > * { visibility: hidden; }
+
+/* Closing away from the hero: the panel slides out while the page widens */
+html.demo-closing .demo-launcher { display: none; }
+
 /* With the panel open the page is 360px narrower: stack the hero sooner */
 @media (max-width: 1400px) {
     html.demo-open .hero-body { grid-template-columns: minmax(0, 1fr); gap: 48px; }

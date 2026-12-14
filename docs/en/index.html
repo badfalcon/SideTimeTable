@@ -357,22 +357,129 @@
 
 <script>
 // Demo side panel: opens on the right like Chrome's side panel, the page
-// narrowing beside it. The demo loads on first open.
+// narrowing beside it. The demo loads on first open. Opening from the hero,
+// the drawn panel grows out of the window into the right edge and turns into
+// the real one; closing, it shrinks back.
 const demoSide = document.getElementById('demo-side');
 const demoFrame = demoSide.querySelector('.demo-side-frame');
+const demoBody = demoSide.querySelector('.demo-side-body');
 const demoOpeners = [...document.querySelectorAll('[data-demo-open]')];
+const heroPanel = document.querySelector('.hero-visual .panel');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const MORPH_MS = 560;
+const MORPH_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 let demoReturnFocus = null;
-const setDemoOpen = (open) => {
-    if (open && !demoFrame.getAttribute('src')) demoFrame.setAttribute('src', demoFrame.dataset.src);
-    demoSide.hidden = !open;
-    document.documentElement.classList.toggle('demo-open', open);
-    demoOpeners.forEach((b) => b.setAttribute('aria-expanded', String(open)));
+let demoBusy = false;
+
+const rectOf = (el) => {
+    const r = el.getBoundingClientRect();
+    return { left: r.left, top: r.top, width: r.width, height: r.height };
+};
+const inView = (r) => r.width > 0 && r.top < window.innerHeight - 80 && r.top + r.height > 80;
+const frameOf = (r, radius) => ({
+    left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px',
+    borderRadius: radius
+});
+const whenReady = () => new Promise((resolve) => {
+    if (demoSide.classList.contains('is-ready')) return resolve();
+    const check = setInterval(() => {
+        if (demoSide.classList.contains('is-ready')) { clearInterval(check); resolve(); }
+    }, 50);
+    setTimeout(() => { clearInterval(check); resolve(); }, 4000);
+});
+// The page making room for the panel (or taking it back), animated from
+// where it is now
+const slideMargin = (open) => {
+    const w = getComputedStyle(document.documentElement).getPropertyValue('--demo-w').trim();
+    if (window.innerWidth <= 768) return;
+    const from = open ? '0px' : w;
+    const to = open ? w : '0px';
+    const opts = { duration: MORPH_MS, easing: MORPH_EASE };
+    document.body.animate({ marginRight: [from, to] }, opts);
+    document.getElementById('navbar').animate({ right: [from, to] }, opts);
+};
+// A copy of the drawn panel, flying between two places
+const makeGhost = (r, radius) => {
+    const ghost = heroPanel.cloneNode(true);
+    ghost.classList.add('demo-ghost');
+    ghost.setAttribute('aria-hidden', 'true');
+    Object.assign(ghost.style, frameOf(r, radius));
+    document.body.appendChild(ghost);
+    return ghost;
+};
+
+const setDemoOpen = async (open) => {
+    if (demoBusy || open === !demoSide.hidden) return;
+    demoBusy = true;
+    const animate = !reduceMotion.matches;
+    const from = heroPanel ? rectOf(heroPanel) : null;
+
     if (open) {
+        if (!demoFrame.getAttribute('src')) demoFrame.setAttribute('src', demoFrame.dataset.src);
         demoReturnFocus = document.activeElement;
-        demoSide.querySelector('[data-demo-close]').focus();
-    } else if (demoReturnFocus) {
-        demoReturnFocus.focus();
+        demoSide.hidden = false;
+        document.documentElement.classList.add('demo-open');
+        demoOpeners.forEach((b) => b.setAttribute('aria-expanded', 'true'));
+        demoSide.querySelector('[data-demo-close]').focus({ preventScroll: true });
+
+        if (animate) {
+            slideMargin(true);
+            if (from && inView(from)) {
+                // The drawn panel lifts out of the window and grows into the side
+                const ghost = makeGhost(from, '0 0 16px 0');
+                heroPanel.classList.add('is-lifted');
+                demoSide.classList.add('is-morphing');
+                await ghost.animate(
+                    [frameOf(from, '0 0 16px 0'), frameOf(rectOf(demoBody), '0')],
+                    { duration: MORPH_MS, easing: MORPH_EASE, fill: 'forwards' }
+                ).finished;
+                demoSide.classList.remove('is-morphing');
+                heroPanel.classList.remove('is-lifted');
+                // ...and turns into the real one once it shows events
+                await whenReady();
+                await ghost.animate({ opacity: [1, 0] }, { duration: 240, fill: 'forwards' }).finished;
+                ghost.remove();
+            } else {
+                await demoSide.animate(
+                    { transform: ['translateX(100%)', 'none'] },
+                    { duration: MORPH_MS, easing: MORPH_EASE }
+                ).finished;
+            }
+        }
+    } else {
+        document.documentElement.classList.remove('demo-open');
+        demoOpeners.forEach((b) => b.setAttribute('aria-expanded', 'false'));
+        // Where the drawn panel will be once the page has its width back
+        const to = heroPanel ? rectOf(heroPanel) : null;
+
+        if (animate) {
+            slideMargin(false);
+            if (to && inView(to)) {
+                // The panel shrinks back into the window
+                const ghost = makeGhost(rectOf(demoBody), '0');
+                heroPanel.classList.add('is-lifted');
+                demoSide.hidden = true;
+                await ghost.animate(
+                    [frameOf(rectOf(ghost), '0'), frameOf(to, '0 0 16px 0')],
+                    { duration: MORPH_MS, easing: MORPH_EASE, fill: 'forwards' }
+                ).finished;
+                heroPanel.classList.remove('is-lifted');
+                ghost.remove();
+            } else {
+                document.documentElement.classList.add('demo-closing');
+                await demoSide.animate(
+                    { transform: ['none', 'translateX(100%)'] },
+                    { duration: 320, easing: 'ease-in' }
+                ).finished;
+                document.documentElement.classList.remove('demo-closing');
+                demoSide.hidden = true;
+            }
+        } else {
+            demoSide.hidden = true;
+        }
+        if (demoReturnFocus) demoReturnFocus.focus({ preventScroll: true });
     }
+    demoBusy = false;
 };
 demoOpeners.forEach((b) => b.addEventListener('click', () => setDemoOpen(demoSide.hidden)));
 demoSide.querySelector('[data-demo-close]').addEventListener('click', () => setDemoOpen(false));
