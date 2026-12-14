@@ -348,8 +348,7 @@ html[lang="en"] .hero-title {
 
 .win-body {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 320px;
-    height: 580px;
+    grid-template-columns: minmax(0, 1fr) 288px;
 }
 
 /* The page being worked on: kept quiet, only shapes */
@@ -386,100 +385,11 @@ html[lang="en"] .hero-title {
 .panel {
     --hour: 44px;
     --axis: 44px;
-    position: relative;
     border-left: 1px solid var(--line);
     background: #fff;
     display: flex;
     flex-direction: column;
     text-align: left;
-    overflow: hidden;
-}
-
-.pm-mock {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-}
-
-/* The real side panel (docs/demo/) over the drawn one, shown once it has
-   events on screen */
-.panel-demo {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
-    background: transparent;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 300ms var(--ease);
-}
-
-.panel.is-live .panel-demo {
-    opacity: 1;
-    pointer-events: auto;
-}
-
-.pm-mock .pm-memo { margin-top: auto; }
-
-.panel.is-live .pm-mock { visibility: hidden; }
-
-.panel.is-dark { background: #1e1f22; }
-
-/* Under the window: it can be tried, and light / dark */
-.demo-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin-top: 16px;
-}
-
-.demo-hint {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    font-size: 13px;
-    line-height: 1.6;
-    color: var(--text-3);
-}
-
-.demo-tag {
-    flex-shrink: 0;
-    padding: 1px 8px;
-    border-radius: 999px;
-    background: var(--accent);
-    color: #fff;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.demo-theme {
-    flex-shrink: 0;
-    display: inline-flex;
-    padding: 2px;
-    border-radius: var(--radius-md);
-    background: var(--raised);
-}
-
-.demo-theme button {
-    height: 28px;
-    padding: 0 12px;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--text-2);
-    font: inherit;
-    font-size: 13px;
-    cursor: pointer;
-    transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
-}
-
-.demo-theme button[aria-pressed="true"] {
-    background: var(--surface);
-    color: var(--text);
-    box-shadow: var(--shadow-sm);
 }
 
 .pm-header {
@@ -1108,6 +1018,159 @@ html[lang="en"] .hero-title {
 .prose-back { text-align: center; }
 
 /* =====================================================
+   DEMO SIDE PANEL: the real side panel, fixed on the right
+   ===================================================== */
+:root { --demo-w: 360px; }
+
+html.demo-open body { margin-right: var(--demo-w); }
+html.demo-open .navbar { inset-inline-end: var(--demo-w); }
+
+.demo-launcher {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 250;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 18px 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    box-shadow: var(--shadow-float);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--fast) var(--ease);
+}
+
+.demo-launcher:hover { background: var(--raised); }
+html.demo-open .demo-launcher { display: none; }
+
+.demo-side {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 300;
+    width: var(--demo-w);
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-left: 1px solid var(--line);
+    box-shadow: -8px 0 24px rgba(31, 27, 22, 0.06);
+}
+
+.demo-side[hidden] { display: none; }
+
+/* Chrome's own side panel header: the extension, then the controls */
+.demo-side-bar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 8px 0 12px;
+    background: var(--raised);
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+}
+
+.demo-side-title { font-weight: 600; }
+
+.demo-side-tag {
+    margin-right: auto;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 11px;
+    color: var(--text-3);
+}
+
+.demo-theme {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: var(--radius-md);
+    background: rgba(31, 27, 22, 0.06);
+}
+
+.demo-theme button,
+.demo-side-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 24px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-2);
+    cursor: pointer;
+}
+
+.demo-theme button[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+}
+
+.demo-side-close { width: 32px; height: 32px; }
+.demo-side-close:hover { background: rgba(31, 27, 22, 0.06); color: var(--text); }
+
+.demo-side-body {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+}
+
+.demo-side.is-dark .demo-side-body { background: #1e1f22; }
+
+.demo-side-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    opacity: 0;
+    transition: opacity 200ms var(--ease);
+}
+
+.demo-side.is-ready .demo-side-frame { opacity: 1; }
+
+.demo-side-loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    border: 2px solid var(--line);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: demo-spin 800ms linear infinite;
+}
+
+.demo-side.is-ready .demo-side-loading { display: none; }
+
+@keyframes demo-spin { to { transform: rotate(360deg); } }
+
+/* With the panel open the page is 360px narrower: stack the hero sooner */
+@media (max-width: 1400px) {
+    html.demo-open .hero-body { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+    html.demo-open .hero-visual { max-width: 640px; }
+}
+
+/* Narrow screens: the panel covers the page instead of narrowing it */
+@media (max-width: 768px) {
+    html.demo-open body { margin-right: 0; overflow: hidden; }
+    html.demo-open .navbar { inset-inline-end: 0; }
+    .demo-side { width: 100%; border-left: 0; }
+}
+
+/* =====================================================
    RESPONSIVE
    ===================================================== */
 @media (max-width: 1024px) {
@@ -1151,8 +1214,7 @@ html[lang="en"] .hero-title {
 
 /* Narrow: the window shows only the side panel */
 @media (max-width: 640px) {
-    .win-body { grid-template-columns: minmax(0, 1fr); height: 520px; }
-    .demo-bar { flex-direction: column; align-items: flex-start; }
+    .win-body { grid-template-columns: minmax(0, 1fr); }
     .win-page { display: none; }
     .panel { border-left: none; }
 

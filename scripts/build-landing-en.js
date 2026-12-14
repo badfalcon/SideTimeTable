@@ -107,17 +107,20 @@ function applyEnglish(cfg) {
         if (src && src.indexOf('img/') === 0) img.setAttribute('src', '../' + src);
     });
 
-    // 6b. The hero demo: the English side panel, from the root's demo/ folder,
-    //     drawn as the page first shows it (before the live panel took over).
-    document.querySelectorAll('iframe').forEach(function (frame) {
-        var src = frame.getAttribute('src');
-        if (src && src.indexOf('demo/') === 0) {
-            frame.setAttribute('src', '../' + src.replace('lang=ja', 'lang=en'));
+    // 6b. The demo side panel: the English side panel, from the root's demo/
+    //     folder (loaded on first open, from data-src), closed as the page starts.
+    document.querySelectorAll('iframe[data-src]').forEach(function (frame) {
+        var src = frame.getAttribute('data-src');
+        if (src.indexOf('demo/') === 0) {
+            frame.setAttribute('data-src', '../' + src.replace('lang=ja', 'lang=en'));
         }
+        frame.removeAttribute('src');
     });
-    document.querySelectorAll('.panel').forEach(function (panel) {
-        panel.classList.remove('is-live', 'is-dark');
+    document.querySelectorAll('.demo-side').forEach(function (side) {
+        side.hidden = true;
+        side.classList.remove('is-ready', 'is-dark');
     });
+    document.documentElement.classList.remove('demo-open');
 
     // 7. Rewrite SEO tags via DOM APIs (immune to markup serialization drift).
     var set = function (sel, attr, val) {

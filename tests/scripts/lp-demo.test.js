@@ -43,9 +43,9 @@ describe('landing page demo (docs/demo/)', () => {
     });
 });
 
-describe('landing page hero embeds the demo', () => {
+describe('landing page opens the demo as a side panel', () => {
     test('the Japanese page shows it in Japanese, the English page in English', () => {
-        expect(read(path.join(ROOT, 'docs', 'index.html'))).toContain('src="demo/?lang=ja"');
-        expect(read(path.join(ROOT, 'docs', 'en', 'index.html'))).toContain('src="../demo/?lang=en"');
+        expect(read(path.join(ROOT, 'docs', 'index.html'))).toContain('data-src="demo/?lang=ja"');
+        expect(read(path.join(ROOT, 'docs', 'en', 'index.html'))).toContain('data-src="../demo/?lang=en"');
     });
 });

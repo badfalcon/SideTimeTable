@@ -73,14 +73,15 @@
                 <a href="https://chromewebstore.google.com/detail/sidetimetable/pnknjjpncnciijkpdfgfiikmhlmamaid?utm_source=landing_en" target="_blank" rel="noopener" class="btn btn-primary">
                     <span>Add from Chrome Web Store</span>
                 </a>
-                <a href="#features" class="btn btn-secondary">See features</a>
+                <button type="button" class="btn btn-secondary" data-demo-open="" aria-controls="demo-side" aria-expanded="false">
+                    <span>Try the demo</span>
+                </button>
             </div>
         </div>
 
         <!-- The product beside a page you are working in: a browser window
-             with the side panel. The drawn panel shows first; the real side
-             panel (docs/demo/, demo data) replaces it once it has loaded. -->
-        <div class="hero-visual">
+             with the side panel as the extension draws it -->
+        <div class="hero-visual" aria-hidden="true">
             <div class="window">
                 <div class="win-bar">
                     <span class="win-dots"><i></i><i></i><i></i></span>
@@ -96,8 +97,7 @@
                         <span class="wp-line"></span>
                         <span class="wp-line wp-line--short"></span>
                     </div>
-                    <div class="panel" id="demo-panel">
-                        <div class="pm-mock" aria-hidden="true">
+                    <div class="panel">
                         <!-- Header as in the extension: add and sync, the date, filter and settings -->
                         <div class="pm-header">
                             <div class="pm-tools">
@@ -161,22 +161,7 @@
                             <span>Memo</span>
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"></path></svg>
                         </div>
-                        </div>
-
-                        <!-- The real side panel on demo data (npm run build:lp-demo) -->
-                        <iframe class="panel-demo" src="../demo/?lang=en" loading="lazy" title="SideTimeTable demo"></iframe>
                     </div>
-                </div>
-            </div>
-
-            <div class="demo-bar">
-                <p class="demo-hint">
-                    <span class="demo-tag">Demo</span>
-                    <span>Go ahead and click around. Nothing is saved</span>
-                </p>
-                <div class="demo-theme" role="group" aria-label="Theme">
-                    <button type="button" data-demo-theme="light" aria-pressed="true">Light</button>
-                    <button type="button" data-demo-theme="dark" aria-pressed="false">Dark</button>
                 </div>
             </div>
         </div>
@@ -318,6 +303,36 @@
     </div>
 </section>
 
+<!-- ========== DEMO SIDE PANEL ==========
+     The real side panel on demo data (docs/demo/, npm run build:lp-demo),
+     fixed to the right like Chrome's side panel beside this page -->
+<button type="button" class="demo-launcher" data-demo-open="" aria-controls="demo-side" aria-expanded="false">
+    <img src="../img/icon128.png" alt="" width="20" height="20">
+    <span>Open the demo</span>
+</button>
+<aside class="demo-side" id="demo-side" aria-label="SideTimeTable demo" hidden="">
+    <div class="demo-side-bar">
+        <img src="../img/icon128.png" alt="" width="16" height="16">
+        <span class="demo-side-title">SideTimeTable</span>
+        <span class="demo-side-tag">Demo · nothing is saved</span>
+        <div class="demo-theme" role="group" aria-label="Theme">
+            <button type="button" data-demo-theme="light" aria-pressed="true" title="Light">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+            </button>
+            <button type="button" data-demo-theme="dark" aria-pressed="false" title="Dark">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+            </button>
+        </div>
+        <button type="button" class="demo-side-close" data-demo-close="" title="Close" aria-label="Close">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+        </button>
+    </div>
+    <div class="demo-side-body">
+        <div class="demo-side-loading" aria-hidden="true"></div>
+        <iframe class="demo-side-frame" data-src="../demo/?lang=en" title="SideTimeTable demo"></iframe>
+    </div>
+</aside>
+
 <!-- ========== FOOTER ========== -->
 <footer class="footer">
     <div class="container">
@@ -341,20 +356,39 @@
 </footer>
 
 <script>
-// Hero demo: swap the drawn panel for the real one once it shows events, and
-// pass the light / dark choice to it
-const demoPanel = document.getElementById('demo-panel');
-const demoFrame = demoPanel.querySelector('.panel-demo');
+// Demo side panel: opens on the right like Chrome's side panel, the page
+// narrowing beside it. The demo loads on first open.
+const demoSide = document.getElementById('demo-side');
+const demoFrame = demoSide.querySelector('.demo-side-frame');
+const demoOpeners = [...document.querySelectorAll('[data-demo-open]')];
+let demoReturnFocus = null;
+const setDemoOpen = (open) => {
+    if (open && !demoFrame.getAttribute('src')) demoFrame.setAttribute('src', demoFrame.dataset.src);
+    demoSide.hidden = !open;
+    document.documentElement.classList.toggle('demo-open', open);
+    demoOpeners.forEach((b) => b.setAttribute('aria-expanded', String(open)));
+    if (open) {
+        demoReturnFocus = document.activeElement;
+        demoSide.querySelector('[data-demo-close]').focus();
+    } else if (demoReturnFocus) {
+        demoReturnFocus.focus();
+    }
+};
+demoOpeners.forEach((b) => b.addEventListener('click', () => setDemoOpen(demoSide.hidden)));
+demoSide.querySelector('[data-demo-close]').addEventListener('click', () => setDemoOpen(false));
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !demoSide.hidden && !document.querySelector('dialog[open]')) setDemoOpen(false);
+});
 window.addEventListener('message', (e) => {
     if (e.source !== demoFrame.contentWindow || !e.data || e.data.type !== 'sidetimetable-demo') return;
-    if (e.data.ready) demoPanel.classList.add('is-live');
+    if (e.data.ready) demoSide.classList.add('is-ready');
 });
-const demoThemeButtons = [...document.querySelectorAll('[data-demo-theme]')];
+const demoThemeButtons = [...demoSide.querySelectorAll('[data-demo-theme]')];
 demoThemeButtons.forEach((button) => {
     button.addEventListener('click', () => {
         const theme = button.dataset.demoTheme;
         demoThemeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-        demoPanel.classList.toggle('is-dark', theme === 'dark');
+        demoSide.classList.toggle('is-dark', theme === 'dark');
         if (demoFrame.contentWindow) {
             demoFrame.contentWindow.postMessage({ type: 'sidetimetable-demo', theme }, location.origin);
         }
