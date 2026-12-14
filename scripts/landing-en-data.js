@@ -62,6 +62,13 @@ const EN = {
     'mock.ev6Dur': '4:00–5:00 PM',
     'mock.memo': 'Memo',
 
+    'demo.frameTitle': 'SideTimeTable demo',
+    'demo.tag': 'Demo',
+    'demo.hint': 'Go ahead and click around. Nothing is saved',
+    'demo.themeLabel': 'Theme',
+    'demo.light': 'Light',
+    'demo.dark': 'Dark',
+
     'features.title': 'What the side panel does',
     'features.sub': 'Check, add and note down today’s plans without leaving the tab you are in',
     'features.calendarTitle': 'Google Calendar',

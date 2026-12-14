@@ -101,6 +101,11 @@ If highlights contain commas: run `prepare-release` with dummy highlights, then 
 
 This updates: `package.json`, `manifest.prod.json`, `manifest.dev.json`, `src/lib/release-notes.js`
 
+Then rebuild the landing page's hands-on demo, so it shows the released side panel (a test fails until its version matches):
+```bash
+npm run build:lp-demo
+```
+
 ## Step 5: Validate
 
 Run these sequentially:

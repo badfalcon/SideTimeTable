@@ -469,18 +469,20 @@ export class LocalEventManager {
         };
 
         // Get events from appropriate source
-        let events;
+        let events = [];
         if (isDemoMode()) {
+            // The demo's fixed events, then any added while trying the demo
+            // (the landing page's hands-on demo), so a new event shows up
             events = await getDemoLocalEvents();
-        } else {
-            try {
-                events = targetDate ?
-                    await loadLocalEventsForDate(targetDate) :
-                    await loadLocalEvents();
-            } catch (error) {
-                logError('Local event loading', error);
-                return;
-            }
+        }
+        try {
+            const stored = targetDate ?
+                await loadLocalEventsForDate(targetDate) :
+                await loadLocalEvents();
+            events = events.concat(stored);
+        } catch (error) {
+            logError('Local event loading', error);
+            if (!isDemoMode()) return;
         }
 
         for (const event of events) {

@@ -51,6 +51,14 @@ function applyEnglish(cfg) {
         var key = el.getAttribute('data-i18n-content');
         if (has(key)) el.setAttribute('content', EN[key]);
     });
+    document.querySelectorAll('[data-i18n-title]').forEach(function (el) {
+        var key = el.getAttribute('data-i18n-title');
+        if (has(key)) el.setAttribute('title', EN[key]);
+    });
+    document.querySelectorAll('[data-i18n-aria-label]').forEach(function (el) {
+        var key = el.getAttribute('data-i18n-aria-label');
+        if (has(key)) el.setAttribute('aria-label', EN[key]);
+    });
     document.querySelectorAll('[data-i18n-src]').forEach(function (el) {
         var src = el.getAttribute('src');
         if (src) el.setAttribute('src', src.replace(/\.(png|jpe?g|webp)(\?.*)?$/i, '_en.$1$2'));
@@ -97,6 +105,18 @@ function applyEnglish(cfg) {
     document.querySelectorAll('img').forEach(function (img) {
         var src = img.getAttribute('src');
         if (src && src.indexOf('img/') === 0) img.setAttribute('src', '../' + src);
+    });
+
+    // 6b. The hero demo: the English side panel, from the root's demo/ folder,
+    //     drawn as the page first shows it (before the live panel took over).
+    document.querySelectorAll('iframe').forEach(function (frame) {
+        var src = frame.getAttribute('src');
+        if (src && src.indexOf('demo/') === 0) {
+            frame.setAttribute('src', '../' + src.replace('lang=ja', 'lang=en'));
+        }
+    });
+    document.querySelectorAll('.panel').forEach(function (panel) {
+        panel.classList.remove('is-live', 'is-dark');
     });
 
     // 7. Rewrite SEO tags via DOM APIs (immune to markup serialization drift).

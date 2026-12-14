@@ -78,8 +78,9 @@
         </div>
 
         <!-- The product beside a page you are working in: a browser window
-             with the side panel as the extension draws it -->
-        <div class="hero-visual" aria-hidden="true">
+             with the side panel. The drawn panel shows first; the real side
+             panel (docs/demo/, demo data) replaces it once it has loaded. -->
+        <div class="hero-visual">
             <div class="window">
                 <div class="win-bar">
                     <span class="win-dots"><i></i><i></i><i></i></span>
@@ -95,7 +96,8 @@
                         <span class="wp-line"></span>
                         <span class="wp-line wp-line--short"></span>
                     </div>
-                    <div class="panel">
+                    <div class="panel" id="demo-panel">
+                        <div class="pm-mock" aria-hidden="true">
                         <!-- Header as in the extension: add and sync, the date, filter and settings -->
                         <div class="pm-header">
                             <div class="pm-tools">
@@ -159,7 +161,22 @@
                             <span>Memo</span>
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"></path></svg>
                         </div>
+                        </div>
+
+                        <!-- The real side panel on demo data (npm run build:lp-demo) -->
+                        <iframe class="panel-demo" src="../demo/?lang=en" loading="lazy" title="SideTimeTable demo"></iframe>
                     </div>
+                </div>
+            </div>
+
+            <div class="demo-bar">
+                <p class="demo-hint">
+                    <span class="demo-tag">Demo</span>
+                    <span>Go ahead and click around. Nothing is saved</span>
+                </p>
+                <div class="demo-theme" role="group" aria-label="Theme">
+                    <button type="button" data-demo-theme="light" aria-pressed="true">Light</button>
+                    <button type="button" data-demo-theme="dark" aria-pressed="false">Dark</button>
                 </div>
             </div>
         </div>
@@ -324,6 +341,26 @@
 </footer>
 
 <script>
+// Hero demo: swap the drawn panel for the real one once it shows events, and
+// pass the light / dark choice to it
+const demoPanel = document.getElementById('demo-panel');
+const demoFrame = demoPanel.querySelector('.panel-demo');
+window.addEventListener('message', (e) => {
+    if (e.source !== demoFrame.contentWindow || !e.data || e.data.type !== 'sidetimetable-demo') return;
+    if (e.data.ready) demoPanel.classList.add('is-live');
+});
+const demoThemeButtons = [...document.querySelectorAll('[data-demo-theme]')];
+demoThemeButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+        const theme = button.dataset.demoTheme;
+        demoThemeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        demoPanel.classList.toggle('is-dark', theme === 'dark');
+        if (demoFrame.contentWindow) {
+            demoFrame.contentWindow.postMessage({ type: 'sidetimetable-demo', theme }, location.origin);
+        }
+    });
+});
+
 // Scroll-based navbar effect
 const navbar = document.getElementById('navbar');
 window.addEventListener('scroll', () => {

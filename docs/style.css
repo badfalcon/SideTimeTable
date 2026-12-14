@@ -348,7 +348,8 @@ html[lang="en"] .hero-title {
 
 .win-body {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 288px;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    height: 580px;
 }
 
 /* The page being worked on: kept quiet, only shapes */
@@ -385,11 +386,100 @@ html[lang="en"] .hero-title {
 .panel {
     --hour: 44px;
     --axis: 44px;
+    position: relative;
     border-left: 1px solid var(--line);
     background: #fff;
     display: flex;
     flex-direction: column;
     text-align: left;
+    overflow: hidden;
+}
+
+.pm-mock {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* The real side panel (docs/demo/) over the drawn one, shown once it has
+   events on screen */
+.panel-demo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 300ms var(--ease);
+}
+
+.panel.is-live .panel-demo {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.pm-mock .pm-memo { margin-top: auto; }
+
+.panel.is-live .pm-mock { visibility: hidden; }
+
+.panel.is-dark { background: #1e1f22; }
+
+/* Under the window: it can be tried, and light / dark */
+.demo-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.demo-hint {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-3);
+}
+
+.demo-tag {
+    flex-shrink: 0;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.demo-theme {
+    flex-shrink: 0;
+    display: inline-flex;
+    padding: 2px;
+    border-radius: var(--radius-md);
+    background: var(--raised);
+}
+
+.demo-theme button {
+    height: 28px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-2);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+
+.demo-theme button[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
 }
 
 .pm-header {
@@ -1061,7 +1151,8 @@ html[lang="en"] .hero-title {
 
 /* Narrow: the window shows only the side panel */
 @media (max-width: 640px) {
-    .win-body { grid-template-columns: minmax(0, 1fr); }
+    .win-body { grid-template-columns: minmax(0, 1fr); height: 520px; }
+    .demo-bar { flex-direction: column; align-items: flex-start; }
     .win-page { display: none; }
     .panel { border-left: none; }
 
