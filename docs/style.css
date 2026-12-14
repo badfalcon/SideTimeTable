@@ -1157,48 +1157,37 @@ html.demo-open .demo-launcher { display: none; }
 
 @keyframes demo-spin { to { transform: rotate(360deg); } }
 
-/* Opening from the hero: a copy of the drawn panel flies to the side, the
-   real panel's frame waits under it, then the copy fades into the real one */
+/* Opening from the hero: a copy of the drawn browser window grows to fill
+   the screen (this page is the tab, the panel beside it the real one), then
+   fades away over the real page and panel. Closing, it shrinks back. */
 .demo-ghost {
     position: fixed;
     z-index: 320;
     margin: 0;
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow-float);
+    display: flex;
+    flex-direction: column;
     pointer-events: none;
+}
+
+.demo-ghost .win-body {
+    flex: 1;
+    min-height: 0;
 }
 
 .demo-ghost .pm-timeline { flex: 1; }
 
-/* While the demo is open the drawn panel has left the window: its column
-   closes and the page in the window takes the width */
-.hero-visual .panel {
-    min-width: 0;
-    overflow: hidden;
-    transition: opacity 240ms var(--ease);
-}
-html.demo-open .hero-visual .panel,
-.panel.is-lifted { opacity: 0; transition: none; }
+.window.is-lifted { opacity: 0; }
 
-@media (min-width: 641px) {
-    .win-body { transition: grid-template-columns 560ms var(--ease); }
-    html.demo-open .win-body { grid-template-columns: minmax(0, 1fr) 0px; }
-}
+.demo-side.is-preparing { visibility: hidden; }
 
-@media (prefers-reduced-motion: reduce) {
-    .win-body { transition: none; }
-}
-
-.demo-side.is-morphing .demo-side-body > * { visibility: hidden; }
+/* While the demo is open the drawn window has become the screen: the hero
+   is the text alone */
+html.demo-open .hero-visual { display: none; }
+html.demo-open .hero-body { grid-template-columns: minmax(0, 1fr); }
+html.demo-used .hero-visual { animation: none; }
 
 /* Closing away from the hero: the panel slides out while the page widens */
 html.demo-closing .demo-launcher { display: none; }
-
-/* With the panel open the page is 360px narrower: stack the hero sooner */
-@media (max-width: 1400px) {
-    html.demo-open .hero-body { grid-template-columns: minmax(0, 1fr); gap: 48px; }
-    html.demo-open .hero-visual { max-width: 640px; }
-}
 
 /* Narrow screens: the panel covers the page instead of narrowing it */
 @media (max-width: 768px) {
