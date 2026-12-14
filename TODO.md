@@ -73,3 +73,5 @@
 - [ ] 日付ナビゲーションの残る極小レース: 古いフェッチの `_processEvents` 実行中に新しいフェッチが完了した場合の混在描画（`_fetchVersion` ガードでは防げない。発生条件が非常に狭いため保留）。
 - [ ] 前日開始の日跨ぎ予定を閲覧中の日の先頭へクランプする／翌日にも継続表示する表示仕様（複数日ローカル予定を実装する際に設計）。その時は `EventLayoutManager._getRenderInterval()` も合わせて更新すること。
 - [ ] 毎日繰り返しの DST 日数ずれ（潜在）: `event-storage.js` DAILY 分岐の `Math.floor((targetDateObj - eventStartDate) / 86400000)` がサマータイム境界で1日ずれる。現状 `interval` はUIで `1` 固定（`local-event-modal.js` / `local-event-form-builder.js`）のため `daysDiff % 1 === 0` で観測影響なし。`interval > 1` 機能を追加する場合は `Math.floor`→`Math.round`（WEEKLYと整合）に修正すること。
+- [ ] Chrome 以外での Google ログイン（`services/google-auth.js`）はブラウザを `navigator.userAgentData.brands` の "Google Chrome" で見分けている。Arc / Vivaldi など brands に "Google Chrome" を名乗るブラウザでは getAuthToken のままになり 400 が残る可能性がある（実機未確認）。報告があれば判定を足すか、設定ページに「ブラウザ内のログインを使う」切替を置く。
+- [ ] Chrome 以外のウェブ ログインは実ブラウザ（Brave / Edge）で未検証（クラウド環境から accounts.google.com に出られないため）。ウェブ用 OAuth クライアント ID を `GOOGLE_WEB_OAUTH_CLIENT_IDS` に入れたら、Brave と Edge でログイン→1時間後の自動更新→切断を確かめる。

@@ -112,7 +112,10 @@ export const VALID_LOCAL_KEYS = new Set([
     'eventDataMigratedToLocal_v2',
     'enableDeveloperFeatures',
     'enableReminderDebug',
-    STORAGE_KEYS.PENDING_EVENT_FOCUS
+    STORAGE_KEYS.PENDING_EVENT_FOCUS,
+    // Google sign-in outside Google Chrome (services/google-auth.js)
+    'googleWebAuthToken',
+    'googleWebAuthConnected'
 ]);
 
 // Valid local storage key patterns (for dynamic keys like localEvents_2025-03-21)
@@ -132,4 +135,15 @@ export const TEXT_COLOR_CSS_VARS = {
     googleEventDefaultColor: '--side-calendar-google-event-default-text-color',
     localEventColor: '--side-calendar-local-event-text-color',
     currentTimeLineColor: '--side-calendar-current-time-line-text-color'
+};
+
+// "Web application" OAuth client IDs, by extension ID, for signing in to
+// Google outside Google Chrome (services/google-auth.js). Their redirect URI
+// is https://<extension id>.chromiumapp.org/. With no entry for a build,
+// every browser uses chrome.identity.getAuthToken (the manifest's client).
+export const GOOGLE_WEB_OAUTH_CLIENT_IDS = {
+    // Chrome Web Store build (manifest.prod.json)
+    pnknjjpncnciijkpdfgfiikmhlmamaid: '',
+    // Development build (manifest.dev.json)
+    bedfejojgkcepnocfhogadlhbojefood: ''
 };

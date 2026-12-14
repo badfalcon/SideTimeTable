@@ -65,6 +65,7 @@ Standalone changelog page, in the options page's design:
 ### Services (`src/services/`)
 All service modules live here in a single flat directory (background and side-panel scope alike):
 - `google-calendar-client.js`: Google Calendar API client with multi-calendar support
+- `google-auth.js`: Access tokens — `chrome.identity.getAuthToken` in Google Chrome; in other Chromium browsers (judged from `navigator.userAgentData.brands`), where Google answers getAuthToken with "Error 400: invalid_request", a web sign-in (`launchWebAuthFlow`, implicit flow, silent `prompt=none` renewal) with the "Web application" client from `GOOGLE_WEB_OAUTH_CLIENT_IDS` in `constants.js` (by extension ID; empty = off)
 - `reminder-sync-service.js`: Reminder synchronization service
 - `date-navigation-service.js`: Current date state and navigation logic
 - `event-loading-service.js`: Coordinates loading Google and local events (debounce, scroll positioning)

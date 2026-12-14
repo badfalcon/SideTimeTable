@@ -6,6 +6,7 @@
  */
 import { StorageHelper } from '../lib/storage/storage-helper.js';
 import { isWritableCalendar } from '../lib/google/google-event-utils.js';
+import { getAuthToken, removeCachedToken, signOutWebAuth } from './google-auth.js';
 
 const CALENDAR_API_BASE = 'https://www.googleapis.com/calendar/v3';
 
@@ -25,22 +26,18 @@ export class AuthenticationError extends Error {
 export class GoogleCalendarClient {
 
     /**
-     * Get an OAuth2 auth token from Chrome Identity API.
+     * Get an OAuth2 auth token (Chrome's sign-in in Google Chrome, a web
+     * sign-in elsewhere — see google-auth.js).
      * @param {boolean} interactive - Whether to show a login prompt
      * @returns {Promise<string>} The auth token
      * @private
      */
-    _getAuthToken(interactive = true) {
-        return new Promise((resolve, reject) => {
-            chrome.identity.getAuthToken({ interactive }, (token) => {
-                if (chrome.runtime.lastError || !token) {
-                    const original = chrome.runtime.lastError || new Error('Failed to get authentication token');
-                    reject(new AuthenticationError(original.message || String(original)));
-                } else {
-                    resolve(token);
-                }
-            });
-        });
+    async _getAuthToken(interactive = true) {
+        try {
+            return await getAuthToken(interactive);
+        } catch (error) {
+            throw new AuthenticationError(error.message || String(error));
+        }
     }
 
     /**
@@ -347,7 +344,7 @@ export class GoogleCalendarClient {
             });
             if (response.status === 401 || response.status === 403) {
                 // Token is cached but revoked/expired — clear it
-                chrome.identity.removeCachedAuthToken({ token }, () => {});
+                await removeCachedToken(token);
                 return false;
             }
             return response.ok;
@@ -363,7 +360,9 @@ export class GoogleCalendarClient {
      * the like); the next sign-in starts from scratch.
      * @returns {Promise<void>}
      */
-    resetAuth() {
+    async resetAuth() {
+        // The web sign-in used outside Google Chrome keeps its own token
+        await signOutWebAuth();
         return new Promise((resolve, reject) => {
             if (typeof chrome.identity?.clearAllCachedAuthTokens !== 'function') {
                 reject(new Error('chrome.identity.clearAllCachedAuthTokens is not available'));
