@@ -1170,8 +1170,24 @@ html.demo-open .demo-launcher { display: none; }
 
 .demo-ghost .pm-timeline { flex: 1; }
 
-.hero-visual .panel { transition: opacity 240ms var(--ease); }
+/* While the demo is open the drawn panel has left the window: its column
+   closes and the page in the window takes the width */
+.hero-visual .panel {
+    min-width: 0;
+    overflow: hidden;
+    transition: opacity 240ms var(--ease);
+}
+html.demo-open .hero-visual .panel,
 .panel.is-lifted { opacity: 0; transition: none; }
+
+@media (min-width: 641px) {
+    .win-body { transition: grid-template-columns 560ms var(--ease); }
+    html.demo-open .win-body { grid-template-columns: minmax(0, 1fr) 0px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .win-body { transition: none; }
+}
 
 .demo-side.is-morphing .demo-side-body > * { visibility: hidden; }
 

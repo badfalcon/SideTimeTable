@@ -401,6 +401,7 @@ const slideMargin = (open) => {
 // A copy of the drawn panel, flying between two places
 const makeGhost = (r, radius) => {
     const ghost = heroPanel.cloneNode(true);
+    ghost.classList.remove('is-lifted');
     ghost.classList.add('demo-ghost');
     ghost.setAttribute('aria-hidden', 'true');
     Object.assign(ghost.style, frameOf(r, radius));
@@ -427,14 +428,12 @@ const setDemoOpen = async (open) => {
             if (from && inView(from)) {
                 // The drawn panel lifts out of the window and grows into the side
                 const ghost = makeGhost(from, '0 0 16px 0');
-                heroPanel.classList.add('is-lifted');
                 demoSide.classList.add('is-morphing');
                 await ghost.animate(
                     [frameOf(from, '0 0 16px 0'), frameOf(rectOf(demoBody), '0')],
                     { duration: MORPH_MS, easing: MORPH_EASE, fill: 'forwards' }
                 ).finished;
                 demoSide.classList.remove('is-morphing');
-                heroPanel.classList.remove('is-lifted');
                 // ...and turns into the real one once it shows events
                 await whenReady();
                 await ghost.animate({ opacity: [1, 0] }, { duration: 240, fill: 'forwards' }).finished;
@@ -447,17 +446,29 @@ const setDemoOpen = async (open) => {
             }
         }
     } else {
+        // Where the drawn panel will be once the page has its width back and
+        // the window its panel column: measured with the column open, then
+        // the column set back to closed so it opens as the panel flies in
+        const winBody = heroPanel && heroPanel.parentElement;
+        heroPanel && heroPanel.classList.add('is-lifted');
+        if (winBody) winBody.style.transition = 'none';
         document.documentElement.classList.remove('demo-open');
         demoOpeners.forEach((b) => b.setAttribute('aria-expanded', 'false'));
-        // Where the drawn panel will be once the page has its width back
         const to = heroPanel ? rectOf(heroPanel) : null;
+        if (winBody) {
+            if (window.innerWidth > 640) {
+                winBody.style.gridTemplateColumns = 'minmax(0, 1fr) 0px';
+                void winBody.offsetWidth;
+            }
+            winBody.style.transition = '';
+            winBody.style.gridTemplateColumns = '';
+        }
 
         if (animate) {
             slideMargin(false);
             if (to && inView(to)) {
                 // The panel shrinks back into the window
                 const ghost = makeGhost(rectOf(demoBody), '0');
-                heroPanel.classList.add('is-lifted');
                 demoSide.hidden = true;
                 await ghost.animate(
                     [frameOf(rectOf(ghost), '0'), frameOf(to, '0 0 16px 0')],
@@ -477,6 +488,7 @@ const setDemoOpen = async (open) => {
         } else {
             demoSide.hidden = true;
         }
+        heroPanel && heroPanel.classList.remove('is-lifted');
         if (demoReturnFocus) demoReturnFocus.focus({ preventScroll: true });
     }
     demoBusy = false;
