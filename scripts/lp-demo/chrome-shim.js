@@ -11,7 +11,8 @@
  *   the demo build shows the demo data instead of calling Google
  * - alarms, notifications, the toolbar badge: do nothing
  *
- * The page takes ?lang=ja|en and ?theme=dark, and listens for
+ * The page takes ?lang=ja|en, ?theme=dark and ?scenario=dev_team|sales_team|manager
+ * (whose day the demo data shows), and listens for
  * {type: 'sidetimetable-demo', theme: 'light'|'dark'} from the landing page.
  * It tells the parent {type: 'sidetimetable-demo', ready: true} once the
  * timeline shows events.
@@ -23,6 +24,8 @@
     const params = new URLSearchParams(location.search);
     const lang = params.get('lang') === 'en' ? 'en' : 'ja';
     const dark = params.get('theme') === 'dark';
+    const SCENARIOS = ['dev_team', 'sales_team', 'manager'];
+    const scenario = SCENARIOS.indexOf(params.get('scenario')) !== -1 ? params.get('scenario') : 'dev_team';
 
     function tellParent(data) {
         if (window.parent === window) return;
@@ -172,6 +175,7 @@
     try {
         localStorage.setItem('sideTimeTableDemo', 'true');
         localStorage.setItem('sideTimeTableDemoLang', lang);
+        localStorage.setItem('sideTimeTableDemoScenario', scenario);
     } catch (_e) { /* storage blocked: ?demo=true in the URL still turns demo mode on */ }
 
     // The landing page's feature list points at parts of the panel: show the

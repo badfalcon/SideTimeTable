@@ -367,6 +367,13 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
     </div>
+    <!-- Whose day the demo shows: the demo data's three scenarios -->
+    <div class="demo-scenarios" role="group" aria-label="デモの1日" data-i18n-aria-label="demo.scenarioLabel">
+        <span class="demo-scenarios-label" data-i18n="demo.scenarioLabel">デモの1日</span>
+        <button type="button" data-demo-scenario="dev_team" aria-pressed="true" data-i18n="demo.scenarioDev">開発チーム</button>
+        <button type="button" data-demo-scenario="sales_team" aria-pressed="false" data-i18n="demo.scenarioSales">営業</button>
+        <button type="button" data-demo-scenario="manager" aria-pressed="false" data-i18n="demo.scenarioManager">マネージャー</button>
+    </div>
     <div class="demo-side-body">
         <div class="demo-side-loading" aria-hidden="true"></div>
         <p class="demo-toast" role="status" hidden>
@@ -583,6 +590,19 @@ window.addEventListener('message', (e) => {
     }
 });
 demoToast.querySelector('a').addEventListener('click', () => { demoToast.hidden = true; });
+// Another scenario: the panel starts again on that day (in the same theme)
+const demoScenarioButtons = [...demoSide.querySelectorAll('[data-demo-scenario]')];
+demoScenarioButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+        if (button.getAttribute('aria-pressed') === 'true') return;
+        demoScenarioButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        const url = new URL(demoFrame.dataset.src, location.href);
+        url.searchParams.set('scenario', button.dataset.demoScenario);
+        if (demoSide.classList.contains('is-dark')) url.searchParams.set('theme', 'dark');
+        demoSide.classList.remove('is-ready');
+        demoFrame.contentWindow.location.replace(url.href);
+    });
+});
 const demoThemeButtons = [...demoSide.querySelectorAll('[data-demo-theme]')];
 demoThemeButtons.forEach((button) => {
     button.addEventListener('click', () => {

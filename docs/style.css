@@ -1136,6 +1136,42 @@ html.demo-open .demo-launcher { display: none; }
 .demo-side-close { width: 32px; height: 32px; }
 .demo-side-close:hover { background: rgba(31, 27, 22, 0.06); color: var(--text); }
 
+/* Whose day the demo shows */
+.demo-scenarios {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+}
+
+.demo-scenarios-label {
+    margin-right: auto;
+    color: var(--text-3);
+}
+
+.demo-scenarios button {
+    height: 26px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-2);
+    font: inherit;
+    cursor: pointer;
+}
+
+.demo-scenarios button:hover { background: var(--raised); }
+
+.demo-scenarios button[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+}
+
 .demo-side-body {
     position: relative;
     flex: 1;

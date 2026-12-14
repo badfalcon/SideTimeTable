@@ -75,6 +75,10 @@ const EN = {
     'demo.try': 'Try it in the panel',
     'demo.noSettings': 'The demo has no settings page. See the settings in the screenshots.',
     'demo.seeShots': 'Screenshots',
+    'demo.scenarioLabel': 'Whose day',
+    'demo.scenarioDev': 'Dev team',
+    'demo.scenarioSales': 'Sales',
+    'demo.scenarioManager': 'Manager',
 
     'features.title': 'What the side panel does',
     'features.sub': 'Check, add and note down today’s plans without leaving the tab you are in',
