@@ -143,7 +143,7 @@ export const TEXT_COLOR_CSS_VARS = {
 // every browser uses chrome.identity.getAuthToken (the manifest's client).
 export const GOOGLE_WEB_OAUTH_CLIENT_IDS = {
     // Chrome Web Store build (manifest.prod.json)
-    pnknjjpncnciijkpdfgfiikmhlmamaid: '',
+    pnknjjpncnciijkpdfgfiikmhlmamaid: '62076165035-ng05q9ovco1hs398hgqtpgd3pf038avn.apps.googleusercontent.com',
     // Development build (manifest.dev.json)
     bedfejojgkcepnocfhogadlhbojefood: ''
 };
