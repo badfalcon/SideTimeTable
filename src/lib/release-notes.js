@@ -6,6 +6,18 @@
  */
 export const RELEASE_NOTES = [
     {
+        version: '2.2.1',
+        date: '2026-12-15',
+        highlights: {
+            en: [
+                'Signing in to Google now works in Brave, Edge and other browsers besides Chrome'
+            ],
+            ja: [
+                'Brave や Edge など Chrome 以外のブラウザでも Google にログインできるように'
+            ]
+        }
+    },
+    {
         version: '2.2.0',
         date: '2026-12-14',
         highlights: {
