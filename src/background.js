@@ -10,6 +10,7 @@ import { AlarmManager } from './lib/alarm-manager.js';
 import { selectNotificationUrl } from './lib/google/conference-url-utils.js';
 import { savePendingEventFocus } from './lib/event-focus.js';
 import { GoogleCalendarClient, AuthenticationError, SEND_UPDATES_VALUES } from './services/google-calendar-client.js';
+import { getAuthToken, removeCachedToken, signOutWebAuth, usesWebAuthFlow } from './services/google-auth.js';
 import { ReminderSyncService } from './services/reminder-sync-service.js';
 import { NextEventBadgeService } from './services/next-event-badge-service.js';
 import { STORAGE_KEYS } from './lib/constants.js';
@@ -250,53 +251,48 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
         case "authenticateGoogle":
             // Execute the Google authentication
-            chrome.identity.getAuthToken({interactive: true}, (token) => {
-                if (chrome.runtime.lastError || !token) {
-                    const error = chrome.runtime.lastError || new Error("Authentication failed");
-                    logError('Google authentication', error);
-                    sendResponse({ success: false, error: error.message });
-                    return;
-                }
-
-                // After successful authentication, fetch calendar list to set up primary calendar
-                calendarClient.getCalendarList()
+            getAuthToken(true)
+                .then(() => calendarClient.getCalendarList()
                     .then(async () => {
                         // After authentication and calendar list fetch, sync reminders
                         await reminderSync.syncAll();
-                        sendResponse({ success: true });
                     })
                     .catch((error) => {
+                        // Still a success, as authentication worked
                         logError('Calendar list initialization', error);
-                        // Still return success as authentication worked
-                        sendResponse({ success: true });
-                    });
-            });
+                    })
+                    .then(() => sendResponse({ success: true })))
+                .catch((error) => {
+                    logError('Google authentication', error);
+                    sendResponse({ success: false, error: error.message });
+                });
             return true; // Indicates async response
 
         case "disconnectGoogle":
             // Disconnect the Google account integration
-            chrome.identity.getAuthToken({interactive: false}, (token) => {
-                if (chrome.runtime.lastError || !token) {
-                    // If no token, already disconnected
-                    sendResponse({ success: true, alreadyDisconnected: true });
-                    return;
-                }
-
-                // Remove the cached token
-                chrome.identity.removeCachedAuthToken({ token: token }, () => {
-                    if (chrome.runtime.lastError) {
-                        logError('Token removal', chrome.runtime.lastError);
-                        sendResponse({ success: false, error: chrome.runtime.lastError.message });
+            if (usesWebAuthFlow()) {
+                // Outside Google Chrome: the grant is revoked here, nothing to do by hand
+                signOutWebAuth().then(() => sendResponse({ success: true }));
+                return true; // Indicates async response
+            }
+            getAuthToken(false)
+                .catch(() => null)
+                .then((token) => {
+                    if (!token) {
+                        // If no token, already disconnected
+                        sendResponse({ success: true, alreadyDisconnected: true });
                         return;
                     }
 
-                    sendResponse({
-                        success: true,
-                        requiresManualRevoke: true,
-                        revokeUrl: 'https://myaccount.google.com/permissions'
+                    // Remove the cached token
+                    removeCachedToken(token).then(() => {
+                        sendResponse({
+                            success: true,
+                            requiresManualRevoke: true,
+                            revokeUrl: 'https://myaccount.google.com/permissions'
+                        });
                     });
                 });
-            });
             return true; // Indicates async response
 
         case "resetGoogleAuth":
