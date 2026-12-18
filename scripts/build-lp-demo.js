@@ -18,6 +18,9 @@
  *   npm run build:lp-demo
  *
  * The extension's own build (dist/, manifest.json) is not touched.
+ *
+ * The UI tests (tests/e2e/) open the same page, built fresh into a folder of
+ * their own: require this file and call buildLpDemo({ outDir }).
  */
 
 'use strict';
@@ -31,11 +34,11 @@ const ROOT = path.join(__dirname, '..');
 const OUT_DIR = path.join(ROOT, 'docs', 'demo');
 const SRC = (p) => path.join(ROOT, 'src', p);
 
-/** Build only the side panel, with demo data, minified, into a temp folder. */
-function buildBundle(tmpDir) {
+/** Build only the side panel, with demo data, into a temp folder (minified in production mode). */
+function buildBundle(tmpDir, mode) {
     const makeConfig = require(path.join(ROOT, 'webpack.config.js'));
-    const config = makeConfig({ demo: true }, { mode: 'production' });
-    config.mode = 'production';
+    const config = makeConfig({ demo: true }, { mode });
+    config.mode = mode;
     // The bridge first: it hands the chrome.* stand-ins the demo calendars
     config.entry = { side_panel: ['./scripts/lp-demo/demo-bridge.js', './src/side_panel/side_panel.js'] };
     config.context = ROOT;
@@ -82,36 +85,46 @@ function copy(from, to) {
     fs.cpSync(from, to, { recursive: true });
 }
 
-(async () => {
+/**
+ * Write the demo page to outDir (docs/demo/ by default), replacing what is there.
+ * @param {{outDir?: string, mode?: 'production'|'development', quiet?: boolean}} [options]
+ */
+async function buildLpDemo({ outDir = OUT_DIR, mode = 'production', quiet = false } = {}) {
     const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.prod.json'), 'utf8'));
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lp-demo-'));
     try {
-        await buildBundle(tmpDir);
+        await buildBundle(tmpDir, mode);
 
-        fs.rmSync(OUT_DIR, { recursive: true, force: true });
-        fs.mkdirSync(OUT_DIR, { recursive: true });
+        fs.rmSync(outDir, { recursive: true, force: true });
+        fs.mkdirSync(outDir, { recursive: true });
 
         for (const file of fs.readdirSync(tmpDir)) {
-            if (file.endsWith('.js')) copy(path.join(tmpDir, file), path.join(OUT_DIR, file));
+            if (file.endsWith('.js')) copy(path.join(tmpDir, file), path.join(outDir, file));
         }
-        fs.writeFileSync(path.join(OUT_DIR, 'index.html'), buildHtml(version));
-        fs.writeFileSync(path.join(OUT_DIR, 'chrome-shim.js'),
+        fs.writeFileSync(path.join(outDir, 'index.html'), buildHtml(version));
+        fs.writeFileSync(path.join(outDir, 'chrome-shim.js'),
             fs.readFileSync(path.join(__dirname, 'lp-demo', 'chrome-shim.js'), 'utf8')
                 .replace("'__VERSION__'", JSON.stringify(version).replace(/"/g, "'")));
-        copy(SRC('side_panel/side_panel.css'), path.join(OUT_DIR, 'side_panel.css'));
-        copy(SRC('options/google_button.css'), path.join(OUT_DIR, 'google_button.css'));
-        copy(SRC('lib/i18n/localize.js'), path.join(OUT_DIR, 'localize.js'));
-        copy(SRC('lib/i18n/locale-utils.js'), path.join(OUT_DIR, 'locale-utils.js'));
-        copy(SRC('vendor/fontawesome'), path.join(OUT_DIR, 'vendor', 'fontawesome'));
+        copy(SRC('side_panel/side_panel.css'), path.join(outDir, 'side_panel.css'));
+        copy(SRC('options/google_button.css'), path.join(outDir, 'google_button.css'));
+        copy(SRC('lib/i18n/localize.js'), path.join(outDir, 'localize.js'));
+        copy(SRC('lib/i18n/locale-utils.js'), path.join(outDir, 'locale-utils.js'));
+        copy(SRC('vendor/fontawesome'), path.join(outDir, 'vendor', 'fontawesome'));
         for (const lang of ['en', 'ja']) {
             copy(path.join(ROOT, '_locales', lang, 'messages.json'),
-                path.join(OUT_DIR, 'locales', lang, 'messages.json'));
+                path.join(outDir, 'locales', lang, 'messages.json'));
         }
-        console.log(`Built ${path.relative(process.cwd(), OUT_DIR)}/ (version ${version})`);
+        if (!quiet) console.log(`Built ${path.relative(process.cwd(), outDir)}/ (version ${version})`);
     } finally {
         fs.rmSync(tmpDir, { recursive: true, force: true });
     }
-})().catch((err) => {
-    console.error(err);
-    process.exit(1);
-});
+}
+
+module.exports = { buildLpDemo };
+
+if (require.main === module) {
+    buildLpDemo().catch((err) => {
+        console.error(err);
+        process.exit(1);
+    });
+}
