@@ -90,10 +90,10 @@ export class ReminderSyncService {
                 await chrome.storage.local.remove(storageKey);
             }
 
+            // Run even with no events: it also clears the reminders of events
+            // that are gone, such as the last one of the day being deleted
             const events = await this._calendarClient.getPrimaryCalendarEvents(today);
-            if (events && events.length > 0) {
-                await AlarmManager.setGoogleEventReminders(events, dateStr);
-            }
+            await AlarmManager.setGoogleEventReminders(events || [], dateStr);
 
             // Record sync timestamp
             await StorageHelper.setLocal({ lastReminderSyncTime: Date.now() });

@@ -79,8 +79,11 @@ export class AlarmManager {
     static async clearDateReminders(dateStr) {
         try {
             const alarms = await chrome.alarms.getAll();
+            // startsWith, not includes: Google reminders are named
+            // google_event_reminder_<date>_…, which contains this prefix too,
+            // and must survive a resync of the local ones
             const dateAlarms = alarms.filter(alarm =>
-                alarm.name.includes(`${this.ALARM_PREFIX}${dateStr}_`)
+                alarm.name.startsWith(`${this.ALARM_PREFIX}${dateStr}_`)
             );
 
             for (const alarm of dateAlarms) {

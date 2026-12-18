@@ -198,3 +198,26 @@ test.describe('deleting a recurring local event', () => {
         await expect(block(page, 'Standup')).toHaveCount(0);
     });
 });
+
+test.describe('editing a recurring local event', () => {
+    test('from a later day keeps the days before it', async ({ openGooglePanel }) => {
+        const page = await openGooglePanel();
+        await createLocal(page, { title: 'Standup', start: '6:00 PM', end: '6:30 PM', recurrence: 'weekly' });
+
+        // Edit the series from next week's occurrence
+        for (let i = 0; i < 7; i++) await page.keyboard.press('ArrowRight');
+        await expect(page.locator('#currentDateLabel')).toHaveText('Wed, Oct 21');
+        await openDetails(page, 'Standup');
+        await page.locator('#localEventViewEditButton').click();
+        await page.locator('#eventTitle').fill('Daily standup');
+        await page.locator('#saveEventButton').click();
+        await expect(dialog(page).getByRole('heading', { name: 'Daily standup' })).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(dialog(page)).toBeHidden();
+
+        // The first day, before the one it was edited from, still has it
+        for (let i = 0; i < 7; i++) await page.keyboard.press('ArrowLeft');
+        await expect(page.locator('#currentDateLabel')).toHaveText('Wed, Oct 14');
+        await expect(block(page, 'Daily standup')).toBeVisible();
+    });
+});

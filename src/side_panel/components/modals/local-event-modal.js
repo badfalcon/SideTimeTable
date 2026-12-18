@@ -595,6 +595,14 @@ export class LocalEventModal extends ModalComponent {
         if (picked) {
             return toYmd(picked);
         }
+        // Editing a series keeps its first day: the day being viewed may be any
+        // later occurrence, and starting the series there would drop the
+        // occurrences before it (and move a monthly one from the 31st to a
+        // shorter month's last day)
+        const seriesStart = this.mode === 'edit' ? this.currentEvent?.recurrence?.startDate : null;
+        if (seriesStart) {
+            return seriesStart;
+        }
         // Use injected date getter
         if (this._getCurrentDate) {
             const date = this._getCurrentDate();
