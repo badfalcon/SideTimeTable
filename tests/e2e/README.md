@@ -32,5 +32,7 @@ npm run test:e2e -- --headed      # ブラウザを表示して実行
 - 時刻欄・日付欄の `value` は "HH:MM" / "YYYY-MM-DD" だが、Playwright の `toHaveValue()` は見えている文字（"9:30 PM"）を読む。`value` は `fieldValue()`、見えている文字は `shownText()` で確かめる。
 - 予定ダイアログと Google 予定の編集フォームは、開いて 100ms 後にタイトル欄へフォーカスを移す。欄を操作する前に `await expect(page.locator('#eventTitle')).toBeFocused()` で待つ（待たないとポップアップがすぐ閉じる）。
 - `aria-disabled` の要素は Playwright が自分からはクリックしない。押せないことを確かめるときは `click({ force: true })`。
+- ローカル予定を保存して確かめるテストは `/google/` のページで書く（デモのページは保存した予定ではなくデモの予定を出す）。
+- はみ出し検査は `layout.spec.js` の `findLayoutProblems()`。新しいダイアログの状態を足すときはここに1本足す。
 - パネルは開くときに予定を描き直すことがある。`openPanel()` / `openGooglePanel()` は描き直しが 0.5 秒止まるまで待ってから返すので、その後すぐクリックしてよい。
 - 拡張機能そのもの（service worker・通知・OAuth）はこの仕組みでは動かない。それは Jest か、`scripts/screenshots/` のように拡張を読み込む方法で。
