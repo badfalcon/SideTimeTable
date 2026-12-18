@@ -13,6 +13,10 @@ npm run test:e2e -- -g "Escape"   # 名前で絞り込み
 npm run test:e2e -- --headed      # ブラウザを表示して実行
 ```
 
+## CI
+
+GitHub Actions の `CI` ワークフローの `e2e` ジョブが、プルリクエストと main への push のたびに全件を実行する（CI では失敗したテストを1回だけやり直し、そのときのトレースを残す）。失敗したときは、ジョブの成果物 `playwright-report`（HTML レポートとトレース）を開く。タグのリリースは `test` と `e2e` の両方が通ってから。
+
 ## 仕組み
 
 | ファイル | 役割 |
