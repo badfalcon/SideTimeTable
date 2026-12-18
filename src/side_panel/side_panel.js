@@ -479,8 +479,9 @@ class SidePanelUIController {
             await this.themeService.applyTheme(settings);
             await this.themeService.applyScrollbarSetting(settings);
 
-            // Set the current date
-            this.headerComponent.setCurrentDate(this.dateNavService.getDate());
+            // Show the current date. Quietly: _loadInitialData() loads its
+            // events, and a date change would fetch them again 300ms later
+            this.headerComponent.setCurrentDate(this.dateNavService.getDate(), { notify: false });
 
         } catch (error) {
             console.warn('Failed to apply initial configuration:', error);
@@ -611,7 +612,8 @@ class SidePanelUIController {
         this.dateNavService.setDate(date);
         const currentDate = this.dateNavService.getDate();
 
-        this.headerComponent.setCurrentDate(currentDate);
+        // Quietly: this loads the events below, without the debounce
+        this.headerComponent.setCurrentDate(currentDate, { notify: false });
 
         // Immediately remove the old date events
         this.allDayEventsComponent.clear();
@@ -1194,7 +1196,8 @@ class SidePanelUIController {
         this.updateInterval = setInterval(() => {
             if (this.dateNavService.advanceToTodayIfNeeded()) {
                 const currentDate = this.dateNavService.getDate();
-                this.headerComponent.setCurrentDate(currentDate);
+                // Quietly: the events are loaded just below
+                this.headerComponent.setCurrentDate(currentDate, { notify: false });
                 this.timelineComponent.setCurrentDate(currentDate);
                 this.timelineComponent.setCurrentTimeLineVisible(true);
                 this._loadEventsForCurrentDate();

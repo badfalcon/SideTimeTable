@@ -24,7 +24,6 @@
 - [ ] `isAllDayLikeEvent()` の DST 分岐のテスト: 「翌日以降の現地 0:00 で終わる」判定は DST 移行日（23時間の日）でしか `>= 24h` 判定と挙動が分かれないが、Jest のワーカーはテストファイル実行前にタイムゾーンを UTC で確定させるため、ファイル内で `process.env.TZ` を設定しても効かない。スイート全体の TZ を変えると既存の時刻テストに影響するため保留。
 - [ ] `_fetchEventsForCalendarIds()` の `isWritableCalendar` 刻印のテスト（fetch モックが複雑なため未整備 — `getCalendarEvents` 系テスト整備と合わせて対応）。
 
-- [ ] Google 連携ありでパネルを開くと `getEvents` が2回（約200ms 間隔）送られ、予定が一度消えて描き直される（UI テスト用ページ `tests/e2e/` の /google/ で観察。どちらも `_loadInitialData()` → `_loadEventsForCurrentDate()` 経由に見えるが、2回目の呼び出し元は未特定。実拡張で起きるかも未確認）。起きていれば API 呼び出しが毎回倍になる。
 - [ ] Meet の URL を `MEET_PATTERN`（`conference-url-utils.js`、`[a-z-]+`）で切り出すため、英字とハイフン以外を含むパス（デモデータの `demo-meeting-1` など）は途中で切れる（`demo-meeting-`）。実際の Meet コードは英字のみなので実害は小さいが、`/lookup/...` 形式などを考えるならパス全体を残す方がよい。
 
 ## 通常画面（2026-09 のデザイン刷新の残り）
