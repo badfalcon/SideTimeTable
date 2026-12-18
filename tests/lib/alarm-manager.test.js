@@ -534,6 +534,23 @@ describe('AlarmManager', () => {
             expect(chrome.alarms.clear).toHaveBeenCalledTimes(2);
         });
 
+        test('clearDateReminders leaves the Google reminders of that date', async () => {
+            // google_event_reminder_<date>_… contains event_reminder_<date>_
+            chrome.alarms.getAll.mockImplementation((cb) => {
+                const list = [
+                    { name: 'event_reminder_2025-03-15_a' },
+                    { name: 'google_event_reminder_2025-03-15_g1' },
+                ];
+                if (cb) { cb(list); return; }
+                return Promise.resolve(list);
+            });
+
+            await AlarmManager.clearDateReminders('2025-03-15');
+
+            expect(chrome.alarms.clear).toHaveBeenCalledWith('event_reminder_2025-03-15_a');
+            expect(chrome.alarms.clear).not.toHaveBeenCalledWith('google_event_reminder_2025-03-15_g1');
+        });
+
         test('setGoogleEventReminders skips all-day events', async () => {
             const spy = jest.spyOn(AlarmManager, 'setGoogleEventReminder').mockResolvedValue();
 

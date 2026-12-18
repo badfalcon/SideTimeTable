@@ -314,9 +314,10 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
         case "updateReminderSettings":
             // Handle reminder settings update. Force-recreate the periodic sync
-            // alarm so a changed sync interval takes effect immediately, then sync.
+            // alarm so a changed sync interval takes effect immediately, then
+            // sync both kinds: a changed lead time applies to local events too.
             reminderSync.setupPeriodicSync({ force: true })
-                .then(() => reminderSync.syncGoogleEventReminders())
+                .then(() => reminderSync.syncAll())
                 .then(() => {
                     sendResponse({ success: true });
                 })

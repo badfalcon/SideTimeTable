@@ -115,7 +115,9 @@ export const VALID_LOCAL_KEYS = new Set([
     STORAGE_KEYS.PENDING_EVENT_FOCUS,
     // Google sign-in outside Google Chrome (services/google-auth.js)
     'googleWebAuthToken',
-    'googleWebAuthConnected'
+    'googleWebAuthConnected',
+    // Google events of today for the toolbar badge (services/next-event-badge-service.js)
+    'nextEventBadgeGoogleCache'
 ]);
 
 // Valid local storage key patterns (for dynamic keys like localEvents_2025-03-21)
