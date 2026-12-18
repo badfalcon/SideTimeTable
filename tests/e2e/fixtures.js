@@ -6,6 +6,9 @@
  *       const page = await openPanel({ lang: 'en' });
  *   });
  *
+ * and `openGooglePanel()`, the panel signed in to a Google account
+ * (harness/google-shim.js, the calendars and events in google-data.js).
+ *
  * The page is the side panel on the demo data (harness/server.js), on a fixed
  * day (the clock stands at Wed, Oct 14, 2026, 10:00 in Tokyo) so dates never
  * drift. The timeline's "now" is the demo time of day instead (`demoTime`,
@@ -15,6 +18,7 @@
  * A JavaScript error on the page fails the test.
  */
 const base = require('@playwright/test');
+const { googleAccount } = require('./google-data');
 
 const FIXED_NOW = new Date('2026-10-14T10:00:00+09:00');
 
@@ -68,6 +72,34 @@ function shownText(field) {
     return field.evaluate((el) => Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').get.call(el));
 }
 
+/**
+ * Runs in the page before its scripts: notes when event blocks were last
+ * added or removed, so a test can wait for the timeline to settle (the panel
+ * may draw the day more than once as it loads).
+ */
+function watchTimelineInPage() {
+    window.__e2eLastRender = 0;
+    const isEvent = (n) => n.nodeType === 1 && n.classList.contains('event');
+    const observer = new MutationObserver((mutations) => {
+        if (mutations.some((m) => [...m.addedNodes, ...m.removedNodes].some(isEvent))) {
+            window.__e2eLastRender = performance.now();
+        }
+    });
+    document.addEventListener('DOMContentLoaded', () => {
+        observer.observe(document.body, { childList: true, subtree: true });
+    });
+}
+
+/**
+ * Wait until event blocks are on the timeline and have not been redrawn for
+ * half a second.
+ * @param {import('@playwright/test').Page} page
+ */
+async function waitForTimeline(page) {
+    await page.waitForFunction(() => document.querySelector('.event')
+        && performance.now() - window.__e2eLastRender > 500);
+}
+
 const test = base.test.extend({
     timezoneId: 'Asia/Tokyo',
 
@@ -85,15 +117,54 @@ const test = base.test.extend({
             const params = new URLSearchParams({ lang });
             if (theme === 'dark') params.set('theme', 'dark');
             if (scenario) params.set('scenario', scenario);
+            await page.addInitScript(watchTimelineInPage);
             await page.goto('/?' + params.toString());
-            // The timeline is drawn once the demo events are in
-            await page.locator('.google-event').first().waitFor();
+            await waitForTimeline(page);
             return page;
         };
 
         await use(openPanel);
         base.expect(errors, 'JavaScript errors on the page').toEqual([]);
+    },
+
+    openGooglePanel: async ({ page }, use) => {
+        const errors = [];
+        page.on('pageerror', (err) => errors.push(err));
+
+        /**
+         * The panel signed in to a Google account (harness/google-shim.js),
+         * without the demo data. The timeline's "now" is the clock.
+         * @param {{lang?: 'ja'|'en', account?: {calendars: Object[], events: Object[]}, selectedCalendars?: string[], fail?: Object<string, string>, now?: Date}} [options]
+         * @returns {Promise<import('@playwright/test').Page>}
+         */
+        const openGooglePanel = async ({ lang = 'en', account = googleAccount(), selectedCalendars, fail, now = FIXED_NOW } = {}) => {
+            await page.clock.install({ time: now });
+            await page.addInitScript((setup) => { window.__e2eGoogle = setup; },
+                { ...account, selectedCalendars, fail });
+            await page.addInitScript(watchTimelineInPage);
+            await page.goto('/google/?' + new URLSearchParams({ lang }).toString());
+            if (account.events.some((e) => e.start.dateTime)) {
+                await waitForTimeline(page);
+            } else {
+                await page.locator('#currentDateLabel').waitFor();
+            }
+            return page;
+        };
+
+        await use(openGooglePanel);
+        base.expect(errors, 'JavaScript errors on the page').toEqual([]);
     }
 });
 
-module.exports = { test, expect: base.expect, FIXED_NOW, setDemoTime, countChanges, fieldValue, shownText };
+/**
+ * The messages the panel has sent to the (stand-in) service worker.
+ * @param {import('@playwright/test').Page} page
+ * @param {string} [action] - Only these
+ * @returns {Promise<Object[]>}
+ */
+async function googleRequests(page, action) {
+    const all = await page.evaluate(() => window.__e2eGoogleRequests || []);
+    return action ? all.filter((r) => r.action === action) : all;
+}
+
+module.exports = { test, expect: base.expect, FIXED_NOW, googleRequests, setDemoTime, countChanges, fieldValue, shownText };

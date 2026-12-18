@@ -20,7 +20,8 @@
  * The extension's own build (dist/, manifest.json) is not touched.
  *
  * The UI tests (tests/e2e/) open the same page, built fresh into a folder of
- * their own: require this file and call buildLpDemo({ outDir }).
+ * their own: require this file and call buildLpDemo({ outDir }). They also
+ * build it without the demo data (demo: false), to stand in for Google.
  */
 
 'use strict';
@@ -34,13 +35,20 @@ const ROOT = path.join(__dirname, '..');
 const OUT_DIR = path.join(ROOT, 'docs', 'demo');
 const SRC = (p) => path.join(ROOT, 'src', p);
 
-/** Build only the side panel, with demo data, into a temp folder (minified in production mode). */
-function buildBundle(tmpDir, mode) {
+/**
+ * Build only the side panel into a temp folder (minified in production mode):
+ * with the demo data, or without it (the store build's stub) for demo: false.
+ */
+function buildBundle(tmpDir, mode, demo) {
     const makeConfig = require(path.join(ROOT, 'webpack.config.js'));
-    const config = makeConfig({ demo: true }, { mode });
+    const config = makeConfig({ demo }, { mode });
     config.mode = mode;
     // The bridge first: it hands the chrome.* stand-ins the demo calendars
-    config.entry = { side_panel: ['./scripts/lp-demo/demo-bridge.js', './src/side_panel/side_panel.js'] };
+    config.entry = {
+        side_panel: demo
+            ? ['./scripts/lp-demo/demo-bridge.js', './src/side_panel/side_panel.js']
+            : ['./src/side_panel/side_panel.js']
+    };
     config.context = ROOT;
     config.output = { ...config.output, path: tmpDir, clean: true };
     // Leave manifest.json alone: this is not an extension build
@@ -87,13 +95,13 @@ function copy(from, to) {
 
 /**
  * Write the demo page to outDir (docs/demo/ by default), replacing what is there.
- * @param {{outDir?: string, mode?: 'production'|'development', quiet?: boolean}} [options]
+ * @param {{outDir?: string, mode?: 'production'|'development', demo?: boolean, quiet?: boolean}} [options]
  */
-async function buildLpDemo({ outDir = OUT_DIR, mode = 'production', quiet = false } = {}) {
+async function buildLpDemo({ outDir = OUT_DIR, mode = 'production', demo = true, quiet = false } = {}) {
     const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.prod.json'), 'utf8'));
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lp-demo-'));
     try {
-        await buildBundle(tmpDir, mode);
+        await buildBundle(tmpDir, mode, demo);
 
         fs.rmSync(outDir, { recursive: true, force: true });
         fs.mkdirSync(outDir, { recursive: true });
