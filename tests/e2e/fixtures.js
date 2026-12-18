@@ -7,7 +7,8 @@
  *   });
  *
  * and `openGooglePanel()`, the panel signed in to a Google account
- * (harness/google-shim.js, the calendars and events in google-data.js).
+ * (harness/google-shim.js, the calendars and events in google-data.js), and
+ * `openSettings()`, the settings page with the same account.
  *
  * The page is the side panel on the demo data (harness/server.js), on a fixed
  * day (the clock stands at Wed, Oct 14, 2026, 10:00 in Tokyo) so dates never
@@ -153,8 +154,43 @@ const test = base.test.extend({
 
         await use(openGooglePanel);
         base.expect(errors, 'JavaScript errors on the page').toEqual([]);
+    },
+
+    openSettings: async ({ page }, use) => {
+        const errors = [];
+        page.on('pageerror', (err) => errors.push(err));
+
+        /**
+         * The settings page (/options/), signed in to the same stand-in
+         * Google account as openGooglePanel().
+         * @param {{lang?: 'ja'|'en', theme?: 'light'|'dark', account?: {calendars: Object[], events: Object[]}, fail?: Object<string, string>}} [options]
+         * @returns {Promise<import('@playwright/test').Page>}
+         */
+        const openSettings = async ({ lang = 'en', theme = 'light', account = googleAccount(), fail } = {}) => {
+            await page.addInitScript((setup) => { window.__e2eGoogle = setup; }, { ...account, fail });
+            const params = new URLSearchParams({ lang });
+            if (theme === 'dark') params.set('theme', 'dark');
+            await page.goto('/options/?' + params.toString());
+            // The page shows itself once its settings are in
+            await base.expect(page.locator('body')).toHaveCSS('opacity', '1');
+            await base.expect(page.locator('#settings-version')).not.toBeEmpty();
+            return page;
+        };
+
+        await use(openSettings);
+        base.expect(errors, 'JavaScript errors on the page').toEqual([]);
     }
 });
+
+/**
+ * What the page's (stand-in) chrome.storage.sync holds.
+ * @param {import('@playwright/test').Page} page
+ * @param {string|string[]} keys
+ * @returns {Promise<Object>}
+ */
+function syncStorage(page, keys) {
+    return page.evaluate((k) => chrome.storage.sync.get(k), keys);
+}
 
 /**
  * The messages the panel has sent to the (stand-in) service worker.
@@ -167,4 +203,4 @@ async function googleRequests(page, action) {
     return action ? all.filter((r) => r.action === action) : all;
 }
 
-module.exports = { test, expect: base.expect, FIXED_NOW, googleRequests, setDemoTime, countChanges, fieldValue, shownText };
+module.exports = { test, expect: base.expect, FIXED_NOW, googleRequests, syncStorage, setDemoTime, countChanges, fieldValue, shownText };

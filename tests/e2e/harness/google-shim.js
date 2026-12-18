@@ -1,6 +1,7 @@
 /**
  * google-shim.js - Loaded right after scripts/lp-demo/chrome-shim.js on the
- * "Google connected" test page (/google/, built without the demo data). It
+ * "Google connected" test pages (/google/, the panel built without the demo
+ * data, and /options/, the settings page). It
  * answers the side panel's messages the way the service worker does with a
  * Google account, from the calendars and events the test gives:
  *
@@ -65,6 +66,9 @@
         if (fail[action]) return { success: false, error: fail[action] };
         switch (action) {
             case 'checkGoogleAuth': return { authenticated: true };
+            case 'disconnectGoogle':
+            case 'resetGoogleAuth':
+                return { success: true };
             case 'getCalendarList': return { calendars: clone(calendars), requestId: message.requestId };
             case 'getEvents': return { events: eventsFor(message.targetDate), requestId: message.requestId };
             case 'getEventsForCalendars':
@@ -98,6 +102,15 @@
             default: return { success: true };
         }
     }
+
+    // The settings page's shortcut card reads the keyboard shortcut
+    chrome.commands = {
+        getAll: function (cb) {
+            const commands = [{ name: '_execute_action', shortcut: setup.shortcut || 'Ctrl+Shift+S', description: '' }];
+            if (typeof cb === 'function') { setTimeout(function () { cb(commands); }, 0); return undefined; }
+            return Promise.resolve(commands);
+        }
+    };
 
     chrome.runtime.sendMessage = function (message, cb) {
         requests.push(clone(message));
