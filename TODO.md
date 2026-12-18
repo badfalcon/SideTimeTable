@@ -16,15 +16,15 @@
 - [ ] `background.js` の `createEvent`/`updateEvent`/`deleteEvent` ハンドラ自体の単体テスト（現状はクライアント層のテストでカバー。ハンドラ専用テストの前例がないため未整備）。
 - [ ] `SidePanelUIController._getWritableCalendars()` の単体テスト（`googleIntegrated=false` で空配列を返すガードの検証。`side_panel.js` はトップレベルでDOM初期化するため import 不可 — コントローラのテスト基盤整備が前提）。
 - [ ] `SidePanelUIController` が `LocalEventModal` の `onDelete(event, deleteType)` を `_handleDeleteLocalEvent` へ `deleteType` ごと転送することの単体テスト（「すべての予定を削除」が単一回の削除扱いになる不具合の回帰防止。`side_panel.js` はトップレベルでDOM初期化するため import 不可 — コントローラのテスト基盤整備が前提）。
-- [ ] `GoogleEventModal` の編集・削除UI（`_isEditableEvent` ゲート、フッターの出し分け `_setFooters`（操作 / 削除確認 / 出欠）、出欠の本文・フッター配置と送信結果の表示、`GoogleEventEditFormBuilder`）、`LocalEventModal` のインライン削除確認（表示・編集の両モード）、`DeleteRecurringDialog` のフォーカス・Escape・Tab 循環のDOMテスト（jsdom + コンポーネント基盤が必要）。実拡張での確認は Playwright の手元スクリプトで実施済み（2026-09、ja/en × ライト/ダーク × 384/320px）。
+- [ ] `LocalEventModal` のインライン削除確認（表示・編集の両モード）、`DeleteRecurringDialog` のフォーカス・Escape・Tab 循環、`GoogleEventModal` の残り（出欠の送信失敗の表示、本文に置いた出欠ボタン、`GoogleEventEditFormBuilder` の通知・所要時間）の UI テスト（Playwright、`tests/e2e/`）。Google 予定の詳細・編集・削除確認・出欠（フッター）は `tests/e2e/google-event-dialog.spec.js` でカバー済み。
 - [ ] 不在（OOO）イベントの**編集**: `eventType` は作成後に変更できないため、patch できるのは summary / start / end / `outOfOfficeProperties` のみ。既存の Google 編集フォームは時刻＋場所＋通知が前提なので、不在専用の編集フォームが要る。現状は削除のみ対応（`isDeletableGoogleEvent()`）。
 - [ ] 不在の辞退設定の3値化: 現状は `declineNone` / `declineAllConflictingInvitations` のオン・オフのみ。Google 本体と揃えるなら `declineOnlyNewConflictingInvitations` と辞退メッセージ（`outOfOfficeProperties.declineMessage`）の入力欄が必要。
 - [ ] 複数日にまたがる不在: 現状の「終日」は1日単位（`00:00` → 翌 `00:00`）。日付範囲の指定 UI と、`createAllDayEventElement()` の Day X/Y バッジ（`start.date`/`end.date` 前提）の対応が必要。
-- [ ] ゲスト欄（`GuestField`）の DOM テスト: 候補の矢印キー選択・Enter/区切り文字での確定・貼り付けの分割・Backspace での削除・Escape が候補だけを閉じること・不正アドレスでの保存拒否とその解除。純関数部分（`guest-utils.js`）は `tests/lib/guest-utils.test.js` でカバー済み、実拡張では Playwright の手元スクリプトで確認済み（2026-09、ja/en-320/ダーク）。デモ版では Google への作成が無効（`_getWritableCalendars()` が `isDemoMode()` で空を返す）なので、Playwright のテスト用ページに「Google 接続あり」の版（デモデータなしのビルド＋`getCalendarList` 等に答えるシム）を足してから書く。
 - [ ] 保存先トグル・種別行（`_buildSourceToggle` / `_buildEventTypeRow`）、OOO フィールド（`_buildOooFields`）、`_applyFieldVisibility`、所要時間ピッカー（`_applyDurationPreset` / `_syncDurationFromTimes`）の DOM テスト: `jest.config.js` が `testEnvironment: 'node'` のため jsdom 基盤の整備が前提（既存のモーダル系 DOM テストと同じ理由）。時刻計算の純関数部分（`timeStringToMinutes` / `minutesToTimeString`）は `tests/lib/time-utils.test.js` でカバー済み。
 - [ ] `isAllDayLikeEvent()` の DST 分岐のテスト: 「翌日以降の現地 0:00 で終わる」判定は DST 移行日（23時間の日）でしか `>= 24h` 判定と挙動が分かれないが、Jest のワーカーはテストファイル実行前にタイムゾーンを UTC で確定させるため、ファイル内で `process.env.TZ` を設定しても効かない。スイート全体の TZ を変えると既存の時刻テストに影響するため保留。
 - [ ] `_fetchEventsForCalendarIds()` の `isWritableCalendar` 刻印のテスト（fetch モックが複雑なため未整備 — `getCalendarEvents` 系テスト整備と合わせて対応）。
 
+- [ ] Google 連携ありでパネルを開くと `getEvents` が2回（約200ms 間隔）送られ、予定が一度消えて描き直される（UI テスト用ページ `tests/e2e/` の /google/ で観察。どちらも `_loadInitialData()` → `_loadEventsForCurrentDate()` 経由に見えるが、2回目の呼び出し元は未特定。実拡張で起きるかも未確認）。起きていれば API 呼び出しが毎回倍になる。
 - [ ] Meet の URL を `MEET_PATTERN`（`conference-url-utils.js`、`[a-z-]+`）で切り出すため、英字とハイフン以外を含むパス（デモデータの `demo-meeting-1` など）は途中で切れる（`demo-meeting-`）。実際の Meet コードは英字のみなので実害は小さいが、`/lookup/...` 形式などを考えるならパス全体を残す方がよい。
 
 ## 通常画面（2026-09 のデザイン刷新の残り）
