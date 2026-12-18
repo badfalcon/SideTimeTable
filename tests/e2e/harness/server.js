@@ -4,7 +4,8 @@
  * chrome.*, served on http://127.0.0.1:<port>/ (E2E_PORT, default 4173).
  *
  * A second page, /google/, is the panel without the demo data, signed in to
- * a Google account that harness/google-shim.js stands in for.
+ * a Google account that harness/google-shim.js stands in for, and a third,
+ * /options/, is the settings page with the same stand-ins.
  *
  * Playwright starts it (playwright.config.js, webServer). It builds the pages
  * fresh from src/ into .e2e-build/ first, unless E2E_SKIP_BUILD=1 (reuse the
@@ -21,6 +22,8 @@ const { buildLpDemo } = require('../../../scripts/build-lp-demo.js');
 const ROOT = path.join(__dirname, '..', '..', '..');
 const OUT_DIR = path.join(ROOT, '.e2e-build');
 const GOOGLE_DIR = path.join(OUT_DIR, 'google');
+const OPTIONS_DIR = path.join(OUT_DIR, 'options');
+const SRC = (p) => path.join(ROOT, 'src', p);
 const PORT = Number(process.env.E2E_PORT) || 4173;
 
 const TYPES = {
@@ -64,15 +67,70 @@ async function buildGooglePage() {
     fs.writeFileSync(htmlPath, withShim);
 }
 
+/** Build the settings page's bundle (no demo data) into a folder. */
+function buildOptionsBundle(outDir) {
+    const webpack = require('webpack');
+    const makeConfig = require(path.join(ROOT, 'webpack.config.js'));
+    const config = makeConfig({ demo: false }, { mode: 'development' });
+    config.mode = 'development';
+    config.devtool = false;
+    config.entry = { options: './src/options/options.js' };
+    config.context = ROOT;
+    config.output = { ...config.output, path: outDir, clean: false };
+    // Leave manifest.json alone: this is not an extension build
+    config.plugins = config.plugins.filter((p) => p.constructor.name !== 'CopyManifestPlugin');
+    return new Promise((resolve, reject) => {
+        webpack(config, (err, stats) => {
+            if (err) return reject(err);
+            if (stats.hasErrors()) return reject(new Error(stats.toString('errors-only')));
+            resolve();
+        });
+    });
+}
+
+/** The settings page, with chrome-shim.js and google-shim.js before its scripts. */
+async function buildOptionsPage() {
+    fs.rmSync(OPTIONS_DIR, { recursive: true, force: true });
+    fs.mkdirSync(OPTIONS_DIR, { recursive: true });
+    await buildOptionsBundle(OPTIONS_DIR);
+
+    let html = fs.readFileSync(SRC('options/options.html'), 'utf8');
+    const swaps = [
+        ['href="../vendor/fontawesome/fontawesome.css"', 'href="vendor/fontawesome/fontawesome.css"'],
+        ['<script src="../lib/i18n/localize.js"></script>',
+            '<script src="chrome-shim.js"></script>\n    <script src="google-shim.js"></script>\n    <script src="localize.js"></script>'],
+        ['src="../lib/i18n/locale-utils.js"', 'src="locale-utils.js"'],
+        ['src="../../dist/options.bundle.js"', 'src="options.bundle.js"']
+    ];
+    for (const [from, to] of swaps) {
+        if (!html.includes(from)) throw new Error(`options.html no longer has ${from}: update tests/e2e/harness/server.js`);
+        html = html.replace(from, to);
+    }
+    fs.writeFileSync(path.join(OPTIONS_DIR, 'index.html'), html);
+    // The stand-ins and the rest as the panel's test page has them
+    for (const file of ['chrome-shim.js', 'localize.js', 'locale-utils.js']) {
+        fs.copyFileSync(path.join(GOOGLE_DIR, file), path.join(OPTIONS_DIR, file));
+    }
+    fs.copyFileSync(path.join(__dirname, 'google-shim.js'), path.join(OPTIONS_DIR, 'google-shim.js'));
+    for (const css of ['settings-tokens.css', 'options.css', 'google_button.css']) {
+        fs.copyFileSync(SRC(`options/${css}`), path.join(OPTIONS_DIR, css));
+    }
+    fs.cpSync(path.join(GOOGLE_DIR, 'vendor'), path.join(OPTIONS_DIR, 'vendor'), { recursive: true });
+    fs.cpSync(path.join(GOOGLE_DIR, 'locales'), path.join(OPTIONS_DIR, 'locales'), { recursive: true });
+}
+
 (async () => {
-    const built = fs.existsSync(path.join(OUT_DIR, 'index.html')) && fs.existsSync(path.join(GOOGLE_DIR, 'index.html'));
+    const built = [OUT_DIR, GOOGLE_DIR, OPTIONS_DIR].every((dir) => fs.existsSync(path.join(dir, 'index.html')));
     if (process.env.E2E_SKIP_BUILD !== '1' || !built) {
         // The demo page first: it clears OUT_DIR, the Google page's parent
         await buildLpDemo({ outDir: OUT_DIR, mode: 'development', quiet: true });
         await buildGooglePage();
+        await buildOptionsPage();
     } else {
         // google-shim.js is a test file: always take the current one
-        fs.copyFileSync(path.join(__dirname, 'google-shim.js'), path.join(GOOGLE_DIR, 'google-shim.js'));
+        for (const dir of [GOOGLE_DIR, OPTIONS_DIR]) {
+            fs.copyFileSync(path.join(__dirname, 'google-shim.js'), path.join(dir, 'google-shim.js'));
+        }
     }
     serve();
 })().catch((err) => {

@@ -37,7 +37,6 @@
 
 > UI の DOM テストは jsdom ではなく Playwright Test（`tests/e2e/`、`npm run test:e2e`）で書く方針（2026-12）。下の「jsdom 基盤が前提」の項目はそちらで対応する。
 
-- [ ] 「Google 連携をリセット」（`GoogleIntegrationCard` のリセット行・`showNotice()`、`OptionsPageManager.handleGoogleAuthReset()`）の DOM テスト: 確認でキャンセルしたら何もしないこと、成功時に `googleIntegrated=false`・カレンダー管理カードを隠す・お知らせの表示、失敗時のエラー表示とボタンの再有効化。`resetAuth()` 本体は `tests/services/google-calendar-client.test.js` でカバー済み、操作は実拡張で確認済み（2026-11、ja/en・1000/360px）。jsdom 基盤が前提。
 - [ ] 初期設定・チュートリアルの document レベルの Escape ハンドラの DOM テスト（表示していないときの Escape で `_finish()` が走らないこと）。`_isActive()` 単体は `tests/side_panel/onboarding-overlays.test.js` でカバー済み。jsdom 基盤が前提。
 - [ ] レイアウト検査（`tests/e2e/layout.spec.js`、ja/en × 384/320px × ライト/ダークで、タイムライン・作成ダイアログ（ローカル／Google＋ゲスト）・Google 予定の詳細／編集／削除確認／出欠を検査済み）の残り: 疑似翻訳（文言 +40%）、不在（OOO）の作成フォーム、エラー表示、メインカレンダーなしの状態、繰り返し削除ダイアログ。
 - [ ] `background.js` の次の予定バッジの結線（`getEvents` 応答時のキャッシュ、storage.onChanged での再計算、`next_event_badge` アラーム）のテスト。`NextEventBadgeService` 単体は `tests/services/next-event-badge-service.test.js` でカバー済み、実拡張の SW でバッジ・ツールチップ・設定オフを確認済み（2026-12）。
@@ -48,7 +47,7 @@
 - [ ] `google-calendar-client.js` カバレッジ向上 — `getCalendarEvents`、`getPrimaryCalendarEvents` のテスト追加（fetch モックが複雑。`getCalendarList` はテスト済み）
 - [ ] `side_panel/current-time-line-manager.js` のテスト（DOM操作が多く jsdom 環境が必要）
 - [ ] `demo-data.js`（実体）のテスト（スタブ版はカバー済み、実体はDOM依存あり）
-- [ ] UIコンポーネント（options/、side_panel/components/）のテスト（DOM・コンポーネントライフサイクルのモックが必要）
+- [ ] 設定ページ（`src/options/`）の残りの UI テスト（Playwright、`tests/e2e/settings.spec.js`）: グループの並べ替え（ドラッグ・矢印キー）、割り当てポップオーバー、カレンダー検索、テーマ選択、時刻設定、全設定のリセット、開発者タブ。セクション切り替え・スイッチの保存・Google 連携のリセット（成功・失敗）・グループ作成と、全セクションのレイアウト（ja/en × 1000/360px × ライト/ダーク）はカバー済み。
 - [ ] `SidePanelUIController.focusPendingEvent()` / `focusEvent()` のテスト（通知クリックから日付移動→スクロール→ハイライトまでの結線部分。`side_panel.js` はトップレベルでDOM初期化するため import 不可 — コントローラのテスト基盤整備が前提。`EventFocusService` 単体と `event-focus.js` の受け渡しはテスト済み）
 - [ ] `OnboardingService.checkForUpdateNotification()` の残りのテスト: `whatsNewAutoShow=false` 時と新規インストール時に `lastSeenVersion` が保存されること、`lastSeenVersion` が無い既存ユーザーで `findPreviousReleaseVersion()` に戻ること。「何かを出したか」の戻り値は `tests/services/onboarding-service.test.js` でカバー済み
 
