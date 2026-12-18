@@ -16,7 +16,7 @@
 - [ ] `background.js` の `createEvent`/`updateEvent`/`deleteEvent` ハンドラ自体の単体テスト（現状はクライアント層のテストでカバー。ハンドラ専用テストの前例がないため未整備）。
 - [ ] `SidePanelUIController._getWritableCalendars()` の単体テスト（`googleIntegrated=false` で空配列を返すガードの検証。`side_panel.js` はトップレベルでDOM初期化するため import 不可 — コントローラのテスト基盤整備が前提）。
 - [ ] `SidePanelUIController` が `LocalEventModal` の `onDelete(event, deleteType)` を `_handleDeleteLocalEvent` へ `deleteType` ごと転送することの単体テスト（「すべての予定を削除」が単一回の削除扱いになる不具合の回帰防止。`side_panel.js` はトップレベルでDOM初期化するため import 不可 — コントローラのテスト基盤整備が前提）。
-- [ ] `LocalEventModal` のインライン削除確認（表示・編集の両モード）、`DeleteRecurringDialog` のフォーカス・Escape・Tab 循環、`GoogleEventModal` の残り（出欠の送信失敗の表示、本文に置いた出欠ボタン、`GoogleEventEditFormBuilder` の通知・所要時間）の UI テスト（Playwright、`tests/e2e/`）。Google 予定の詳細・編集・削除確認・出欠（フッター）は `tests/e2e/google-event-dialog.spec.js` でカバー済み。
+- [ ] `GoogleEventModal` の残り（出欠の送信失敗の表示、`GoogleEventEditFormBuilder` の通知・所要時間）の UI テスト（Playwright、`tests/e2e/`）。Google 予定の詳細・編集・削除確認・出欠は `google-event-dialog.spec.js`、ローカル予定の作成・編集・インライン削除確認（両モード）・Google へ移動と `DeleteRecurringDialog` は `local-event-dialog.spec.js` でカバー済み。
 - [ ] 不在（OOO）イベントの**編集**: `eventType` は作成後に変更できないため、patch できるのは summary / start / end / `outOfOfficeProperties` のみ。既存の Google 編集フォームは時刻＋場所＋通知が前提なので、不在専用の編集フォームが要る。現状は削除のみ対応（`isDeletableGoogleEvent()`）。
 - [ ] 不在の辞退設定の3値化: 現状は `declineNone` / `declineAllConflictingInvitations` のオン・オフのみ。Google 本体と揃えるなら `declineOnlyNewConflictingInvitations` と辞退メッセージ（`outOfOfficeProperties.declineMessage`）の入力欄が必要。
 - [ ] 複数日にまたがる不在: 現状の「終日」は1日単位（`00:00` → 翌 `00:00`）。日付範囲の指定 UI と、`createAllDayEventElement()` の Day X/Y バッジ（`start.date`/`end.date` 前提）の対応が必要。
@@ -39,7 +39,7 @@
 
 - [ ] 「Google 連携をリセット」（`GoogleIntegrationCard` のリセット行・`showNotice()`、`OptionsPageManager.handleGoogleAuthReset()`）の DOM テスト: 確認でキャンセルしたら何もしないこと、成功時に `googleIntegrated=false`・カレンダー管理カードを隠す・お知らせの表示、失敗時のエラー表示とボタンの再有効化。`resetAuth()` 本体は `tests/services/google-calendar-client.test.js` でカバー済み、操作は実拡張で確認済み（2026-11、ja/en・1000/360px）。jsdom 基盤が前提。
 - [ ] 初期設定・チュートリアルの document レベルの Escape ハンドラの DOM テスト（表示していないときの Escape で `_finish()` が走らないこと）。`_isActive()` 単体は `tests/side_panel/onboarding-overlays.test.js` でカバー済み。jsdom 基盤が前提。
-- [ ] 予定モーダルの多言語レイアウト監査の自動化: 実拡張を Playwright で開き、各ステート（ローカル / 毎週 / Google＋詳細 / 不在 / メインなし / エラー / 編集）ではみ出し・折り返し・select の切れを検出する検査を ja / en / 疑似翻訳（+40%）× パネル幅 384 / 320px で回した（2026-09 実施、手元スクリプト）。詳細・Google 編集・削除確認・出欠・繰り返し削除も同様にライト/ダーク込みで確認済み。`scripts/` に取り込んで `npm run` 化するか、jsdom では再現できないため Playwright 前提の別枠テストとして整備する。
+- [ ] レイアウト検査（`tests/e2e/layout.spec.js`、ja/en × 384/320px × ライト/ダークで、タイムライン・作成ダイアログ（ローカル／Google＋ゲスト）・Google 予定の詳細／編集／削除確認／出欠を検査済み）の残り: 疑似翻訳（文言 +40%）、不在（OOO）の作成フォーム、エラー表示、メインカレンダーなしの状態、繰り返し削除ダイアログ。
 - [ ] `background.js` の次の予定バッジの結線（`getEvents` 応答時のキャッシュ、storage.onChanged での再計算、`next_event_badge` アラーム）のテスト。`NextEventBadgeService` 単体は `tests/services/next-event-badge-service.test.js` でカバー済み、実拡張の SW でバッジ・ツールチップ・設定オフを確認済み（2026-12）。
 - [ ] `_showAuthExpiredBanner()` のDOMテスト（jsdom環境が必要）
 - [ ] `checkGoogleAuthStatus()` の設定ページ分岐テスト（コンポーネントモックが必要）
