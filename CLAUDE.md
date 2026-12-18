@@ -28,6 +28,7 @@ npm run build:lp-demo # Rebuild the landing page's hands-on side panel demo (doc
 npm test              # Run all tests (Jest)
 npm run lint          # Run ESLint
 npm run build         # Verify production build succeeds
+npm run test:e2e      # UI tests in a real Chromium (Playwright Test, tests/e2e/ — see tests/e2e/README.md); run after changing the side panel's UI
 ```
 
 > **IMPORTANT:** After modifying any source file in `src/`, always run `npm test` and `npm run lint` to catch regressions before committing. If tests fail, fix the issue before proceeding.
