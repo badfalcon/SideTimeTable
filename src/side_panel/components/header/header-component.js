@@ -325,14 +325,18 @@ export class HeaderComponent extends Component {
     /**
      * Set current date
      * @param {Date} date New date
+     * @param {{notify?: boolean}} [options] `notify: false` only shows the
+     *   date, without calling `onDateChange`: for a caller that has moved to
+     *   the date itself and loads its events (`onDateChange` would load them
+     *   a second time)
      */
-    setCurrentDate(date) {
+    setCurrentDate(date, { notify = true } = {}) {
         if (date instanceof Date && !isNaN(date.getTime())) {
             this.currentDate = new Date(date);
             this._updateDateDisplay();
 
             // Call callback
-            if (this.onDateChange) {
+            if (notify && this.onDateChange) {
                 this.onDateChange(this.currentDate);
             }
         }
