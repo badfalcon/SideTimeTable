@@ -20,10 +20,12 @@
 - [ ] 不在（OOO）イベントの**編集**: `eventType` は作成後に変更できないため、patch できるのは summary / start / end / `outOfOfficeProperties` のみ。既存の Google 編集フォームは時刻＋場所＋通知が前提なので、不在専用の編集フォームが要る。現状は削除のみ対応（`isDeletableGoogleEvent()`）。
 - [ ] 不在の辞退設定の3値化: 現状は `declineNone` / `declineAllConflictingInvitations` のオン・オフのみ。Google 本体と揃えるなら `declineOnlyNewConflictingInvitations` と辞退メッセージ（`outOfOfficeProperties.declineMessage`）の入力欄が必要。
 - [ ] 複数日にまたがる不在: 現状の「終日」は1日単位（`00:00` → 翌 `00:00`）。日付範囲の指定 UI と、`createAllDayEventElement()` の Day X/Y バッジ（`start.date`/`end.date` 前提）の対応が必要。
-- [ ] ゲスト欄（`GuestField`）の DOM テスト: 候補の矢印キー選択・Enter/区切り文字での確定・貼り付けの分割・Backspace での削除・Escape が候補だけを閉じること・不正アドレスでの保存拒否とその解除。純関数部分（`guest-utils.js`）は `tests/lib/guest-utils.test.js` でカバー済み、実拡張では Playwright の手元スクリプトで確認済み（2026-09、ja/en-320/ダーク）。jsdom 基盤が前提。
+- [ ] ゲスト欄（`GuestField`）の DOM テスト: 候補の矢印キー選択・Enter/区切り文字での確定・貼り付けの分割・Backspace での削除・Escape が候補だけを閉じること・不正アドレスでの保存拒否とその解除。純関数部分（`guest-utils.js`）は `tests/lib/guest-utils.test.js` でカバー済み、実拡張では Playwright の手元スクリプトで確認済み（2026-09、ja/en-320/ダーク）。デモ版では Google への作成が無効（`_getWritableCalendars()` が `isDemoMode()` で空を返す）なので、Playwright のテスト用ページに「Google 接続あり」の版（デモデータなしのビルド＋`getCalendarList` 等に答えるシム）を足してから書く。
 - [ ] 保存先トグル・種別行（`_buildSourceToggle` / `_buildEventTypeRow`）、OOO フィールド（`_buildOooFields`）、`_applyFieldVisibility`、所要時間ピッカー（`_applyDurationPreset` / `_syncDurationFromTimes`）の DOM テスト: `jest.config.js` が `testEnvironment: 'node'` のため jsdom 基盤の整備が前提（既存のモーダル系 DOM テストと同じ理由）。時刻計算の純関数部分（`timeStringToMinutes` / `minutesToTimeString`）は `tests/lib/time-utils.test.js` でカバー済み。
 - [ ] `isAllDayLikeEvent()` の DST 分岐のテスト: 「翌日以降の現地 0:00 で終わる」判定は DST 移行日（23時間の日）でしか `>= 24h` 判定と挙動が分かれないが、Jest のワーカーはテストファイル実行前にタイムゾーンを UTC で確定させるため、ファイル内で `process.env.TZ` を設定しても効かない。スイート全体の TZ を変えると既存の時刻テストに影響するため保留。
 - [ ] `_fetchEventsForCalendarIds()` の `isWritableCalendar` 刻印のテスト（fetch モックが複雑なため未整備 — `getCalendarEvents` 系テスト整備と合わせて対応）。
+
+- [ ] Meet の URL を `MEET_PATTERN`（`conference-url-utils.js`、`[a-z-]+`）で切り出すため、英字とハイフン以外を含むパス（デモデータの `demo-meeting-1` など）は途中で切れる（`demo-meeting-`）。実際の Meet コードは英字のみなので実害は小さいが、`/lookup/...` 形式などを考えるならパス全体を残す方がよい。
 
 ## 通常画面（2026-09 のデザイン刷新の残り）
 
@@ -36,11 +38,8 @@
 > UI の DOM テストは jsdom ではなく Playwright Test（`tests/e2e/`、`npm run test:e2e`）で書く方針（2026-12）。下の「jsdom 基盤が前提」の項目はそちらで対応する。
 
 - [ ] 「Google 連携をリセット」（`GoogleIntegrationCard` のリセット行・`showNotice()`、`OptionsPageManager.handleGoogleAuthReset()`）の DOM テスト: 確認でキャンセルしたら何もしないこと、成功時に `googleIntegrated=false`・カレンダー管理カードを隠す・お知らせの表示、失敗時のエラー表示とボタンの再有効化。`resetAuth()` 本体は `tests/services/google-calendar-client.test.js` でカバー済み、操作は実拡張で確認済み（2026-11、ja/en・1000/360px）。jsdom 基盤が前提。
-- [ ] 時刻欄（`createTimeField()`）の DOM テスト: 一覧の開閉（クリック・↓・Escape はダイアログを閉じない・Tab・スクロールで閉じる）、↑↓・PageUp/Down・Enter での選択、入力の確定（Enter / フォーカスが外れたとき）と不正な入力で元の時刻に戻ること、変更の通知が1回だけなこと。読み取り・書式は `tests/lib/time-field.test.js` でカバー済み、操作は実拡張で確認済み。jsdom 基盤が前提（popover と `:popover-open` も要る）。
-- [ ] 日付欄・カレンダー（`createDateField()` / `createDateCalendar()`）の DOM テスト: 開閉（クリック・↓・Escape はダイアログを閉じない・Tab・外側クリック・スクロール）、矢印・PageUp/Down（Shift で1年）・Enter での選択、`min` より前の日が選べないこと、入力の確定と不正な入力で元の日付に戻ること、変更の通知が1回だけなこと、ヘッダーでの Escape 後のフォーカス戻り。読み取り・書式・月の並びは `tests/lib/date-field.test.js` でカバー済み、操作は実拡張で確認済み（2026-10、Chrome 米国英語/日本語 × 拡張 ja/en × ライト/ダーク × 384/320px）。jsdom 基盤が前提。
 - [ ] 初期設定・チュートリアルの document レベルの Escape ハンドラの DOM テスト（表示していないときの Escape で `_finish()` が走らないこと）。`_isActive()` 単体は `tests/side_panel/onboarding-overlays.test.js` でカバー済み。jsdom 基盤が前提。
 - [ ] 予定モーダルの多言語レイアウト監査の自動化: 実拡張を Playwright で開き、各ステート（ローカル / 毎週 / Google＋詳細 / 不在 / メインなし / エラー / 編集）ではみ出し・折り返し・select の切れを検出する検査を ja / en / 疑似翻訳（+40%）× パネル幅 384 / 320px で回した（2026-09 実施、手元スクリプト）。詳細・Google 編集・削除確認・出欠・繰り返し削除も同様にライト/ダーク込みで確認済み。`scripts/` に取り込んで `npm run` 化するか、jsdom では再現できないため Playwright 前提の別枠テストとして整備する。
-- [ ] 予定ブロックの参加ボタン（`createJoinButton()` / `markJoinSoon()`、`GoogleEventRenderer._addJoinButton()`）の DOM テスト: クリックがダイアログを開かないこと（伝播を止める）、新しいタブで開く属性、`is-join-soon` の付け外し、不在予定には付かないこと。純関数 `isJoinSoon()` は `tests/side_panel/join-button.test.js` でカバー済み、実拡張では Playwright の手元スクリプトで確認済み（2026-12、ja/en × ライト/ダーク × 384/320px）。jsdom 基盤が前提。
 - [ ] `background.js` の次の予定バッジの結線（`getEvents` 応答時のキャッシュ、storage.onChanged での再計算、`next_event_badge` アラーム）のテスト。`NextEventBadgeService` 単体は `tests/services/next-event-badge-service.test.js` でカバー済み、実拡張の SW でバッジ・ツールチップ・設定オフを確認済み（2026-12）。
 - [ ] `_showAuthExpiredBanner()` のDOMテスト（jsdom環境が必要）
 - [ ] `checkGoogleAuthStatus()` の設定ページ分岐テスト（コンポーネントモックが必要）
