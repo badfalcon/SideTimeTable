@@ -20,7 +20,7 @@
 - [ ] 不在（OOO）イベントの**編集**: `eventType` は作成後に変更できないため、patch できるのは summary / start / end / `outOfOfficeProperties` のみ。既存の Google 編集フォームは時刻＋場所＋通知が前提なので、不在専用の編集フォームが要る。現状は削除のみ対応（`isDeletableGoogleEvent()`）。
 - [ ] 不在の辞退設定の3値化: 現状は `declineNone` / `declineAllConflictingInvitations` のオン・オフのみ。Google 本体と揃えるなら `declineOnlyNewConflictingInvitations` と辞退メッセージ（`outOfOfficeProperties.declineMessage`）の入力欄が必要。
 - [ ] 複数日にまたがる不在: 現状の「終日」は1日単位（`00:00` → 翌 `00:00`）。日付範囲の指定 UI と、`createAllDayEventElement()` の Day X/Y バッジ（`start.date`/`end.date` 前提）の対応が必要。
-- [ ] 保存先トグル・種別行（`_buildSourceToggle` / `_buildEventTypeRow`）、OOO フィールド（`_buildOooFields`）、`_applyFieldVisibility`、所要時間ピッカー（`_applyDurationPreset` / `_syncDurationFromTimes`）の DOM テスト: `jest.config.js` が `testEnvironment: 'node'` のため jsdom 基盤の整備が前提（既存のモーダル系 DOM テストと同じ理由）。時刻計算の純関数部分（`timeStringToMinutes` / `minutesToTimeString`）は `tests/lib/time-utils.test.js` でカバー済み。
+- [ ] 種別行（`_buildEventTypeRow`）、OOO フィールド（`_buildOooFields`）、`_applyFieldVisibility`、所要時間ピッカー（`_applyDurationPreset` / `_syncDurationFromTimes`）の UI テスト（Playwright、`tests/e2e/` の `/google/` ページ）。保存先トグル（ローカル／Google）は `guest-field.spec.js` で通っている。時刻計算の純関数部分（`timeStringToMinutes` / `minutesToTimeString`）は `tests/lib/time-utils.test.js` でカバー済み。
 - [ ] `isAllDayLikeEvent()` の DST 分岐のテスト: 「翌日以降の現地 0:00 で終わる」判定は DST 移行日（23時間の日）でしか `>= 24h` 判定と挙動が分かれないが、Jest のワーカーはテストファイル実行前にタイムゾーンを UTC で確定させるため、ファイル内で `process.env.TZ` を設定しても効かない。スイート全体の TZ を変えると既存の時刻テストに影響するため保留。
 - [ ] `_fetchEventsForCalendarIds()` の `isWritableCalendar` 刻印のテスト（fetch モックが複雑なため未整備 — `getCalendarEvents` 系テスト整備と合わせて対応）。
 
@@ -31,21 +31,21 @@
 
 - [ ] 英語で予定が4列以上重なる 320px 幅では、1列が約60pxになり長い単語が途中で折り返る。`hyphens: auto` を指定済みだが、効くかは Chrome のハイフネーション辞書しだい（ヘッドレスの Linux Chromium では効かないことを確認）。重なりが多いときの表示方式（重ねて表示・「+2」表示など）の検討。
 - [ ] 日本語の文節折り返し（`word-break: auto-phrase`）はヘッドレスの Chromium では効かず、検証環境では「割り込/み禁止」のように切れる。通常の Chrome での見え方を実機で確認すること。
-- [ ] ヘッダー（日付ラベルとそのカレンダー）、「今日に戻る」ボタンの表示と位置追従、`markPastEvents()`、予定ブロックの行数計算（`--event-lines`）、メモの畳んだバー（高さ・スペーサー・`aria-expanded`）の DOM テスト: jsdom 基盤が前提。実拡張では Playwright の手元スクリプトで確認済み（2026-09、ja/en-320/ダーク）。
+- [ ] 「今日に戻る」ボタンの表示と位置追従、予定ブロックの行数計算（`--event-lines`）、メモの畳んだバー（高さ・スペーサー・`aria-expanded`）の UI テスト（Playwright、`tests/e2e/`）。ヘッダーの日付カレンダーは `date-field.spec.js`、終わった予定の `is-past` は `join-button.spec.js` でカバー済み。
 
 ## テスト
 
-> UI の DOM テストは jsdom ではなく Playwright Test（`tests/e2e/`、`npm run test:e2e`）で書く方針（2026-12）。下の「jsdom 基盤が前提」の項目はそちらで対応する。
+> UI の DOM テストは jsdom ではなく Playwright Test（`tests/e2e/`、`npm run test:e2e`、CI の `e2e` ジョブ）で書く方針（2026-12）。書き方は `tests/e2e/README.md`。
 
-- [ ] 初期設定・チュートリアルの document レベルの Escape ハンドラの DOM テスト（表示していないときの Escape で `_finish()` が走らないこと）。`_isActive()` 単体は `tests/side_panel/onboarding-overlays.test.js` でカバー済み。jsdom 基盤が前提。
+- [ ] 初期設定・チュートリアルの document レベルの Escape ハンドラの DOM テスト（表示していないときの Escape で `_finish()` が走らないこと）。`_isActive()` 単体は `tests/side_panel/onboarding-overlays.test.js` でカバー済み。Playwright（`tests/e2e/`）で書く（chrome-shim の `tutorialCompleted` / `initialSetupCompleted` を外したページが要る）。
 - [ ] レイアウト検査（`tests/e2e/layout.spec.js`、ja/en × 384/320px × ライト/ダークで、タイムライン・作成ダイアログ（ローカル／Google＋ゲスト）・Google 予定の詳細／編集／削除確認／出欠を検査済み）の残り: 疑似翻訳（文言 +40%）、不在（OOO）の作成フォーム、エラー表示、メインカレンダーなしの状態、繰り返し削除ダイアログ。
 - [ ] `background.js` の次の予定バッジの結線（`getEvents` 応答時のキャッシュ、storage.onChanged での再計算、`next_event_badge` アラーム）のテスト。`NextEventBadgeService` 単体は `tests/services/next-event-badge-service.test.js` でカバー済み、実拡張の SW でバッジ・ツールチップ・設定オフを確認済み（2026-12）。
-- [ ] `_showAuthExpiredBanner()` のDOMテスト（jsdom環境が必要）
+- [ ] `_showAuthExpiredBanner()` の UI テスト（Playwright、`tests/e2e/` の `/google/` ページ。`google-shim.js` に `authExpired: true` を返す設定を足す）
 - [ ] `checkGoogleAuthStatus()` の設定ページ分岐テスト（コンポーネントモックが必要）
 - [ ] `buildCalendarErrorResponse()` のテスト（background.js からの export が必要）
 - [ ] `utils.js` カバレッジ向上（現在40%）— `generateTimeList`、`reloadSidePanel` のテスト追加
 - [ ] `google-calendar-client.js` カバレッジ向上 — `getCalendarEvents`、`getPrimaryCalendarEvents` のテスト追加（fetch モックが複雑。`getCalendarList` はテスト済み）
-- [ ] `side_panel/current-time-line-manager.js` のテスト（DOM操作が多く jsdom 環境が必要）
+- [ ] `side_panel/current-time-line-manager.js` の UI テスト（Playwright、`tests/e2e/`。`page.clock` で時刻を進めて線の位置と表示・非表示を確かめる）
 - [ ] `demo-data.js`（実体）のテスト（スタブ版はカバー済み、実体はDOM依存あり）
 - [ ] 設定ページ（`src/options/`）の残りの UI テスト（Playwright、`tests/e2e/settings.spec.js`）: グループの並べ替え（ドラッグ・矢印キー）、割り当てポップオーバー、カレンダー検索、テーマ選択、時刻設定、全設定のリセット、開発者タブ。セクション切り替え・スイッチの保存・Google 連携のリセット（成功・失敗）・グループ作成と、全セクションのレイアウト（ja/en × 1000/360px × ライト/ダーク）はカバー済み。
 - [ ] `SidePanelUIController.focusPendingEvent()` / `focusEvent()` のテスト（通知クリックから日付移動→スクロール→ハイライトまでの結線部分。`side_panel.js` はトップレベルでDOM初期化するため import 不可 — コントローラのテスト基盤整備が前提。`EventFocusService` 単体と `event-focus.js` の受け渡しはテスト済み）
