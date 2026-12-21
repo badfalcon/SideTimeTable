@@ -24,6 +24,18 @@ export class LocalEventService {
     }
 
     /**
+     * The ID of an occurrence taken out of a series to be changed on its own
+     * ("This event" when saving an edit). Fixed by series and day, so the
+     * dialog can show the saved event without waiting for the save.
+     * @param {string} seriesId - The recurring event's ID
+     * @param {string} dateStr - The occurrence's day (YYYY-MM-DD)
+     * @returns {string}
+     */
+    static detachedOccurrenceId(seriesId, dateStr) {
+        return `${seriesId}_${dateStr}`;
+    }
+
+    /**
      * Create a new local event
      * @param {Object} eventData - The event form data
      * @param {Date} currentDate - The date to associate the event with
@@ -66,11 +78,17 @@ export class LocalEventService {
      * @param {Object} eventData - The updated form data
      * @param {Object} currentEvent - The event being edited
      * @param {Date} currentDate - The current date context
+     * @param {'this'|'all'} [scope='all'] - For a recurring event: change only
+     *   the occurrence on currentDate, or the series. A series that no longer
+     *   repeats ends on currentDate (the days before it keep it).
      */
-    async updateEvent(eventData, currentEvent, currentDate) {
+    async updateEvent(eventData, currentEvent, currentDate, scope = 'all') {
         const isRecurring = eventData.recurrence && eventData.recurrence.type !== RECURRENCE_TYPES.NONE;
 
         if (currentEvent.isRecurringInstance || currentEvent.recurrence) {
+            if (scope === 'this') {
+                return await this._detachOccurrence(eventData, currentEvent, currentDate);
+            }
             return await this._editRecurringEvent(eventData, currentEvent, isRecurring, currentDate);
         } else {
             return await this._editDateSpecificEvent(eventData, currentEvent, isRecurring, currentDate);
@@ -108,7 +126,34 @@ export class LocalEventService {
     }
 
     /**
-     * Edit a recurring event (update entire series)
+     * Change one occurrence on its own: the series skips that day, and the day
+     * gets a one-off event with the edited fields.
+     * @private
+     */
+    async _detachOccurrence(eventData, currentEvent, currentDate) {
+        const recurringEvents = await loadRecurringEvents();
+        const seriesId = currentEvent.originalId || currentEvent.id;
+        if (!recurringEvents.some(e => e.id === seriesId)) return false;
+
+        const dateStr = currentEvent.instanceDate || getFormattedDateFromDate(currentDate);
+        await addRecurringEventException(seriesId, dateStr);
+
+        const localEvents = await loadLocalEventsForDate(currentDate);
+        const nonRecurringEvents = localEvents.filter(e => !e.isRecurringInstance);
+        nonRecurringEvents.push({
+            id: LocalEventService.detachedOccurrenceId(seriesId, dateStr),
+            title: eventData.title,
+            description: eventData.description || '',
+            startTime: eventData.startTime,
+            endTime: eventData.endTime,
+            reminder: eventData.reminder !== false
+        });
+        await saveLocalEventsForDate(nonRecurringEvents, currentDate);
+    }
+
+    /**
+     * Edit a recurring event (update entire series). Turning repeating off
+     * ends the series on the day being viewed.
      * @private
      */
     async _editRecurringEvent(eventData, currentEvent, isRecurring, currentDate) {
@@ -118,18 +163,25 @@ export class LocalEventService {
 
         if (eventIndex === -1) return false;
 
+        const existing = recurringEvents[eventIndex];
+        const dateStr = currentEvent.instanceDate || getFormattedDateFromDate(currentDate);
+        const startDate = existing.recurrence?.startDate;
+
         recurringEvents[eventIndex] = {
-            ...recurringEvents[eventIndex],
+            ...existing,
             title: eventData.title,
             description: eventData.description || '',
             startTime: eventData.startTime,
             endTime: eventData.endTime,
             reminder: eventData.reminder !== false,
-            recurrence: isRecurring ? eventData.recurrence : null
+            recurrence: isRecurring
+                ? eventData.recurrence
+                // No longer repeats: keep the days up to this one
+                : { ...existing.recurrence, endDate: dateStr }
         };
 
-        if (!isRecurring) {
-            // Convert recurring → date-specific
+        if (!isRecurring && (!startDate || startDate >= dateStr)) {
+            // Ended on its first day: that is a one-off event
             const removedEvent = recurringEvents.splice(eventIndex, 1)[0];
             await saveRecurringEvents(recurringEvents);
 

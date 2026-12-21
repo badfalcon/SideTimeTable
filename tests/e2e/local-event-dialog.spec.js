@@ -200,24 +200,142 @@ test.describe('deleting a recurring local event', () => {
 });
 
 test.describe('editing a recurring local event', () => {
-    test('from a later day keeps the days before it', async ({ openGooglePanel }) => {
-        const page = await openGooglePanel();
-        await createLocal(page, { title: 'Standup', start: '6:00 PM', end: '6:30 PM', recurrence: 'weekly' });
+    const label = (page) => page.locator('#currentDateLabel');
+    const scopeDialog = (page) => page.locator('.delete-recurring-dialog');
 
-        // Edit the series from next week's occurrence
+    /** Make a weekly series on Wed, Oct 14 and open its edit form on Wed, Oct 21. */
+    async function editFromNextWeek(page) {
+        await createLocal(page, { title: 'Standup', start: '6:00 PM', end: '6:30 PM', recurrence: 'weekly' });
         for (let i = 0; i < 7; i++) await page.keyboard.press('ArrowRight');
-        await expect(page.locator('#currentDateLabel')).toHaveText('Wed, Oct 21');
+        await expect(label(page)).toHaveText('Wed, Oct 21');
         await openDetails(page, 'Standup');
         await page.locator('#localEventViewEditButton').click();
-        await page.locator('#eventTitle').fill('Daily standup');
-        await page.locator('#saveEventButton').click();
-        await expect(dialog(page).getByRole('heading', { name: 'Daily standup' })).toBeVisible();
+        await expect(page.locator('#eventTitle')).toHaveValue('Standup');
+    }
+
+    async function closeAndGo(page, steps) {
         await page.keyboard.press('Escape');
         await expect(dialog(page)).toBeHidden();
+        const key = steps < 0 ? 'ArrowLeft' : 'ArrowRight';
+        for (let i = 0; i < Math.abs(steps); i++) await page.keyboard.press(key);
+    }
+
+    test('asks which to change, with the focus on "This event"', async ({ openGooglePanel }) => {
+        const page = await openGooglePanel();
+        await editFromNextWeek(page);
+        await page.locator('#eventTitle').fill('Daily standup');
+        await page.locator('#saveEventButton').click();
+
+        await expect(scopeDialog(page)).toContainText('Edit recurring event');
+        await expect(scopeDialog(page)).toContainText('Only Wed, Oct 21');
+        await expect(scopeDialog(page).getByRole('radio', { name: /This event/ })).toBeFocused();
+
+        // Escape backs out to the form, nothing saved
+        await page.keyboard.press('Escape');
+        await expect(scopeDialog(page)).toHaveCount(0);
+        await expect(page.locator('#eventTitle')).toHaveValue('Daily standup');
+        await expect(block(page, 'Standup')).toBeVisible();
+    });
+
+    test('"All events" from a later day keeps the days before it', async ({ openGooglePanel }) => {
+        const page = await openGooglePanel();
+        await editFromNextWeek(page);
+        await page.locator('#eventTitle').fill('Daily standup');
+        await page.locator('#saveEventButton').click();
+        await scopeDialog(page).getByRole('radio', { name: /All events/ }).check();
+        await page.locator('#saveRecurringConfirmButton').click();
+        await expect(dialog(page).getByRole('heading', { name: 'Daily standup' })).toBeVisible();
 
         // The first day, before the one it was edited from, still has it
-        for (let i = 0; i < 7; i++) await page.keyboard.press('ArrowLeft');
-        await expect(page.locator('#currentDateLabel')).toHaveText('Wed, Oct 14');
+        await closeAndGo(page, -7);
+        await expect(label(page)).toHaveText('Wed, Oct 14');
         await expect(block(page, 'Daily standup')).toBeVisible();
+    });
+
+    test('"This event" changes only that day', async ({ openGooglePanel }) => {
+        const page = await openGooglePanel();
+        await editFromNextWeek(page);
+        await page.locator('#eventTitle').fill('Standup (moved)');
+        await page.locator('#saveEventButton').click();
+        await page.locator('#saveRecurringConfirmButton').click();
+
+        // Now a one-off event of its own
+        await expect(dialog(page).getByRole('heading', { name: 'Standup (moved)' })).toBeVisible();
+        await expect(dialog(page).locator('.event-detail')).not.toContainText('Weekly');
+        await expect(block(page, 'Standup (moved)')).toBeVisible();
+        await expect(page.locator('.local-event')).toHaveCount(1);
+
+        // Other weeks keep the series as it was
+        await closeAndGo(page, -7);
+        await expect(block(page, 'Standup')).toBeVisible();
+        await closeAndGo(page, 14);
+        await expect(label(page)).toHaveText('Wed, Oct 28');
+        await expect(block(page, 'Standup')).toBeVisible();
+        await expect(block(page, 'Standup (moved)')).toHaveCount(0);
+    });
+
+    test('turning repeating off: "All events" ends the series on that day', async ({ openGooglePanel }) => {
+        const page = await openGooglePanel();
+        await editFromNextWeek(page);
+        await page.locator('#recurrenceType').selectOption('none');
+        await page.locator('#saveEventButton').click();
+        await expect(scopeDialog(page)).toContainText('Stop repeating after Wed, Oct 21');
+        await scopeDialog(page).getByRole('radio', { name: /All events/ }).check();
+        await page.locator('#saveRecurringConfirmButton').click();
+        await expect(dialog(page).getByRole('heading', { name: 'Standup' })).toBeVisible();
+
+        await closeAndGo(page, -7);
+        await expect(block(page, 'Standup')).toBeVisible();   // Oct 14: kept
+        await closeAndGo(page, 7);
+        await expect(block(page, 'Standup')).toBeVisible();   // Oct 21: the last one
+        await closeAndGo(page, 7);
+        await expect(label(page)).toHaveText('Wed, Oct 28');
+        await expect(block(page, 'Standup')).toHaveCount(0); // after it: gone
+    });
+
+    test('today\'s reminder follows a change made from another day', async ({ openGooglePanel }) => {
+        const page = await openGooglePanel();
+        // The page's alarms do nothing: keep them to look at
+        await page.evaluate(() => {
+            window.__alarms = {};
+            chrome.alarms.create = (name, info) => { window.__alarms[name] = info.when; };
+            chrome.alarms.clear = (name, cb) => { delete window.__alarms[name]; if (cb) cb(true); return Promise.resolve(true); };
+            chrome.alarms.getAll = (cb) => {
+                const list = Object.keys(window.__alarms).map(name => ({ name }));
+                if (cb) cb(list);
+                return Promise.resolve(list);
+            };
+        });
+        const todaysReminder = () => page.evaluate(() => {
+            const name = Object.keys(window.__alarms).find(n => n.startsWith('event_reminder_2026-10-14_'));
+            return name ? new Date(window.__alarms[name]).toISOString() : null;
+        });
+        await editFromNextWeek(page);
+        // 6:00 PM Tokyo, 5 minutes before
+        expect(await todaysReminder()).toBe('2026-10-14T08:55:00.000Z');
+
+        await page.locator('#eventStartTime').fill('7:00 PM');
+        await page.locator('#eventStartTime').press('Tab');
+        await page.locator('#eventEndTime').fill('7:30 PM');
+        await page.locator('#eventEndTime').press('Tab');
+        await page.locator('#saveEventButton').click();
+        await scopeDialog(page).getByRole('radio', { name: /All events/ }).check();
+        await page.locator('#saveRecurringConfirmButton').click();
+        await expect(dialog(page).getByRole('heading', { name: 'Standup' })).toBeVisible();
+
+        await expect.poll(todaysReminder).toBe('2026-10-14T09:55:00.000Z');
+    });
+
+    test('a changed repeat rule is about the series: no question', async ({ openGooglePanel }) => {
+        const page = await openGooglePanel();
+        await editFromNextWeek(page);
+        await page.locator('#recurrenceType').selectOption('daily');
+        await page.locator('#saveEventButton').click();
+
+        await expect(scopeDialog(page)).toHaveCount(0);
+        await expect(dialog(page).locator('.event-detail')).toContainText('Daily');
+        await closeAndGo(page, 1);
+        await expect(label(page)).toHaveText('Thu, Oct 22');
+        await expect(block(page, 'Standup')).toBeVisible();
     });
 });

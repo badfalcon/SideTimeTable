@@ -35,6 +35,7 @@ import { AlarmManager } from '../lib/alarm-manager.js';
 import { ThemeService } from '../services/theme-service.js';
 import { OnboardingService } from '../services/onboarding-service.js';
 import { buildRfc3339DateTime, isSameDay, parseDateString } from '../lib/time-utils.js';
+import { getFormattedDateFromDate } from '../lib/utils.js';
 import { loadSettings, loadSelectedCalendars } from '../lib/storage/settings-storage.js';
 import { migrateEventDataToLocal } from '../lib/storage/event-storage.js';
 import { cleanupObsoleteStorageKeys } from '../lib/storage/storage-cleanup.js';
@@ -249,7 +250,7 @@ class SidePanelUIController {
 
         // The modal components
         this.localEventModal = new LocalEventModal({
-            onSave: (eventData, mode) => this._handleSaveLocalEvent(eventData, mode),
+            onSave: (eventData, mode, scope) => this._handleSaveLocalEvent(eventData, mode, scope),
             onSaveGoogle: (eventResource, calendarId, requestId, options) =>
                 this._handleSaveGoogleEvent(eventResource, calendarId, requestId, options),
             // People from the loaded events, suggested while adding guests
@@ -954,7 +955,7 @@ class SidePanelUIController {
      * Local event save handler
      * @private
      */
-    async _handleSaveLocalEvent(eventData, mode) {
+    async _handleSaveLocalEvent(eventData, mode, scope = 'all') {
         try {
             if (mode === 'create') {
                 const date = eventData.date || this.dateNavService.getDate();
@@ -967,7 +968,7 @@ class SidePanelUIController {
                 }
             } else if (mode === 'edit') {
                 const currentEvent = this.localEventModal.currentEvent;
-                await this.localEventService.updateEvent(eventData, currentEvent, this.dateNavService.getDate());
+                await this.localEventService.updateEvent(eventData, currentEvent, this.dateNavService.getDate(), scope);
             }
 
             // Reload event display
@@ -1074,14 +1075,17 @@ class SidePanelUIController {
     }
 
     /**
-     * Sync reminders for the current date if it's today or in the future.
+     * Sync reminders for today, and for the date shown if it is in the future.
+     * Today always: a recurring event changed from another day changes today's
+     * occurrence too, and its reminder must not keep the old time.
      * @private
      */
     async _syncRemindersIfNeeded() {
         try {
             const today = new Date();
             today.setHours(0, 0, 0, 0);
-            if (this.dateNavService.getDate() >= today) {
+            await AlarmManager.setDateReminders(getFormattedDateFromDate(today));
+            if (this.dateNavService.getDate() > today) {
                 await AlarmManager.setDateReminders(this.dateNavService.getDateString());
             }
         } catch (_error) {

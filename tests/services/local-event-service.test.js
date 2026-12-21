@@ -380,6 +380,55 @@ describe('LocalEventService', () => {
             expect(result).toBe(false);
         });
 
+        test('turning repeating off from a later day ends the series on that day', async () => {
+            await service.createEvent({
+                title: 'Daily', startTime: '09:00', endTime: '09:30',
+                recurrence: { type: RECURRENCE_TYPES.DAILY, startDate: '2025-03-15' }
+            }, testDate);
+            const [series] = await loadRecurringEvents();
+            const day = new Date(2025, 2, 20);
+            const instance = { ...series, isRecurringInstance: true, instanceDate: '2025-03-20', originalId: series.id };
+
+            await service.updateEvent({
+                title: 'Daily (last)', startTime: '09:00', endTime: '09:30',
+                recurrence: { type: RECURRENCE_TYPES.NONE }
+            }, instance, day, 'all');
+
+            const [ended] = await loadRecurringEvents();
+            expect(ended.recurrence.endDate).toBe('2025-03-20');
+            expect(ended.title).toBe('Daily (last)');
+            const titles = async (d) => (await loadLocalEventsForDate(d)).map(e => e.title);
+            expect(await titles(testDate)).toEqual(['Daily (last)']);
+            expect(await titles(day)).toEqual(['Daily (last)']);
+            expect(await titles(new Date(2025, 2, 21))).toEqual([]);
+        });
+
+        test('"this event" changes only that day, as a one-off event', async () => {
+            await service.createEvent({
+                title: 'Daily', startTime: '09:00', endTime: '09:30',
+                recurrence: { type: RECURRENCE_TYPES.DAILY, startDate: '2025-03-15' }
+            }, testDate);
+            const [series] = await loadRecurringEvents();
+            const day = new Date(2025, 2, 20);
+            const instance = { ...series, isRecurringInstance: true, instanceDate: '2025-03-20', originalId: series.id };
+
+            await service.updateEvent({
+                title: 'Moved', startTime: '15:00', endTime: '15:30',
+                recurrence: { type: RECURRENCE_TYPES.DAILY, startDate: '2025-03-15' }
+            }, instance, day, 'this');
+
+            const [kept] = await loadRecurringEvents();
+            expect(kept.title).toBe('Daily');
+            expect(kept.recurrence.exceptions).toEqual(['2025-03-20']);
+            const onDay = await loadLocalEventsForDate(day);
+            expect(onDay).toEqual([expect.objectContaining({
+                id: LocalEventService.detachedOccurrenceId(series.id, '2025-03-20'),
+                title: 'Moved', startTime: '15:00'
+            })]);
+            expect(onDay[0].recurrence).toBeUndefined();
+            expect((await loadLocalEventsForDate(new Date(2025, 2, 21))).map(e => e.title)).toEqual(['Daily']);
+        });
+
         test('updating recurring event series changes all future instances', async () => {
             await service.createEvent({
                 title: 'Weekly Sync',
