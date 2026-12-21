@@ -15,14 +15,16 @@ import {
     createFooterSpacer,
     getDisplayPrefs,
     msg,
+    msgWith,
     refreshDisplayPrefs,
     setLocalizedText
 } from './event-dialog-dom.js';
-import { formatDateTimeRange } from '../../../lib/time-utils.js';
+import { formatDateTimeRange, formatHeaderDate } from '../../../lib/time-utils.js';
 import { buildGoogleEventResource } from '../../../lib/google/google-event-utils.js';
 import { buildAttendees } from '../../../lib/google/guest-utils.js';
 import { buildRequestId } from '../../../lib/google/request-dedupe.js';
 import { toYmd } from '../../../lib/ui/date-field.js';
+import { LocalEventService } from '../../../services/local-event-service.js';
 
 export class LocalEventModal extends ModalComponent {
     constructor(options = {}) {
@@ -457,18 +459,90 @@ export class LocalEventModal extends ModalComponent {
             eventData.date = this.formBuilder.getDate();
         }
 
-        if (this.onSave) {
-            this.onSave(eventData, this.mode);
+        const series = this.currentEvent;
+        if (this.mode === 'edit' && series && (series.isRecurringInstance || series.recurrence)
+            && this._asksSaveScope(series.recurrence, recurrence)) {
+            // Like deleting: this occurrence only, or the whole series
+            const date = this._getDisplayDate(series);
+            this.deleteDialog.show(series, {
+                action: 'save',
+                date,
+                allDetail: recurrence ? undefined : msgWith(
+                    'saveScopeEndDetail', 'Stop repeating after $1',
+                    formatHeaderDate(date, getDisplayPrefs().locale)
+                ),
+                returnFocusTo: this.formBuilder.saveButton || null,
+                onDeleteThis: () => this._commitSave(eventData, 'this'),
+                onDeleteAll: () => this._commitSave(eventData, 'all')
+            });
+            return;
         }
 
-        if (this.mode === 'edit') {
-            // Edit mode: switch back to view mode with updated data
-            const updatedEvent = { ...this.currentEvent, ...eventData };
-            this.showView(updatedEvent);
-        } else {
+        this._commitSave(eventData, 'all');
+    }
+
+    /**
+     * Whether saving an edit of a recurring event asks "this event / all
+     * events": when repeating is turned off or the rule is left as it was.
+     * A changed rule (another type, days or end date) is about the series.
+     * @param {Object|null} before - The series' recurrence
+     * @param {Object|null} after - The recurrence in the form (null: does not repeat)
+     * @returns {boolean}
+     * @private
+     */
+    _asksSaveScope(before, after) {
+        if (!after) return true;
+        if (!before) return false;
+        const days = (r) => [...(r.daysOfWeek || [])].sort().join(',');
+        return before.type === after.type
+            && (before.type !== RECURRENCE_TYPES.WEEKLY || days(before) === days(after))
+            && (before.endDate || null) === (after.endDate || null);
+    }
+
+    /**
+     * Hand the save to the controller, then show what was saved.
+     * @param {Object} eventData
+     * @param {'this'|'all'} scope - For a recurring event, how much it changes
+     * @private
+     */
+    _commitSave(eventData, scope) {
+        if (this.onSave) {
+            this.onSave(eventData, this.mode, scope);
+        }
+
+        if (this.mode !== 'edit') {
             // Create mode: close the modal
             this.hide();
+            return;
         }
+
+        // Edit mode: switch back to view mode with updated data
+        const current = this.currentEvent;
+        const isSeries = current.isRecurringInstance || current.recurrence;
+        let updatedEvent = { ...current, ...eventData };
+        if (isSeries && scope === 'this') {
+            // Now a one-off event of its own on this day
+            const seriesId = current.originalId || current.id;
+            const dateStr = current.instanceDate || toYmd(this._getDisplayDate(current));
+            updatedEvent = {
+                id: LocalEventService.detachedOccurrenceId(seriesId, dateStr),
+                title: eventData.title,
+                description: eventData.description,
+                startTime: eventData.startTime,
+                endTime: eventData.endTime,
+                reminder: eventData.reminder,
+                recurrence: null
+            };
+        } else if (isSeries && !eventData.recurrence) {
+            // Ends on this day
+            const dateStr = current.instanceDate || toYmd(this._getDisplayDate(current));
+            updatedEvent.recurrence = { ...current.recurrence, endDate: dateStr };
+            if ((current.recurrence?.startDate || dateStr) >= dateStr) {
+                // ...which is its first: a one-off event
+                updatedEvent = { ...updatedEvent, recurrence: null, isRecurringInstance: false, originalId: null };
+            }
+        }
+        this.showView(updatedEvent);
     }
 
     /**

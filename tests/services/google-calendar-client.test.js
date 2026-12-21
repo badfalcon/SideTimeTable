@@ -691,3 +691,75 @@ describe('SPEC: getCalendarList', () => {
     ]);
   });
 });
+
+// ---------------------------------------------------------------
+// SPEC: paging
+// - Google can cut a list short (even under maxResults) and hand back a
+//   nextPageToken; the calendar list and a day's events read every page.
+// ---------------------------------------------------------------
+describe('SPEC: reading every page', () => {
+  let client;
+  let originalFetch;
+  let requested;
+  const ok = (body) => ({ ok: true, status: 200, json: () => Promise.resolve(body) });
+
+  beforeEach(() => {
+    resetChromeStorage();
+    client = new GoogleCalendarClient();
+    originalFetch = global.fetch;
+    requested = [];
+    chrome.identity.getAuthToken.mockReset();
+    chrome.identity.getAuthToken.mockImplementation((opts, cb) => cb('test-token'));
+    // Two pages of calendars and two pages of events per calendar
+    global.fetch = jest.fn(async (url) => {
+      requested.push(url);
+      const second = url.includes('pageToken=');
+      if (url.includes('/calendarList')) {
+        return ok(second
+          ? { items: [{ id: 'team@x.com', summary: 'Team', accessRole: 'writer' }] }
+          : { items: [{ id: 'me@x.com', summary: 'Me', primary: true, accessRole: 'owner' }], nextPageToken: 'cal p2' });
+      }
+      return ok(second
+        ? { items: [{ id: 'late', status: 'confirmed', start: { dateTime: '2026-10-14T18:00:00+09:00' } }] }
+        : { items: [{ id: 'early', status: 'confirmed', start: { dateTime: '2026-10-14T09:00:00+09:00' } }], nextPageToken: 'ev p2' });
+    });
+  });
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
+
+  test('the calendar list', async () => {
+    const calendars = await client.getCalendarList();
+
+    expect(calendars.map(c => c.id)).toEqual(['me@x.com', 'team@x.com']);
+    expect(requested[1]).toContain('pageToken=cal%20p2');
+  });
+
+  test('the events of the calendars shown, with the second page\'s calendar colours', async () => {
+    const events = await client.getCalendarEventsForIds(new Date(2026, 9, 14), ['team@x.com']);
+
+    expect(events.map(e => e.id)).toEqual(['early', 'late']);
+    expect(events[1].calendarName).toBe('Team');
+    expect(events[1].isWritableCalendar).toBe(true);
+    expect(requested.filter(u => u.includes('/events?'))).toEqual([
+      expect.stringContaining('maxResults=2500'),
+      expect.stringContaining('pageToken=ev%20p2')
+    ]);
+  });
+
+  test('the primary calendar\'s events (reminders, toolbar badge)', async () => {
+    const events = await client.getPrimaryCalendarEvents(new Date(2026, 9, 14));
+
+    expect(events.map(e => e.id)).toEqual(['early', 'late']);
+  });
+
+  test('stops after 20 pages of a list that never ends', async () => {
+    global.fetch = jest.fn(async (url) => { requested.push(url); return ok({ items: [{ id: 'x' }], nextPageToken: 'again' }); });
+
+    const events = await client.getPrimaryCalendarEvents(new Date(2026, 9, 14));
+
+    expect(events).toHaveLength(20);
+    expect(global.fetch).toHaveBeenCalledTimes(20);
+  });
+});

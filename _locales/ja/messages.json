@@ -115,6 +115,18 @@
     "message": "この繰り返しのすべての回",
     "description": "Recurring delete dialog: what \"All events\" covers"
   },
+  "editRecurringTitle": {
+    "message": "繰り返しの予定を変更",
+    "description": "繰り返し予定の編集で、変更する範囲を聞くダイアログのタイトル"
+  },
+  "saveScopeLegend": {
+    "message": "変更する範囲",
+    "description": "Accessible name of the choice in the recurring edit dialog"
+  },
+  "saveScopeEndDetail": {
+    "message": "$1の回で繰り返しを終える",
+    "description": "Recurring edit dialog: what \"All events\" does when repeating is turned off; $1 is the date on screen, e.g. \"12月23日(水)\""
+  },
   "eventTitlePlaceholder": {
     "message": "タイトル",
     "description": "Placeholder of the event title input"

@@ -115,6 +115,18 @@
     "message": "Every occurrence in this series",
     "description": "Recurring delete dialog: what \"All events\" covers"
   },
+  "editRecurringTitle": {
+    "message": "Edit recurring event",
+    "description": "Title of the dialog asking how much of a recurring event an edit changes"
+  },
+  "saveScopeLegend": {
+    "message": "What to change",
+    "description": "Accessible name of the choice in the recurring edit dialog"
+  },
+  "saveScopeEndDetail": {
+    "message": "Stop repeating after $1",
+    "description": "Recurring edit dialog: what \"All events\" does when repeating is turned off; $1 is the date on screen, e.g. \"Wed, Dec 23\""
+  },
   "eventTitlePlaceholder": {
     "message": "Title",
     "description": "Placeholder of the event title input"

@@ -9,6 +9,11 @@ import { isWritableCalendar } from '../lib/google/google-event-utils.js';
 import { getAuthToken, removeCachedToken, signOutWebAuth } from './google-auth.js';
 
 const CALENDAR_API_BASE = 'https://www.googleapis.com/calendar/v3';
+const CALENDAR_LIST_URL = `${CALENDAR_API_BASE}/users/me/calendarList?maxResults=250`;
+// The most events Google gives in one page (default 250), so a day is one request
+const EVENTS_PAGE_SIZE = 2500;
+// A stop for a list that keeps handing back a next page
+const MAX_LIST_PAGES = 20;
 
 // events.insert's sendUpdates values (who Google emails about the change)
 export const SEND_UPDATES_VALUES = ['all', 'externalOnly', 'none'];
@@ -84,17 +89,50 @@ export class GoogleCalendarClient {
     }
 
     /**
+     * Read every page of a list request: Google can cut a page short (even
+     * one under maxResults) and hands back a nextPageToken for the rest.
+     * @param {string} url - The first page's URL (with or without a query)
+     * @param {function(string): Promise<Object>} fetchPage - Reads one page's JSON
+     * @returns {Promise<Array>} The items of all pages
+     * @private
+     */
+    async _collectPages(url, fetchPage) {
+        const items = [];
+        let pageToken = null;
+        for (let page = 0; page < MAX_LIST_PAGES; page++) {
+            const pageUrl = pageToken
+                ? `${url}${url.includes('?') ? '&' : '?'}pageToken=${encodeURIComponent(pageToken)}`
+                : url;
+            const data = await fetchPage(pageUrl);
+            items.push(...(data?.items || []));
+            pageToken = data?.nextPageToken;
+            if (!pageToken) break;
+        }
+        return items;
+    }
+
+    /**
+     * Every calendar in the user's calendar list (all pages).
+     * @param {boolean} [interactive] - Passed to the token request
+     * @returns {Promise<Array>} calendarList entries
+     * @private
+     */
+    async _fetchCalendarListItems(interactive) {
+        return this._collectPages(CALENDAR_LIST_URL, async (pageUrl) => {
+            const response = await this._fetchWithAuth(pageUrl,
+                interactive === undefined ? {} : { _interactive: interactive });
+            await this._checkResponse(response, 'CalendarList API');
+            return response.json();
+        });
+    }
+
+    /**
      * Get Google Calendar list
      * @returns {Promise<Array>} A promise that returns the calendar list
      */
     async getCalendarList() {
-        const calendarListUrl = `${CALENDAR_API_BASE}/users/me/calendarList`;
-
-        const response = await this._fetchWithAuth(calendarListUrl);
-        await this._checkResponse(response, 'CalendarList API');
-
-        const listData = await response.json();
-        const calendars = (listData.items || [])
+        const listItems = await this._fetchCalendarListItems();
+        const calendars = listItems
             .filter(cal => cal.accessRole && cal.accessRole !== 'none')
             .map(cal => ({
                 id: cal.id,
@@ -134,11 +172,7 @@ export class GoogleCalendarClient {
 
         if (selectedCalendarIds.length === 0) {
             // Fallback: resolve calendars from the calendarList API
-            const calendarListUrl = `${CALENDAR_API_BASE}/users/me/calendarList`;
-            const listResponse = await this._fetchWithAuth(calendarListUrl);
-            await this._checkResponse(listResponse, 'CalendarList API');
-            const listData = await listResponse.json();
-            const allCalendars = listData.items || [];
+            const allCalendars = await this._fetchCalendarListItems();
             const selectedCalendars = allCalendars.filter(cal => cal.selected);
             const accessibleCalendars = selectedCalendars.filter(cal => cal.accessRole && cal.accessRole !== 'none');
 
@@ -190,30 +224,25 @@ export class GoogleCalendarClient {
         endOfDay.setHours(23, 59, 59, 999);
 
         // Fetch calendarList once and reuse for color info
-        const calendarListUrl = `${CALENDAR_API_BASE}/users/me/calendarList`;
-        const listResponse = await this._fetchWithAuth(calendarListUrl, { _interactive: false });
-        await this._checkResponse(listResponse, 'CalendarList API');
-        const listData = await listResponse.json();
+        const listData = { items: await this._fetchCalendarListItems(false) };
 
         // Fetch events from each calendar in parallel
         const baseUrl = `${CALENDAR_API_BASE}/calendars`;
 
         const fetches = calendarIds.map(calId => {
-            const url = `${baseUrl}/${encodeURIComponent(calId)}/events?timeMin=${startOfDay.toISOString()}&timeMax=${endOfDay.toISOString()}&singleEvents=true&orderBy=startTime`;
-            return fetch(url, {
+            const url = `${baseUrl}/${encodeURIComponent(calId)}/events?timeMin=${startOfDay.toISOString()}&timeMax=${endOfDay.toISOString()}&singleEvents=true&orderBy=startTime&maxResults=${EVENTS_PAGE_SIZE}`;
+            return this._collectPages(url, pageUrl => fetch(pageUrl, {
                 headers: { Authorization: 'Bearer ' + token }
-            })
-            .then(res => {
+            }).then(res => {
                 if (!res.ok) {
                     // For individual calendar errors, just log and skip
                     console.warn(`Failed to get calendar(${calId}): ${res.status} ${res.statusText}`);
                     return { items: [] };
                 }
                 return res.json();
-            })
-            .then(data => {
+            }))
+            .then(events => {
                 // Add the calendar ID to each event
-                const events = data.items || [];
                 events.forEach(event => {
                     event.calendarId = calId;
                 });
@@ -308,13 +337,13 @@ export class GoogleCalendarClient {
         endOfDay.setHours(23, 59, 59, 999);
 
         // Fetch from PRIMARY calendar only
-        const url = `${CALENDAR_API_BASE}/calendars/primary/events?timeMin=${startOfDay.toISOString()}&timeMax=${endOfDay.toISOString()}&singleEvents=true&orderBy=startTime`;
+        const url = `${CALENDAR_API_BASE}/calendars/primary/events?timeMin=${startOfDay.toISOString()}&timeMax=${endOfDay.toISOString()}&singleEvents=true&orderBy=startTime&maxResults=${EVENTS_PAGE_SIZE}`;
 
-        const response = await this._fetchWithAuth(url, { _interactive: false });
-        await this._checkResponse(response, 'Primary calendar API');
-
-        const data = await response.json();
-        const events = data.items || [];
+        const events = await this._collectPages(url, async (pageUrl) => {
+            const response = await this._fetchWithAuth(pageUrl, { _interactive: false });
+            await this._checkResponse(response, 'Primary calendar API');
+            return response.json();
+        });
 
         // Filter out cancelled and declined events
         return events.filter(event => {

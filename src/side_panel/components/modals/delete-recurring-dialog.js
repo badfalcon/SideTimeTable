@@ -1,8 +1,9 @@
 /**
- * DeleteRecurringDialog - Asks how much of a recurring event to delete
+ * DeleteRecurringDialog - Asks how much of a recurring event to delete, or
+ * (action 'save') how much of it an edit changes
  *
  * Two choices as radio cards — this occurrence (the default) or the whole
- * series — then Cancel and a single red Delete, so the destructive action is
+ * series — then Cancel and a single red Delete (or Save), so the action is
  * one button whatever the scope.
  * This is a plain helper class (not a Component subclass): the dialog is an
  * overlay on top of the event dialog and lives only while it is open.
@@ -31,13 +32,16 @@ export class DeleteRecurringDialog {
      * @param {Object} options
      * @param {Date} [options.date] - The occurrence being looked at
      * @param {HTMLElement} [options.returnFocusTo] - Refocused when the dialog is dismissed
-     * @param {Function} [options.onDeleteThis]
-     * @param {Function} [options.onDeleteAll]
+     * @param {'delete'|'save'} [options.action='delete'] - What the confirm button does
+     * @param {string} [options.allDetail] - What "All events" covers, when not every occurrence as they are
+     * @param {Function} [options.onDeleteThis] - "This event" was confirmed
+     * @param {Function} [options.onDeleteAll] - "All events" was confirmed
      */
     show(event, options = {}) {
         // Remove any existing overlay first
         this.remove();
         this._returnFocusTo = options.returnFocusTo || null;
+        const saving = options.action === 'save';
 
         const overlay = document.createElement('div');
         overlay.className = 'delete-recurring-overlay';
@@ -51,13 +55,17 @@ export class DeleteRecurringDialog {
         const title = document.createElement('h2');
         title.id = 'deleteRecurringTitle';
         title.className = 'delete-recurring-title';
-        dialog.appendChild(setLocalizedText(title, 'deleteRecurringTitle', 'Delete recurring event'));
+        dialog.appendChild(saving
+            ? setLocalizedText(title, 'editRecurringTitle', 'Edit recurring event')
+            : setLocalizedText(title, 'deleteRecurringTitle', 'Delete recurring event'));
 
         const fieldset = document.createElement('fieldset');
         fieldset.className = 'delete-scope-options';
         const legend = document.createElement('legend');
         legend.className = 'visually-hidden';
-        fieldset.appendChild(setLocalizedText(legend, 'deleteScopeLegend', 'What to delete'));
+        fieldset.appendChild(saving
+            ? setLocalizedText(legend, 'saveScopeLegend', 'What to change')
+            : setLocalizedText(legend, 'deleteScopeLegend', 'What to delete'));
 
         const thisOption = this._createOption({
             value: 'this',
@@ -71,7 +79,7 @@ export class DeleteRecurringDialog {
             checked: false,
             mainKey: 'deleteScopeAll',
             mainFallback: 'All events',
-            detail: msg('deleteScopeAllDetail', 'Every occurrence in this series')
+            detail: options.allDetail || msg('deleteScopeAllDetail', 'Every occurrence in this series')
         });
         fieldset.appendChild(thisOption.label);
         fieldset.appendChild(allOption.label);
@@ -89,10 +97,10 @@ export class DeleteRecurringDialog {
             onClick: () => this.dismiss()
         }));
         actions.appendChild(createButton(owner, {
-            id: 'deleteRecurringConfirmButton',
-            variant: 'danger',
-            msgKey: 'delete',
-            fallback: 'Delete',
+            id: saving ? 'saveRecurringConfirmButton' : 'deleteRecurringConfirmButton',
+            variant: saving ? 'primary' : 'danger',
+            msgKey: saving ? 'save' : 'delete',
+            fallback: saving ? 'Save' : 'Delete',
             onClick: () => {
                 const deleteAll = allOption.input.checked;
                 this.remove();
