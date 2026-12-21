@@ -6,6 +6,22 @@
  */
 export const RELEASE_NOTES = [
     {
+        version: '2.2.2',
+        date: '2026-12-21',
+        highlights: {
+            en: [
+                'When you edit a repeating event, choose whether to change just that day or every event in the series',
+                'Reminders no longer go missing or arrive at an old time after you change your events',
+                'Bug fixes and stability improvements'
+            ],
+            ja: [
+                '繰り返し予定を編集するとき、その日だけ変えるか、すべての予定を変えるかを選べるように',
+                '予定を変更したあとにリマインダーが消えたり、古い時刻で届いたりしないように',
+                'バグ修正と安定性の向上'
+            ]
+        }
+    },
+    {
         version: '2.2.1',
         date: '2026-12-15',
         highlights: {
