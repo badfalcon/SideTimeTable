@@ -148,6 +148,21 @@ describe('ReminderSyncService', () => {
             );
         });
 
+        test('still runs with no events, so a deleted last event loses its reminder', async () => {
+            chrome.storage.sync.set({
+                googleEventReminder: true,
+                googleIntegrated: true,
+            }, () => {});
+            mockCalendarClient.getPrimaryCalendarEvents.mockResolvedValue([]);
+
+            await service.syncGoogleEventReminders();
+
+            // setGoogleEventReminders is what clears reminders of events that are gone
+            expect(AlarmManager.setGoogleEventReminders).toHaveBeenCalledWith(
+                [], expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/)
+            );
+        });
+
         test('clears old date alarms but keeps today\'s', async () => {
             chrome.storage.sync.set({
                 googleEventReminder: true,

@@ -79,6 +79,16 @@ describe('cleanupObsoleteStorageKeys', () => {
         expect(result.local.removed).toEqual([]);
     });
 
+    test('preserves the toolbar badge\'s Google events', async () => {
+        await StorageHelper.setLocal({
+            nextEventBadgeGoogleCache: { date: '2025-03-21', fetchedAt: 1, entries: [] }
+        });
+
+        const result = await cleanupObsoleteStorageKeys();
+
+        expect(result.local.removed).toEqual([]);
+    });
+
     test('removes keys with valid prefix but invalid format', async () => {
         await StorageHelper.setLocal({
             'localEvents_not-a-date': 'bad',
